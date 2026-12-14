@@ -9,7 +9,7 @@ order: 1
 
 Khoá học song ngữ Việt – Anh về mật mã học cho sinh viên đại học: từ mật mã cổ điển và lý thuyết thông tin của Shannon, qua mã dòng, mã khối, hàm băm, RSA và đường cong elliptic, đến chữ ký số, giao thức TLS và Signal, chứng minh không tiết lộ tri thức và mật mã hậu lượng tử.
 
-Khoá học cân bằng giữa ứng dụng và lý thuyết: mỗi cấu trúc được xây từ đầu, được chứng minh an toàn bằng các rút gọn cốt lõi (theo hướng của Katz–Lindell và Paar–Pelzl), rồi được tấn công thử bằng mã Python.
+Khoá học cân bằng giữa ứng dụng và lý thuyết: mỗi cấu trúc được xây từ đầu, được chứng minh an toàn bằng các rút gọn chính (theo hướng của Katz–Lindell và Paar–Pelzl), rồi được tấn công thử bằng mã Python.
 
 ## Mục tiêu
 

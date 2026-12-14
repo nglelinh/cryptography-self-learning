@@ -6,7 +6,7 @@ Khoá học song ngữ Việt – Anh (mặc định tiếng Việt) cho sinh vi
 
 **Đối tượng.** Sinh viên năm hai đến năm cuối ngành công nghệ thông tin, an toàn thông tin, toán – tin và khoa học dữ liệu. Có thể dùng song song với môn Mật mã học hoặc An toàn thông tin.
 
-**Mức độ chặt chẽ: cân bằng.** Mỗi cấu trúc được xây từ đầu, nêu rõ định nghĩa an toàn (trò chơi giữa kẻ tấn công và người thách đấu), chứng minh bằng các rút gọn cốt lõi theo hướng Katz–Lindell và Paar–Pelzl, rồi được tấn công thử bằng mã Python. Phần chứng minh dài (ví dụ an toàn CCA đầy đủ của OAEP) chỉ phác thảo ý tưởng và dẫn nguồn.
+**Mức độ chặt chẽ: cân bằng.** Mỗi cấu trúc được xây từ đầu, nêu rõ định nghĩa an toàn (trò chơi giữa kẻ tấn công và người thách đấu), chứng minh bằng các rút gọn chính theo hướng Katz–Lindell và Paar–Pelzl, rồi được tấn công thử bằng mã Python. Phần chứng minh dài (ví dụ an toàn CCA đầy đủ của OAEP) chỉ phác thảo ý tưởng và dẫn nguồn.
 
 **Sau khoá học, sinh viên có thể:**
 
