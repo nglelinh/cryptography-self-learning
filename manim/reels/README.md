@@ -16,14 +16,14 @@ Mỗi reel: kịch bản mô phỏng và chuyển động là chính, công th�
 ## Render và nén
 ```bash
 cd manim/reels
-manim -qh --disable_caching sample_reel.py SampleReel      # -> media/videos/sample_reel/1920p60/SampleReel.mp4
-ffmpeg -i media/videos/sample_reel/1920p60/SampleReel.mp4 -c:v libx264 -crf 22 -preset slow \
-  -pix_fmt yuv420p -movflags +faststart -an ../../public/videos/reels/sample-reel.mp4
+manim -qh --disable_caching <ten>_reel.py <TenReel>      # -> media/videos/<ten>_reel/1920p60/<TenReel>.mp4
+ffmpeg -i media/videos/<ten>_reel/1920p60/<TenReel>.mp4 -c:v libx264 -crf 22 -preset slow \
+  -pix_fmt yuv420p -movflags +faststart -an ../../public/videos/reels/<ten-reel>.mp4
 ```
 - Nền gradient bị sọc (banding): dùng gradient có dither, thêm grain nhẹ, nén crf 22–24.
 - Bloom tuỳ chọn: thêm `-vf "$BLOOM_VF"` (chuỗi trong `fx_glow.py`). Chuỗi này bắt đầu bằng `format=gbrp,`. Bỏ phần đó thì blend chạy trên yuv420p và cả khung bị ám tím.
 
-Nhúng vào bài: `{% include reel.html src="sample-reel.mp4" caption="..." %}`.
+Nhúng vào bài: `{% raw %}{% include reel.html src="<ten-reel>.mp4" caption="..." %}{% endraw %}`.
 
 ## Lồng tiếng (`vo/`)
 ElevenLabs khi còn credit, sau đó Gemini TTS. Khoá API đọc từ `~/.config/gemini/tts.env` trên máy dựng: không in ra, không commit.
@@ -43,4 +43,4 @@ Lời dẫn cho pipeline nằm ở `vo/narration.py`. `vo/commit_reel.sh` chặn
 ## Danh sách reel
 | File | Scene | Video | Bài |
 |---|---|---|---|
-| `sample_reel.py` | `SampleReel` | `sample-reel.mp4` (mẫu, chưa render) | 00-01 |
+| _(chưa có)_ | | | Phase 1 trở đi: 2 reel mỗi chương, xem PLAN.md mục 5 |

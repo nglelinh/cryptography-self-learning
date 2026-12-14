@@ -1,0 +1,66 @@
+---
+alwaysApply: true
+---
+
+# Quy ước viết khoá Mật mã học tự học
+
+Khoá học song ngữ Việt – Anh (mặc định `vi`), 9 phần, 16 chương (00–15). Đọc `PLAN.md` (kế hoạch từng chương, lab, reel, Phase) và `AGENTS.md` trước khi viết. Trước khi sửa bất cứ gì: `git pull`.
+
+## 1. Nội dung và mức độ chặt chẽ
+
+- Cân bằng ứng dụng và lý thuyết: mỗi cấu trúc được xây từ đầu, nêu **định nghĩa an toàn dạng trò chơi** (kẻ tấn công, người thách đấu, lợi thế), chứng minh bằng **rút gọn cốt lõi** theo Katz–Lindell và Paar–Pelzl, rồi tấn công thử bằng Python. Chứng minh dài thì phác ý tưởng và dẫn nguồn (FIPS, RFC, giáo trình).
+- Mỗi chương: các bài lõi (`order` 1..N) cộng 3 bài cuối chương, theo thứ tự: **Thư viện Minh hoạ**, **Lịch sử**, **Ứng dụng hiện đại**. Chương 00–12 là lõi một học kỳ, chương 13–15 là mở rộng tự học.
+- Mỗi bài: mục tiêu học tập, động lực ngắn, kiến thức cần nhớ, định nghĩa, định lý, chứng minh, ví dụ tính tay từng bước, Minh hoạ, video ngắn (nếu có), bài tập có đáp án trong `<details>`, tóm tắt.
+- Không dạy cách tấn công hệ thống thật. Tấn công chỉ trên tham số đồ chơi hoặc hệ mã do chính bài cài, kèm lời nhắc về an toàn khi dùng mật mã thật: dùng thư viện đã kiểm định, không tự chế.
+- Tham số, vector thử và tên chuẩn phải đúng (FIPS 197, 180-4, 202, 203, 204, 205; RFC 8446, 7748, 8032, 8017, 8439, 9106). Kiểm chứng bằng Python hoặc SymPy trước khi đăng.
+
+## 2. Tệp và front matter
+
+- Bài: `contents/{vi,en}/chapterCC/_posts/YYYY-MM-DD-CC_LL_Ten_Bai.md`. Chương: `contents/{vi,en}/chapterCC/index.html` (`layout: page`, `lang`, `title`, `chapter: "CC"`, `summary`).
+- Front matter bài: `layout: post`, `title`, `chapter: 'CC'`, `order`, `lang`, `categories: [chapterCC]`, `excerpt`.
+- **Song ngữ ngang hàng:** bản `vi` và `en` của cùng một bài có cùng `chapter` và `order`, cùng cấu trúc, cùng số khối (Định nghĩa 1, Định lý 1...), cùng công thức, cùng Minh hoạ và reel. Thêm hay sửa bản này thì sửa bản kia trong cùng commit.
+- Văn phong: tiếng Việt tự nhiên, trực tiếp, đúng thuật ngữ; bản tiếng Anh dịch sát nghĩa. Thuật ngữ chuẩn: vector (không "vectơ"), Minh hoạ (không "Explainer"), tỷ lệ (không "tỉ lệ").
+
+## 3. Khối nội dung (dùng đúng class, `markdown="1"`)
+
+- `<div class="textbook-definition" markdown="1">` cho **Định nghĩa**.
+- `<div class="textbook-theorem" markdown="1">` cho **Định lý**, cũng dùng cho **Bổ đề** và **Hệ quả** (nhãn in đậm ở dòng đầu: `**Bổ đề 1.**`).
+- `<div class="textbook-proof" markdown="1">` cho **Chứng minh**; khối tự thêm ∎ ở cuối. Nếu nội dung đã có ký hiệu kết thúc thì thêm class `textbook-proof-marked`.
+- `<div class="textbook-statement" markdown="1">` cho giả thuyết (Giả thuyết Riemann, giả thiết CDH, DDH, RSA...), nguyên lý (Kerckhoffs), quy tắc và **mọi phát biểu quan trọng** (kết quả chính, quy tắc an toàn, "không bao giờ dùng lại nonce"). Phát biểu quan trọng không được chôn trong đoạn văn.
+- Khác: `textbook-objectives`, `textbook-example`, `textbook-equation` (tự đánh số), `content-box insight-box|warning-box|summary-box|note-box textbook-block`.
+- Không dùng nhãn "Bắt buộc" / "Tuỳ chọn" và không dùng front matter `lesson_type`.
+- Không dùng và không thêm lại: `sidebar-nav-progress`, `sidebar-nav-subitem-icon`, `chapter-progress`, `bilingual-status`, các dòng "Tiến độ chương", "Trạng thái song ngữ", "Hoàn thành cốt lõi / Mở rộng".
+- Tiêu đề `##` và `###` **không gõ số**; layout tự đánh số 1., 1.1 và **không lặp tiền tố số bài** (không viết `05-03 1.2`).
+
+## 4. LaTeX
+
+- Trong khối HTML (`<p>`, `<div markdown="1">`, `<li>`...): dùng `$...$` (một đô la), cả inline lẫn display.
+- Trong đoạn markdown và bảng markdown: dùng `$$...$$` (hai đô la), cả khi công thức nằm giữa dòng.
+- Không dùng `|` trần trong công thức (kramdown hiểu thành bảng): viết `\lvert`, `\rvert`, `\mid`, `\lVert`.
+- Macro chung (`\R`, `\Z`, `\abs{}`, `\norm{}`...) ở `public/js/mathjax-config.js`. Ký hiệu hay dùng: `\mathbb{Z}_n`, `\mathbb{F}_p`, `\mathrm{GF}(2^8)`, `\oplus`, `\Pr[\cdot]`, `\mathsf{Enc}`, `\mathsf{negl}`.
+- Chạy `python3 tools/check_latex.py --root . --site _site --quiet` sau khi build; **phải 0 lỗi** trước khi push. Kiểm tra tăng dần cho tệp đổi: `--files <tệp.md>...` hoặc `--files-from LIST.txt`.
+- Python/SymPy trong bài đặt trong khối code, không đặt trong khối toán.
+
+## 5. Minh hoạ, reel, lab
+
+- Công cụ tương tác gọi là **Minh hoạ**, nhúng bằng `{% include interactive-frame.html path="interactives/chapterCC/ten.html" title="Minh hoạ: ..." %}`. Trang HTML tự chứa, chữ tiếng Việt, không phụ thuộc thư viện ngoài không cần thiết. Dùng lại 11 Minh hoạ của `interactive_math` (xem PLAN.md mục 8).
+- Reel: dọc 9:16, từ 3 phút trở lên, nội dung thật (không kéo dài bằng chuyển động chậm), kiểu glow-pen, mô phỏng chiếm khoảng 80%, chỉ `Text` (không `MathTex`). Phát hành bản không tiếng trước kèm kịch bản lời dẫn và mốc thời gian (`vo_scripts_<tên>.py`); lồng tiếng sau. Nhúng bằng `{% include reel.html src="ten.mp4" caption="..." %}`. Xem `.cursor/rules/manim-reels.mdc`.
+- Lab Python: `labs/chapterCC/labCC_ten.py` (kiểu Cryptopals: tự cài rồi tự tấn công, tham số đồ chơi), kèm `test_labCC_ten.py`. Mỗi đáp số và vector thử kiểm bằng `assert`, đối chiếu SymPy hoặc vector chuẩn. Chỉ thư viện chuẩn và SymPy cho phần lõi. `pytest labs/` phải xanh (CI chạy bước này).
+
+## 6. Không có thông tin cá nhân, không GitHub trên site
+
+- Không đưa tên người viết, email, tiểu sử, thông tin liên hệ, bản quyền ghi tên người vào trang, feed (`atom.xml`), template hay front matter (không `author`, `owner`). Khoá học trình bày đơn giản là một khoá học / bài giảng.
+- Không đặt liên kết GitHub (repo, issue, PR) trong trang. Tên tác giả của sách và bài báo trong mục tài liệu tham khảo là trích dẫn, không phải thông tin cá nhân.
+- Công tắc ngôn ngữ dùng **hai cờ ảnh** (Việt Nam và Anh/EN), cờ của ngôn ngữ hiện tại được làm nổi bật; không dùng emoji, không dùng chữ "Chuyển sang tiếng Anh", không có nhãn "Tiếng Việt".
+
+## 7. Dữ liệu riêng tư và bí mật
+
+- Không commit điểm, điểm danh, mã sinh viên: thư mục `2026/` (và `private/`) nằm trong `.gitignore` và `exclude` của Jekyll. Danh sách năm trong `_config.yml` phải đặt trong ngoặc kép (`"2026"`) để YAML không hiểu là số.
+- Không in, log, hay commit bất kỳ bí mật nào: `MEZON_CLIENT_SECRET`, `SESSION_SECRET`, `CLOUDFLARE_API_TOKEN`, khoá Gemini/ElevenLabs. `.dev.vars` nằm trong `.gitignore`.
+
+## 8. Build, kiểm tra, deploy
+
+- Cloudflare Pages + đăng nhập Mezon (`functions/auth/*`); deploy bằng `.github/workflows/cloudflare-pages.yml` khi push `main`. Không dùng GitHub Pages. Xem `MEZON_LOGIN.md`.
+- Build local: `JEKYLL_ENV=production bundle exec jekyll build --config _config.yml,_config.cloudflare.yml` (vào thư mục tạm, không phải ngoài kho).
+- Kiểm tra trước khi push: build sạch, `check_latex.py` 0 lỗi, `node --test tests/mezon-auth/auth.test.mjs`, `pytest labs/`.
+- Không sửa `_plugins/site_indexes.rb`, `_includes/sidebar*.html` hay `_layouts/post.html` theo hướng quét lại toàn bộ trang cho từng trang (độ phức tạp O(N^2)); dùng các chỉ mục `site.data.*` do plugin tính một lần.

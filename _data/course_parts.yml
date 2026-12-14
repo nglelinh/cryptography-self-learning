@@ -1,12 +1,29 @@
-# Optional: group chapters into parts in the sidebar.
-# Leave `parts` empty (or delete this file) for a flat chapter list.
-# Lessons are NOT listed here: the sidebar reads posts and sorts them by `order`.
-#
-# parts:
-#   - title_vi: "Phần I: Nền tảng"
-#     title_en: "Part I: Foundations"
-#     chapters: [0, 1, 2]
-#   - title_vi: "Phần II: ..."
-#     title_en: "Part II: ..."
-#     chapters: [3, 4]
-parts: []
+# Chia 16 chương thành 9 phần trên menu bên. Bài học KHÔNG liệt kê ở đây: menu đọc các bài rồi sắp theo "order".
+parts:
+  - title_vi: "Phần I: Nền tảng"
+    title_en: "Part I: Foundations"
+    chapters: [0, 1, 2, 3]
+  - title_vi: "Phần II: Mật mã đối xứng hiện đại"
+    title_en: "Part II: Modern Symmetric Cryptography"
+    chapters: [4, 5, 6]
+  - title_vi: "Phần III: Toàn vẹn và xác thực"
+    title_en: "Part III: Integrity and Authentication"
+    chapters: [7]
+  - title_vi: "Phần IV: Nền tảng số học và đại số"
+    title_en: "Part IV: Number-Theoretic and Algebraic Foundations"
+    chapters: [8]
+  - title_vi: "Phần V: Khoá công khai cổ điển"
+    title_en: "Part V: Classical Public-Key Cryptography"
+    chapters: [9, 10]
+  - title_vi: "Phần VI: Đường cong elliptic"
+    title_en: "Part VI: Elliptic Curves"
+    chapters: [11]
+  - title_vi: "Phần VII: Chữ ký số, PKI và giao thức"
+    title_en: "Part VII: Digital Signatures, PKI and Protocols"
+    chapters: [12, 13]
+  - title_vi: "Phần VIII: Mật mã nâng cao"
+    title_en: "Part VIII: Advanced Cryptography"
+    chapters: [14]
+  - title_vi: "Phần IX: Mật mã hậu lượng tử"
+    title_en: "Part IX: Post-Quantum Cryptography"
+    chapters: [15]

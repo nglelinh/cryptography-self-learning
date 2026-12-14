@@ -2,12 +2,12 @@
 
 ## Project
 
-Jekyll 4.3 bilingual (Vietnamese/English) course site built from `course-self-learning-template`.
+Jekyll 4.3 bilingual (Vietnamese/English) course site: **Mật mã học tự học / Cryptography Self-Learning**, 9 parts, 16 chapters (00–15). Default language `vi`.
 Textbook-style layout ported from the Discrete Mathematics course: chapter/lesson headers, automatic section
 numbering, definition/theorem/lemma/proof blocks, collapsible chapter menu ordered by `order`, "Minh hoạ"
-interactives in iframes, vertical Manim reels. Deployed to GitHub Pages by GitHub Actions.
+interactives in iframes, vertical Manim reels. Deployed to Cloudflare Pages (Login with Mezon) by GitHub Actions.
 
-The course plan, if any, is in `PLAN.md`. Read it before writing lessons.
+The course plan is in `PLAN.md` and the writing conventions are in `.cursor/rules/cryptography-lessons.mdc`. Read both before writing lessons.
 
 ## Commands
 
@@ -22,10 +22,12 @@ After changing `_config.yml`, restart Jekyll.
 ## Layout
 
 ```
-_config.yml                    title, baseurl, repository, UI strings t.vi / t.en
+_config.yml                    title, url, UI strings t.vi / t.en (`_config.cloudflare.yml` = Cloudflare Pages build)
 _data/course_parts.yml         optional: group chapters into parts in the sidebar
 _includes/head.html            CSS, MathJax (config in public/js/mathjax-config.js)
-_includes/sidebar.html         chapter menu; sidebar-chapter.html renders one chapter + its lessons
+_includes/sidebar.html         chapter menu; sidebar-chapters.html / sidebar-chapter.html render the chapter rows + lessons
+_plugins/site_indexes.rb       chapter/lesson indexes computed once per build (site.data.*), plus .jekyll-cache/source_map.json for incremental LaTeX checks
+labs/                          Python labs (pytest, SymPy), run by CI
 _includes/reel.html            {% include reel.html src="x.mp4" caption="..." %}
 _includes/interactive-frame.html  {% include interactive-frame.html path="interactives/chapterCC/x.html" title="..." %}
 _layouts/page.html             chapter landing page: header, summary, body, generated lesson list
@@ -49,7 +51,6 @@ order: LL              # order inside the chapter: menu, chapter TOC, prev/next
 lang: vi               # or en
 categories:
 - chapterCC
-lesson_type: required  # or optional
 excerpt: "One sentence for the chapter TOC."
 ---
 ```
@@ -58,7 +59,7 @@ excerpt: "One sentence for the chapter TOC."
 - Chapter pages: `contents/{lang}/chapterCC/index.html` with `layout: page`, `lang`, `title`, `chapter: "CC"`, optional `summary`.
 - Structure of a lesson: objectives, short motivation, key ideas, definitions/theorems/proofs, worked examples with
   checked numbers, Minh hoạ, short video (if any), exercises with answers in `<details>`, summary.
-- See `contents/vi/chapter00/_posts/` for a lesson that uses every block.
+- The syntax of every block is in `.cursor/rules/cryptography-lessons.mdc` (section 3) and `README.md`.
 
 ## Conventions
 
@@ -100,5 +101,15 @@ excerpt: "One sentence for the chapter TOC."
 | `multilang.rb` | `{% t key %}` UI string for the page language; `{% language_switch %}`; `{% lang en %}` |
 | `multilang_post_url.rb` | `{% multilang_post_url contents/chapterXX/post-name %}` |
 | `redirect_generator.rb` | redirects legacy `/contents/chapterXX/...` URLs to `/contents/en/...` |
+| `site_indexes.rb` | chapter/lesson indexes in `site.data` computed once per build (do not replace with per-page scans) |
 
-Custom plugins need the Actions-based deploy (`.github/workflows/jekyll.yml`), not the built-in Pages build.
+Custom plugins run in the Actions build (`.github/workflows/cloudflare-pages.yml`), which deploys to Cloudflare Pages.
+
+## Course conventions (cryptography)
+
+- Plan: `PLAN.md` (9 parts, 16 chapters, about 95 core lessons + 3 end-of-chapter lessons per chapter: Thư viện Minh hoạ, Lịch sử, Ứng dụng hiện đại).
+- Rigor: balanced applied + core reduction proofs (Katz–Lindell, Paar–Pelzl); security definitions as games.
+- vi and en versions share `chapter` and `order` and are edited in the same commit.
+- Python labs in `labs/chapterCC/` (Cryptopals style, toy parameters, SymPy-checked); `pytest labs/` runs in CI.
+- No personal information, no GitHub links on the site; no "Bắt buộc"/"Tuỳ chọn" badges, no chapter-progress or bilingual-status UI.
+- LaTeX: `$...$` in raw HTML blocks, `$$...$$` in markdown paragraphs and tables; `tools/check_latex.py` must report 0 errors.

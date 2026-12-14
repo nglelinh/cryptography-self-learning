@@ -7,7 +7,7 @@ Viết lời theo cách đọc: số viết bằng chữ, chữ cái đơn viế
 REELS = {}
 
 # Ví dụ (bỏ dấu # để dùng):
-# REELS['sample-reel'] = ('sample_reel.py', 'SampleReel', 'sample-reel.mp4', [
+# REELS['ten-reel'] = ('ten_reel.py', 'TenReel', 'ten-reel.mp4', [
 #     (0.4, 'Cộng các số lẻ liên tiếp: một, ba, năm, bảy. Mỗi lần cộng, hình vuông lớn thêm một lớp.'),
 #     (9.0, 'Tổng en số lẻ đầu tiên luôn là en bình phương.'),
 # ])

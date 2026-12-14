@@ -1,34 +1,30 @@
 # ─────────────────────────────────────────────────────────────────────
-# New course? Change the lines marked CHANGE ME (see README.md checklist).
+# Mật mã học tự học (Cryptography Self-Learning)
 # ─────────────────────────────────────────────────────────────────────
 
 # Setup
-title:               "Your Course Title"                      # CHANGE ME
-description:         'Your Course Description'                # CHANGE ME
-url:                 https://nglelinh.github.io               # CHANGE ME if the repo is not under nglelinh
-baseurl:             '/your-repo-name'                        # CHANGE ME: '/<repo-name>'
-imgurl:              https://nglelinh.github.io/your-repo-name/img   # CHANGE ME
-repository:          nglelinh/your-repo-name                  # CHANGE ME: GitHub "owner/repo" (header link)
+title:               "Mật mã học tự học"
+description:         "Khoá học mật mã học song ngữ Việt – Anh: từ mật mã cổ điển, mã khối, hàm băm, RSA và đường cong elliptic đến TLS, chứng minh không tiết lộ tri thức và mật mã hậu lượng tử."
+url:                 "https://cryptography-self-learning.pages.dev"
+baseurl:             ""
+imgurl:              /img
 paginate:            5
 permalink:           pretty
 
 # Multi-language support (vi/en). Lessons in contents/vi/... and contents/en/...
-languages:           ["en", "vi"]
-default_lang:        "en"
+languages:           ["vi", "en"]
+default_lang:        "vi"
 exclude_from_localization: ["javascript", "images", "css", "public"]
 parallel_localization: true
 
 # UI strings. `{% t key %}` picks the string for the page's `lang`.
 t:
   en:
-    title: "Your Course Title"                                 # CHANGE ME
-    description: "Your Course Description"                     # CHANGE ME
+    title: "Cryptography Self-Learning"
+    description: "Self-learning cryptography, from classical ciphers, block ciphers, hashes, RSA and elliptic curves to TLS, zero-knowledge proofs and post-quantum cryptography."
     home: "Home"
     chapters: "Chapters"
     language: "Language"
-    switch_language: "Switch to Vietnamese"
-    required: "Required"
-    optional: "Optional"
     show_lessons: "Show lessons"
     chapter_label: "Chapter"
     chapter_contents: "In this chapter"
@@ -39,14 +35,11 @@ t:
     content_updating: "Content is being updated..."
     open_interactive: "Open the interactive in a new window"
   vi:
-    title: "Tên khoá học"                                      # CHANGE ME
-    description: "Mô tả khoá học"                              # CHANGE ME
+    title: "Mật mã học tự học"
+    description: "Tự học mật mã học: từ mật mã cổ điển, mã khối, hàm băm, RSA, đường cong elliptic đến TLS, chứng minh không tiết lộ tri thức và mật mã hậu lượng tử."
     home: "Trang chủ"
     chapters: "Các chương"
     language: "Ngôn ngữ"
-    switch_language: "Chuyển sang tiếng Anh"
-    required: "Bắt buộc"
-    optional: "Tùy chọn"
     show_lessons: "Xem bài học"
     chapter_label: "Chương"
     chapter_contents: "Nội dung chương"
@@ -89,6 +82,7 @@ exclude:
   - vendor
   - docs
   - PLAN.md
+  - LICENSE.md
   - AGENTS.md
   - README.md
   - SETUP.md
@@ -101,7 +95,11 @@ exclude:
   - functions
   - tests
   - MEZON_LOGIN.md
-  - scripts/mezon
+  - scripts
+  - labs
+  - tools
+  - ".cursor"
+  - pytest.ini
 
 # Login with Mezon (Cloudflare Pages Functions in functions/; see MEZON_LOGIN.md).
 # _config.cloudflare.yml turns it on for the Cloudflare build.

@@ -1,5 +1,2 @@
 # Cloudflare Pages static redirects (served by the CDN, no Pages Function runs).
-# A course that used to live on GitHub Pages under https://nglelinh.github.io/<old-repo>/ adds:
-#   /<old-repo>/*  /:splat  301
-#   /<old-repo>    /        301
-# New courses need no rules here.
+# This course is new and has no legacy URLs to redirect, so there are no rules here.
