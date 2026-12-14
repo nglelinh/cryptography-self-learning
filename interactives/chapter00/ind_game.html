@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minh hoạ: trò chơi không phân biệt được</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 14px; background: #f7f8fb; color: #1d2433; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; }
+  select, button, input { font: inherit; padding: 5px 9px; border-radius: 6px; border: 1px solid #b8c0d0; background: #fff; }
+  button { cursor: pointer; background: #2f5bd3; color: #fff; border-color: #2f5bd3; }
+  button.alt { background: #fff; color: #2f5bd3; }
+  .card { background: #fff; border: 1px solid #dde3ee; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 1.05rem; letter-spacing: 1px; }
+  .bar { height: 18px; background: #e6eaf3; border-radius: 9px; overflow: hidden; }
+  .bar > div { height: 100%; background: #2f5bd3; width: 0; transition: width .3s; }
+  .muted { color: #5b6578; font-size: .92rem; }
+  .ok { color: #1a7f37; font-weight: 600; } .bad { color: #b42318; font-weight: 600; }
+  table { border-collapse: collapse; } td { padding: 3px 10px 3px 0; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>1. Máy chơi: ước lượng lợi thế của kẻ tấn công</h2>
+  <div class="row">
+    <label>Hệ mã
+      <select id="scheme">
+        <option value="shift">Mã dịch chuyển (một khoá cho mọi chữ)</option>
+        <option value="otp">One-time pad trên chữ cái</option>
+        <option value="leak">OTP nhưng lộ chữ cái đầu</option>
+        <option value="partial">Lộ toàn bộ với xác suất p = 0,1</option>
+      </select></label>
+    <label>Số ván mỗi giá trị b <input id="trials" type="number" value="2000" min="100" max="50000" step="100" style="width:90px"></label>
+    <button id="run">Chạy</button>
+  </div>
+  <p class="muted" id="advdesc"></p>
+  <table>
+    <tr><td>Pr[b' = 1 | b = 0]</td><td class="mono" id="p0">–</td></tr>
+    <tr><td>Pr[b' = 1 | b = 1]</td><td class="mono" id="p1">–</td></tr>
+    <tr><td>Lợi thế ước lượng</td><td class="mono" id="adv">–</td></tr>
+  </table>
+  <div class="bar" style="margin-top:6px"><div id="advbar"></div></div>
+  <p class="muted">Với N ván, sai số mỗi xác suất vượt ε với xác suất không quá 2·exp(−2Nε²) (Hoeffding). Lợi thế thật của OTP là 0; con số nhỏ khác 0 là nhiễu mẫu.</p>
+</div>
+
+<div class="card">
+  <h2>2. Tự chơi: bạn là kẻ tấn công</h2>
+  <p class="muted">Bản rõ: m₀ = <span class="mono">ATTACK</span>, m₁ = <span class="mono">ATTEND</span>. Người thách đấu chọn b bí mật, mã hoá m_b và đưa bản mã cho bạn. Hãy đoán b.</p>
+  <div class="row">
+    <label>Hệ mã
+      <select id="scheme2">
+        <option value="shift">Mã dịch chuyển</option>
+        <option value="otp">One-time pad trên chữ cái</option>
+      </select></label>
+    <button id="newround" class="alt">Ván mới</button>
+  </div>
+  <div class="row">Bản mã: <span class="mono" id="ct">–</span></div>
+  <div class="row"><button id="g0">Đoán b = 0</button><button id="g1">Đoán b = 1</button></div>
+  <p id="msg"></p>
+  <p class="muted" id="score">Thắng 0 / 0 ván.</p>
+  <p class="muted">Gợi ý cho mã dịch chuyển: so khoảng cách giữa các chữ cái liên tiếp. Với OTP không có gợi ý nào giúp được.</p>
+</div>
+
+<script>
+const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const rnd = n => Math.floor(Math.random() * n);
+const idx = ch => A.indexOf(ch);
+const shift = (s, k) => [...s].map(ch => A[(idx(ch) + k + 2600) % 26]).join("");
+const otp = s => [...s].map(ch => A[(idx(ch) + rnd(26)) % 26]).join("");
+const diffs = s => [...s].slice(1).map((ch, i) => (idx(ch) - idx(s[i]) + 26) % 26).join(",");
+
+const SCHEMES = {
+  shift:   { enc: m => shift(m, rnd(26)), m0: "AA", m1: "AB",
+             adv: c => c[0] === c[1] ? 0 : 1,
+             desc: "Kẻ tấn công chọn m₀ = AA, m₁ = AB; đoán 0 nếu hai chữ của bản mã giống nhau." },
+  otp:     { enc: m => otp(m), m0: "AA", m1: "AB",
+             adv: c => c[0] === c[1] ? 0 : 1,
+             desc: "Cùng kẻ tấn công, nhưng mỗi vị trí có khoá riêng: hai chữ bản mã độc lập với bản rõ." },
+  leak:    { enc: m => m[0] + otp(m).slice(1), m0: "AZZ", m1: "BZZ",
+             adv: c => c[0] === "A" ? 0 : 1,
+             desc: "Kẻ tấn công chọn hai bản rõ khác chữ đầu và đọc chữ đầu của bản mã." },
+  partial: { enc: m => Math.random() < 0.1 ? "LEAK:" + m : "OK:" + otp(m), m0: "AA", m1: "AB",
+             adv: c => c.startsWith("LEAK:") ? (c.endsWith("AA") ? 0 : 1) : rnd(2),
+             desc: "Với xác suất 0,1 bản mã chứa nguyên bản rõ; kẻ tấn công đọc nó, nếu không thì tung đồng xu. Lợi thế thật là 0,1." }
+};
+
+function describe() { document.getElementById("advdesc").textContent = SCHEMES[document.getElementById("scheme").value].desc; }
+document.getElementById("scheme").onchange = describe; describe();
+
+document.getElementById("run").onclick = () => {
+  const s = SCHEMES[document.getElementById("scheme").value];
+  const N = Math.max(100, Math.min(50000, +document.getElementById("trials").value || 2000));
+  const ones = [0, 0];
+  for (const b of [0, 1]) for (let i = 0; i < N; i++) ones[b] += s.adv(s.enc(b ? s.m1 : s.m0));
+  const p0 = ones[0] / N, p1 = ones[1] / N, adv = Math.abs(p1 - p0);
+  document.getElementById("p0").textContent = p0.toFixed(4);
+  document.getElementById("p1").textContent = p1.toFixed(4);
+  document.getElementById("adv").textContent = adv.toFixed(4);
+  document.getElementById("advbar").style.width = (adv * 100).toFixed(1) + "%";
+};
+
+let secretB = null, wins = 0, total = 0;
+function newRound() {
+  const kind = document.getElementById("scheme2").value;
+  secretB = rnd(2);
+  const m = secretB ? "ATTEND" : "ATTACK";
+  document.getElementById("ct").textContent = kind === "shift" ? shift(m, rnd(26)) : otp(m);
+  document.getElementById("msg").textContent = "";
+}
+function guess(g) {
+  if (secretB === null) return;
+  total++; if (g === secretB) wins++;
+  const el = document.getElementById("msg");
+  el.className = g === secretB ? "ok" : "bad";
+  el.textContent = (g === secretB ? "Đúng. " : "Sai. ") + "b = " + secretB + ".";
+  document.getElementById("score").textContent = "Thắng " + wins + " / " + total + " ván (tỷ lệ " + (wins / total).toFixed(2) + ").";
+  secretB = null;
+  setTimeout(newRound, 900);
+}
+document.getElementById("newround").onclick = newRound;
+document.getElementById("scheme2").onchange = () => { wins = 0; total = 0; document.getElementById("score").textContent = "Thắng 0 / 0 ván."; newRound(); };
+document.getElementById("g0").onclick = () => guess(0);
+document.getElementById("g1").onclick = () => guess(1);
+newRound();
+<\/script>
+</body>
+</html>
