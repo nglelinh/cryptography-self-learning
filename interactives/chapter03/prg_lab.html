@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minh hoạ: bộ phân biệt PRG và đoán LCG</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 14px; background: #f7f8fb; color: #1d2433; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; }
+  select, button, input { font: inherit; padding: 5px 9px; border-radius: 6px; border: 1px solid #b8c0d0; background: #fff; }
+  button { cursor: pointer; background: #2f5bd3; color: #fff; border-color: #2f5bd3; }
+  .card { background: #fff; border: 1px solid #dde3ee; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9rem; word-break: break-all; }
+  .muted { color: #5b6578; font-size: .92rem; }
+  table { border-collapse: collapse; font-size: .92rem; } td, th { padding: 2px 12px 2px 0; text-align: left; }
+  .ok { color: #1a7f37; font-weight: 600; } .bad { color: #b42318; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>1. Ba nguồn bit, hai phép thử</h2>
+  <p class="muted">Sinh N bit từ một nguồn, rồi chạy phép thử tần suất (p-value, đạt khi p ≥ 0,01) và tính độ phức tạp tuyến tính bằng Berlekamp–Massey (chuỗi ngẫu nhiên dài N cho khoảng N/2).</p>
+  <div class="row">
+    <label>Nguồn
+      <select id="src">
+        <option value="lfsr">LFSR 16 bit (x¹⁶ + x¹⁴ + x¹³ + x¹¹ + 1)</option>
+        <option value="lcg">Bit thấp nhất của LCG modulo 2³²</option>
+        <option value="crypto">crypto.getRandomValues của trình duyệt</option>
+      </select></label>
+    <label>N <input id="nbits" type="number" value="256" min="32" max="4096" step="32" style="width:80px"></label>
+    <button id="gen">Sinh và thử</button>
+  </div>
+  <div class="mono" id="bits"></div>
+  <table style="margin-top:8px">
+    <tr><td>Tỷ lệ bit 1</td><td class="mono" id="ones">–</td></tr>
+    <tr><td>Phép thử tần suất: p-value</td><td class="mono" id="pval">–</td></tr>
+    <tr><td>Độ phức tạp tuyến tính</td><td class="mono" id="lc">–</td></tr>
+  </table>
+  <p class="muted" id="verdict"></p>
+</div>
+
+<div class="card">
+  <h2>2. Đoán bộ sinh đồng dư tuyến tính</h2>
+  <p class="muted">Một LCG x ← (a·x + c) mod 2³¹ với a, c và hạt giống bí mật. Bạn thấy các đầu ra. Từ 3 đầu ra liên tiếp (khi x₁ − x₀ lẻ), a = (x₂ − x₁)(x₁ − x₀)⁻¹ và c = x₁ − a·x₀ modulo 2³¹.</p>
+  <div class="row"><button id="newlcg">LCG mới</button><button id="more">Xem thêm một đầu ra</button><button id="pred">Khôi phục a, c và đoán 5 đầu ra</button></div>
+  <div class="mono" id="outs"></div>
+  <p id="predres"></p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function lfsrBits(n) {
+  let s = new Uint32Array(1); crypto.getRandomValues(s); let st = s[0] & 0xFFFF || 1;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    out.push(st & 1);
+    const fb = ((st >> 0) ^ (st >> 2) ^ (st >> 3) ^ (st >> 5)) & 1;
+    st = (st >> 1) | (fb << 15);
+  }
+  return out;
+}
+function lcgBits(n) {
+  const s = new Uint32Array(1); crypto.getRandomValues(s); let x = BigInt(s[0]);
+  const out = [];
+  for (let i = 0; i < n; i++) { x = (1664525n * x + 1013904223n) % 4294967296n; out.push(Number(x & 1n)); }
+  return out;
+}
+function cryptoBits(n) {
+  const b = new Uint8Array(Math.ceil(n / 8)); crypto.getRandomValues(b);
+  const out = []; for (let i = 0; i < n; i++) out.push((b[i >> 3] >> (i & 7)) & 1); return out;
+}
+function erfc(x) { // xấp xỉ Abramowitz–Stegun 7.1.26
+  const t = 1 / (1 + 0.3275911 * x);
+  const y = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+  return y * Math.exp(-x * x);
+}
+function monobit(x) { const s = Math.abs(x.reduce((a, b) => a + 2 * b - 1, 0)) / Math.sqrt(x.length); return erfc(s / Math.SQRT2); }
+function bm(x) {
+  const n = x.length; let c = new Array(n + 1).fill(0), b = new Array(n + 1).fill(0); c[0] = b[0] = 1;
+  let L = 0, m = -1;
+  for (let i = 0; i < n; i++) {
+    let d = x[i]; for (let j = 1; j <= L; j++) d ^= c[j] & x[i - j];
+    if (d) { const t = c.slice(), sh = i - m; for (let j = 0; j + sh <= n; j++) c[j + sh] ^= b[j]; if (2 * L <= i) { L = i + 1 - L; m = i; b = t; } }
+  }
+  return L;
+}
+$("gen").onclick = () => {
+  const n = Math.max(32, Math.min(4096, +$("nbits").value));
+  const src = $("src").value;
+  const x = src === "lfsr" ? lfsrBits(n) : src === "lcg" ? lcgBits(n) : cryptoBits(n);
+  $("bits").textContent = x.slice(0, 256).join("") + (n > 256 ? "…" : "");
+  const p = monobit(x), L = bm(x);
+  $("ones").textContent = (x.reduce((a, b) => a + b, 0) / n).toFixed(3);
+  $("pval").innerHTML = p.toFixed(3) + (p >= 0.01 ? " <span class=ok>đạt</span>" : " <span class=bad>không đạt</span>");
+  $("lc").innerHTML = L + " / " + n + (L < n / 2 - 20 ? " <span class=bad>quá thấp</span>" : " <span class=ok>bình thường</span>");
+  $("verdict").textContent = src === "lcg"
+    ? "Bit thấp nhất của LCG modulo 2^32 lặp lại theo chu kỳ 2 (0,1,0,1,...) vì a và c đều lẻ: thử cả hai phép thử."
+    : src === "lfsr" ? "LFSR đạt phép thử tần suất nhưng độ phức tạp tuyến tính chỉ 16: Berlekamp–Massey đoán được mọi bit sau 32 bit."
+    : "Nguồn của trình duyệt đạt cả hai phép thử (đạt phép thử không chứng minh là an toàn, nhưng trượt thì chắc chắn không an toàn).";
+};
+const M = 2147483648n;
+let A, Cc, X, outs = [];
+const mod = v => ((v % M) + M) % M;
+function inv(a, m) { let [g, x0, x1, r0, r1] = [0n, 1n, 0n, a, m]; while (r1) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [x0, x1] = [x1, x0 - q * x1]; } return r0 === 1n ? mod(x0) : null; }
+function rnd31() { const s = new Uint32Array(1); crypto.getRandomValues(s); return BigInt(s[0] & 0x7FFFFFFF); }
+function newLcg() { A = rnd31() | 1n; if (A % 4n !== 1n) A += 2n; Cc = rnd31() | 1n; X = rnd31(); outs = []; for (let i = 0; i < 3; i++) step(); show(); $("predres").textContent = ""; }
+function step() { X = mod(A * X + Cc); outs.push(X); }
+function show() { $("outs").textContent = outs.join(", "); }
+$("newlcg").onclick = newLcg;
+$("more").onclick = () => { step(); show(); };
+$("pred").onclick = () => {
+  for (let i = 0; i + 2 < outs.length; i++) {
+    const d = inv(mod(outs[i + 1] - outs[i]), M);
+    if (d === null) continue;
+    const a = mod((outs[i + 2] - outs[i + 1]) * d), c = mod(outs[i + 1] - a * outs[i]);
+    let y = outs[outs.length - 1]; const guess = [];
+    for (let k = 0; k < 5; k++) { y = mod(a * y + c); guess.push(y); }
+    let z = X; const real = []; for (let k = 0; k < 5; k++) { z = mod(A * z + Cc); real.push(z); }
+    const ok = guess.every((g, k) => g === real[k]);
+    $("predres").innerHTML = "a = " + a + ", c = " + c + "<br>Đoán: " + guess.join(", ") + "<br>Thật: " + real.join(", ") + "<br>" + (ok ? "<span class=ok>Đoán đúng cả 5.</span>" : "<span class=bad>Sai</span>");
+    return;
+  }
+  $("predres").textContent = "Chưa có cặp hiệu lẻ (khả nghịch modulo 2^31); bấm 'Xem thêm một đầu ra'.";
+};
+newLcg(); $("gen").click();
+</script>
+</body>
+</html>
