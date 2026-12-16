@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Số học mô-đun: Euclid, CRT &amp; Miller–Rabin</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #0f172a;
+    border-color: var(--accent);
+  }
+  .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .panel.active { display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+  input {
+    width: 100%; padding: 8px 10px; border-radius: 6px;
+    border: 1px solid var(--border); background: #0b1220; color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  button.action {
+    padding: 8px 14px; border: none; border-radius: 6px;
+    background: var(--accent); color: #0f172a; font-weight: 700; cursor: pointer;
+  }
+  .out {
+    margin-top: 12px; padding: 12px; border-radius: 8px;
+    background: #0b1220; border: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem;
+    white-space: pre-wrap; overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; font-family: ui-monospace, monospace; }
+  th { background: #162033; color: var(--accent); }
+  .good { color: var(--good); }
+  .bad { color: var(--bad); }
+  h3 { margin: 8px 0 8px; font-size: 1.05rem; color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <button class="tab-btn active" onclick="showTab(0)">Tab 1: Euclid mở rộng &amp; Lũy thừa nhanh</button>
+  <button class="tab-btn" onclick="showTab(1)">Tab 2: CRT, Miller–Rabin &amp; Căn bậc hai mod p</button>
+</div>
+
+<div class="panel active" id="tab0">
+  <h3>1. Thuật toán Euclid mở rộng &amp; Nghịch đảo mô-đun</h3>
+  <div class="grid">
+    <div><label>Số nguyên a</label><input id="egcd_a" type="number" value="17"></div>
+    <div><label>Mô-đun m</label><input id="egcd_m" type="number" value="3120"></div>
+  </div>
+  <button class="action" onclick="runEgcd()">Tính egcd(a, m) &amp; a⁻¹ mod m</button>
+  <div class="out" id="egcd_out"></div>
+
+  <h3 style="margin-top:18px;">2. Lũy thừa nhanh (Square-and-Multiply)</h3>
+  <div class="grid">
+    <div><label>Cơ số (base)</label><input id="exp_b" type="number" value="4"></div>
+    <div><label>Số mũ (exp)</label><input id="exp_e" type="number" value="13"></div>
+    <div><label>Mô-đun (mod)</label><input id="exp_n" type="number" value="497"></div>
+  </div>
+  <button class="action" onclick="runModExp()">Theo dõi từng bit số mũ</button>
+  <div class="out" id="exp_out"></div>
+</div>
+
+<div class="panel" id="tab1">
+  <h3>1. Định lý Phần dư Trung Hoa (CRT)</h3>
+  <div class="grid">
+    <div><label>r₁</label><input id="r1" type="number" value="2"></div>
+    <div><label>m₁</label><input id="m1" type="number" value="3"></div>
+    <div><label>r₂</label><input id="r2" type="number" value="3"></div>
+    <div><label>m₂</label><input id="m2" type="number" value="5"></div>
+    <div><label>r₃</label><input id="r3" type="number" value="2"></div>
+    <div><label>m₃</label><input id="m3" type="number" value="7"></div>
+  </div>
+  <button class="action" onclick="runCRT()">Giải hệ đồng dư CRT</button>
+  <div class="out" id="crt_out"></div>
+
+  <h3 style="margin-top:18px;">2. Miller–Rabin &amp; Thặng dư bậc hai (mod p)</h3>
+  <div class="grid">
+    <div><label>Số nguyên lẻ n (kiểm tra nguyên tố)</label><input id="mr_n" type="number" value="561"></div>
+    <div><label>a (tìm căn bậc hai mod n nếu n nguyên tố)</label><input id="qr_a" type="number" value="2"></div>
+  </div>
+  <button class="action" onclick="runMRQR()">Kiểm tra Miller–Rabin &amp; Legendre</button>
+  <div class="out" id="mr_out"></div>
+</div>
+
+<script>
+function showTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function egcdBig(a, b) {
+  let old_r = a, r = b;
+  let old_s = 1n, s = 0n;
+  let old_t = 0n, t = 1n;
+  const rows = [];
+  while (r !== 0n) {
+    const q = old_r / r;
+    rows.push({ old_r, r, q, old_s, old_t });
+    [old_r, r] = [r, old_r - q * r];
+    [old_s, s] = [s, old_s - q * s];
+    [old_t, t] = [t, old_t - q * t];
+  }
+  return { g: old_r, x: old_s, y: old_t, rows };
+}
+
+function modPos(a, m) {
+  return ((a % m) + m) % m;
+}
+
+function modPow(base, exp, mod) {
+  let res = 1n;
+  let b = modPos(base, mod);
+  let e = exp;
+  while (e > 0n) {
+    if (e & 1n) res = (res * b) % mod;
+    b = (b * b) % mod;
+    e >>= 1n;
+  }
+  return res;
+}
+
+function runEgcd() {
+  const a = BigInt(document.getElementById('egcd_a').value || 0);
+  const m = BigInt(document.getElementById('egcd_m').value || 1);
+  if (m <= 0n) { document.getElementById('egcd_out').textContent = 'm phải > 0'; return; }
+  const { g, x, y, rows } = egcdBig(a, m);
+  let txt = `gcd(${a}, ${m}) = ${g}\nHệ số Bézout: (${a})*(${x}) + (${m})*(${y}) = ${a*x + m*y}\n`;
+  if (g === 1n) {
+    const inv = modPos(x, m);
+    txt += `Nghịch đảo: ${a}^(-1) mod ${m} = ${inv}  (kiểm tra: ${(modPos(a*inv, m))})\n`;
+  } else {
+    txt += `Không tồn tại nghịch đảo vì gcd = ${g} != 1.\n`;
+  }
+  txt += `\nCác bước chia:\n` + rows.map((r, i) => `Bước ${i+1}: ${r.old_r} = ${r.q} * ${r.r} + ${r.old_r - r.q * r.r}`).join('\n');
+  document.getElementById('egcd_out').textContent = txt;
+}
+
+function runModExp() {
+  const b = BigInt(document.getElementById('exp_b').value || 0);
+  const e = BigInt(document.getElementById('exp_e').value || 0);
+  const n = BigInt(document.getElementById('exp_n').value || 1);
+  if (n <= 0n || e < 0n) { document.getElementById('exp_out').textContent = 'Cần mod > 0 và exp >= 0'; return; }
+  const bits = e.toString(2);
+  let res = 1n;
+  let lines = [`Số mũ ${e} = (${bits})₂\n`];
+  for (let i = 0; i < bits.length; i++) {
+    const bit = bits[i];
+    res = (res * res) % n;
+    let step = `Bit ${bit}: bình phương -> ${res}`;
+    if (bit === '1') {
+      res = (res * modPos(b, n)) % n;
+      step += `, nhân ${modPos(b, n)} -> ${res}`;
+    }
+    lines.push(step);
+  }
+  lines.push(`\nKết quả: ${b}^${e} mod ${n} = ${res}`);
+  document.getElementById('exp_out').textContent = lines.join('\n');
+}
+
+function runCRT() {
+  const rs = [BigInt(r1.value), BigInt(r2.value), BigInt(r3.value)];
+  const ms = [BigInt(m1.value), BigInt(m2.value), BigInt(m3.value)];
+  for (let i = 0; i < 3; i++) {
+    for (let j = i + 1; j < 3; j++) {
+      if (egcdBig(ms[i], ms[j]).g !== 1n) {
+        document.getElementById('crt_out').textContent = `Lỗi: m_${i+1}=${ms[i]} và m_${j+1}=${ms[j]} không nguyên tố cùng nhau!`;
+        return;
+      }
+    }
+  }
+  const M = ms[0] * ms[1] * ms[2];
+  let total = 0n;
+  let lines = [`M = ${ms.join(' × ')} = ${M}\n`];
+  for (let i = 0; i < 3; i++) {
+    const Mi = M / ms[i];
+    const yi = modPos(egcdBig(Mi, ms[i]).x, ms[i]);
+    const term = rs[i] * Mi * yi;
+    total = (total + term) % M;
+    lines.push(`i=${i+1}: r=${rs[i]}, M_${i+1}=${Mi}, y_${i+1}=M_${i+1}^(-1) mod ${ms[i]} = ${yi}`);
+  }
+  total = modPos(total, M);
+  lines.push(`\nNghiệm duy nhất: x ≡ ${total} (mod ${M})`);
+  document.getElementById('crt_out').textContent = lines.join('\n');
+}
+
+function runMRQR() {
+  const n = BigInt(document.getElementById('mr_n').value || 0);
+  const a = BigInt(document.getElementById('qr_a').value || 0);
+  if (n < 3n || n % 2n === 0n) {
+    document.getElementById('mr_out').textContent = 'Nhập số nguyên lẻ n >= 3 (ví dụ: 561, 17, 1000000007).';
+    return;
+  }
+  let d = n - 1n, s = 0n;
+  while ((d & 1n) === 0n) { d >>= 1n; s++; }
+  const bases = [2n, 3n, 5n, 7n, 11n].filter(b => b < n);
+  let witness = null;
+  for (const base of bases) {
+    let x = modPow(base, d, n);
+    if (x === 1n || x === n - 1n) continue;
+    let passed = false;
+    for (let r = 1n; r < s; r++) {
+      x = (x * x) % n;
+      if (x === n - 1n) { passed = true; break; }
+    }
+    if (!passed) { witness = base; break; }
+  }
+  let out = `Phân tích n - 1 = 2^${s} * ${d}\n`;
+  if (witness !== null) {
+    out += `Kết luận Miller–Rabin: ${n} là HỢP SỐ (nhân chứng a = ${witness}).\n`;
+  } else {
+    out += `Kết luận Miller–Rabin: ${n} vượt qua các cơ số [${bases.join(', ')}] → CÓ THỂ NGUYÊN TỐ.\n`;
+    const ls = modPow(a, (n - 1n) / 2n, n);
+    const sym = ls === n - 1n ? -1n : ls;
+    out += `Ký hiệu Legendre (${a}/${n}) = ${sym}\n`;
+    if (sym === 1n && n % 4n === 3n) {
+      const root = modPow(a, (n + 1n) / 4n, n);
+      out += `Vì n ≡ 3 (mod 4), căn bậc hai mod ${n}: ±${root} (kiểm tra: ${root}^2 mod ${n} = ${(root*root)%n})`;
+    }
+  }
+  document.getElementById('mr_out').textContent = out;
+}
+
+runEgcd();
+runModExp();
+runCRT();
+runMRQR();
+</script>
+</body>
+</html>
