@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Modes of Operation &amp; AEAD Lab</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+    --ok: #34d399; --bad: #f87171; --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px; font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600;
+  }
+  .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .panel.active { display: block; }
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  select, button, input {
+    background: #0f172a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px; font-size: 14px;
+  }
+  button { cursor: pointer; font-weight: 600; }
+  button.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .grid-row { display: flex; gap: 20px; flex-wrap: wrap; align-items: flex-start; }
+  .box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .box h4 { margin: 0 0 8px 0; font-size: 14px; color: var(--muted); }
+  canvas { image-rendering: pixelated; border: 1px solid var(--border); border-radius: 6px; display: block; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .status { margin-top: 10px; padding: 10px; border-radius: 8px; font-size: 14px; }
+  .status.ok { background: rgba(52, 211, 153, 0.12); border: 1px solid var(--ok); color: var(--ok); }
+  .status.bad { background: rgba(248, 113, 113, 0.12); border: 1px solid var(--bad); color: var(--bad); }
+  .status.warn { background: rgba(251, 191, 36, 0.12); border: 1px solid var(--warn); color: var(--warn); }
+  .byte-row { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .byte {
+    padding: 4px 7px; border-radius: 5px; border: 1px solid var(--border);
+    background: #0f172a; font-family: ui-monospace, monospace; font-size: 13px;
+  }
+  .byte.hl { border-color: var(--warn); color: var(--warn); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(0)">1. ECB vs CBC vs CTR (Pattern Leak)</button>
+    <button class="tab" onclick="switchTab(1)">2. Padding Oracle vs AEAD</button>
+  </div>
+
+  <div id="tab0" class="panel active">
+    <div class="controls">
+      <label>Mode:
+        <select id="modeSel" onchange="renderMode()">
+          <option value="ECB">ECB (Deterministic per block)</option>
+          <option value="CBC">CBC (Random IV + Chaining)</option>
+          <option value="CTR">CTR (Unique Nonce + Counter)</option>
+          <option value="CTR_REUSE">CTR Nonce Reuse (2 images XORed!)</option>
+        </select>
+      </label>
+      <label>Key (hex): <input id="keyHex" value="2b7e1516" size="10" /></label>
+      <button class="primary" onclick="renderMode()">Encrypt &amp; Visualize</button>
+    </div>
+    <div class="grid-row">
+      <div class="box">
+        <h4>Plaintext Grid (16&times;16 blocks)</h4>
+        <canvas id="ptCanvas" width="192" height="192"></canvas>
+      </div>
+      <div class="box">
+        <h4>Ciphertext / Leak View</h4>
+        <canvas id="ctCanvas" width="192" height="192"></canvas>
+      </div>
+    </div>
+    <div id="modeNote" class="status warn"></div>
+  </div>
+
+  <div id="tab1" class="panel">
+    <div class="controls">
+      <label>Scheme:
+        <select id="aeadSel" onchange="runOracle()">
+          <option value="CBC_NO_MAC">Unauthenticated CBC (Padding Oracle)</option>
+          <option value="AEAD_ETM">Encrypt-then-MAC / AES-GCM (AEAD)</option>
+        </select>
+      </label>
+      <label>Tamper byte C<sub>0</sub>[15] &oplus; <input id="tamperHex" value="00" size="4" class="mono" /></label>
+      <button class="primary" onclick="runOracle()">Send to Server</button>
+      <button onclick="autoCrack()">Auto-Crack Last Byte</button>
+    </div>
+    <div class="box">
+      <h4>Secret Plaintext Block P<sub>1</sub> (unknown to attacker, padded with PKCS#7)</h4>
+      <div id="ptBytes" class="byte-row"></div>
+      <h4>Previous Ciphertext / IV Block C<sub>0</sub> (attacker-controlled)</h4>
+      <div id="ivBytes" class="byte-row"></div>
+      <h4>Decrypted Result P'<sub>1</sub> inside Server</h4>
+      <div id="decBytes" class="byte-row"></div>
+    </div>
+    <div id="oracleStatus" class="status ok"></div>
+  </div>
+</div>
+
+<script>
+function switchTab(idx) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function mix32(x) {
+  x = (x ^ (x >>> 16)) >>> 0;
+  x = Math.imul(x, 0x85ebca6b) >>> 0;
+  x = (x ^ (x >>> 13)) >>> 0;
+  x = Math.imul(x, 0xc2b2ae35) >>> 0;
+  return (x ^ (x >>> 16)) >>> 0;
+}
+
+function buildPattern() {
+  const N = 16;
+  const g = [];
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const border = (r === 2 || r === 13 || c === 2 || c === 13) && r >= 2 && r <= 13 && c >= 2 && c <= 13;
+      const eyes = (r === 5 && (c === 5 || c === 10));
+      const smile = (r === 9 && c >= 5 && c <= 10) || (r === 8 && (c === 4 || c === 11));
+      g.push((border || eyes || smile) ? 0x1a90ff : 0x0f172a);
+    }
+  }
+  return g;
+}
+
+function drawGrid(canvasId, arr) {
+  const ctx = document.getElementById(canvasId).getContext('2d');
+  const cell = 12;
+  for (let i = 0; i < 256; i++) {
+    const r = Math.floor(i / 16), c = i % 16;
+    const v = arr[i];
+    const R = (v >>> 16) & 0xff, G = (v >>> 8) & 0xff, B = v & 0xff;
+    ctx.fillStyle = `rgb(${R},${G},${B})`;
+    ctx.fillRect(c * cell, r * cell, cell, cell);
+  }
+}
+
+function renderMode() {
+  const pt = buildPattern();
+  drawGrid('ptCanvas', pt);
+  const mode = document.getElementById('modeSel').value;
+  const key = parseInt(document.getElementById('keyHex').value || '2b7e1516', 16) >>> 0;
+  const ct = new Array(256);
+  const note = document.getElementById('modeNote');
+
+  if (mode === 'ECB') {
+    for (let i = 0; i < 256; i++) ct[i] = mix32(pt[i] ^ key) & 0xffffff;
+    note.className = 'status bad';
+    note.textContent = 'ECB is deterministic per block: identical plaintext blocks map to identical ciphertext colors, leaking the entire silhouette!';
+  } else if (mode === 'CBC') {
+    let prev = 0xa5a55a5a ^ key;
+    for (let i = 0; i < 256; i++) {
+      prev = mix32(pt[i] ^ prev ^ key);
+      ct[i] = prev & 0xffffff;
+    }
+    note.className = 'status ok';
+    note.textContent = 'CBC chains each block with the previous ciphertext block (starting from a random IV), completely hiding plaintext patterns.';
+  } else if (mode === 'CTR') {
+    const nonce = 0x12345678;
+    for (let i = 0; i < 256; i++) {
+      const ks = mix32(nonce ^ (i * 0x9e3779b1) ^ key);
+      ct[i] = (pt[i] ^ ks) & 0xffffff;
+    }
+    note.className = 'status ok';
+    note.textContent = 'CTR encrypts unique (nonce || counter) blocks and XORs the keystream: fast, parallelizable, and pattern-free.';
+  } else {
+    // CTR nonce reuse: XOR of two ciphertexts cancels keystream
+    const pt2 = new Array(256).fill(0x0f172a);
+    for (let r = 0; r < 16; r++) for (let c = 0; c < 16; c++) {
+      if ((r + c) % 4 === 0) pt2[r * 16 + c] = 0x34d399;
+    }
+    for (let i = 0; i < 256; i++) {
+      const ks = mix32(0x12345678 ^ (i * 0x9e3779b1) ^ key);
+      const c1 = pt[i] ^ ks;
+      const c2 = pt2[i] ^ ks;
+      ct[i] = (c1 ^ c2) & 0xffffff;
+    }
+    note.className = 'status bad';
+    note.textContent = 'CTR Nonce Reuse! XORing C1 ^ C2 cancels the keystream completely and exposes P1 ^ P2.';
+  }
+  drawGrid('ctCanvas', ct);
+}
+
+// Tab 2: Padding Oracle vs AEAD
+const SECRET_P1 = [0x41,0x44,0x4d,0x49,0x4e,0x3d,0x31,0x3b,0x4f,0x4b,0x06,0x06,0x06,0x06,0x06,0x06];
+const ORIG_IV =   [0x10,0x21,0x32,0x43,0x54,0x65,0x76,0x87,0x98,0xa9,0xba,0xcb,0xdc,0xed,0xfe,0x0f];
+
+function renderBytes(elId, arr, hlIdx) {
+  const el = document.getElementById(elId);
+  el.innerHTML = arr.map((b, i) =>
+    `<span class="byte ${i === hlIdx ? 'hl' : ''}">${b.toString(16).padStart(2,'0')}</span>`
+  ).join('');
+}
+
+function validPkcs7(block) {
+  const pad = block[15];
+  if (pad < 1 || pad > 16) return false;
+  for (let i = 16 - pad; i < 16; i++) if (block[i] !== pad) return false;
+  return true;
+}
+
+function runOracle() {
+  const scheme = document.getElementById('aeadSel').value;
+  const delta = parseInt(document.getElementById('tamperHex').value || '0', 16) & 0xff;
+  const iv = ORIG_IV.slice();
+  iv[15] ^= delta;
+
+  renderBytes('ptBytes', SECRET_P1, 15);
+  renderBytes('ivBytes', iv, 15);
+
+  const st = document.getElementById('oracleStatus');
+  if (scheme === 'AEAD_ETM') {
+    if (delta !== 0) {
+      document.getElementById('decBytes').innerHTML = '<span class="byte hl">REJECTED BEFORE DECRYPTION</span>';
+      st.className = 'status ok';
+      st.textContent = 'AEAD verified the MAC/GCM tag first, detected tampering, and rejected the packet with zero padding leakage.';
+      return;
+    }
+  }
+
+  const dec = SECRET_P1.map((b, i) => b ^ ORIG_IV[i] ^ iv[i]);
+  renderBytes('decBytes', dec, 15);
+  const ok = validPkcs7(dec);
+  if (ok) {
+    st.className = delta === 0 ? 'status ok' : 'status warn';
+    st.textContent = `Oracle response: VALID PADDING (last byte = 0x${dec[15].toString(16).padStart(2,'0')}).` +
+      (delta !== 0 ? ` Attacker learns P1[15] = 0x${dec[15].toString(16).padStart(2,'0')} ^ 0x${delta.toString(16).padStart(2,'0')} = 0x${(dec[15]^delta).toString(16).padStart(2,'0')}!` : '');
+  } else {
+    st.className = 'status bad';
+    st.textContent = `Oracle response: INVALID PADDING (last byte = 0x${dec[15].toString(16).padStart(2,'0')}).`;
+  }
+}
+
+function autoCrack() {
+  document.getElementById('aeadSel').value = 'CBC_NO_MAC';
+  // Target valid 0x01 padding at byte 15: delta = P1[15] ^ 0x01
+  for (let g = 1; g < 256; g++) {
+    const dec15 = SECRET_P1[15] ^ g;
+    if (dec15 === 0x01) {
+      document.getElementById('tamperHex').value = g.toString(16).padStart(2, '0');
+      runOracle();
+      return;
+    }
+  }
+}
+
+renderMode();
+runOracle();
+</script>
+</body>
+</html>
