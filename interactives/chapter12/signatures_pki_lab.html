@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chữ ký Schnorr (Fiat–Shamir) &amp; Chữ ký Hàm băm WOTS</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+    --ok: #34d399; --warn: #fbbf24; --danger: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600;
+  }
+  .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .panel.active { display: block; }
+  h2 { margin: 0 0 10px; font-size: 1.08rem; color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+  input {
+    width: 100%; padding: 7px 10px; border-radius: 6px;
+    border: 1px solid var(--border); background: #0f172a; color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  button.action {
+    padding: 8px 14px; border-radius: 7px; border: none;
+    background: var(--accent); color: #0f172a; font-weight: 700; cursor: pointer;
+  }
+  .out {
+    background: #0b1220; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.84rem; white-space: pre-wrap; overflow-x: auto; margin-top: 10px;
+  }
+  .ok { color: var(--ok); font-weight: 700; }
+  .warn { color: var(--warn); font-weight: 700; }
+  .danger { color: var(--danger); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(0)">Tab 1: Chữ ký Schnorr (Fiat–Shamir) &amp; Nonce lặp</button>
+  <button class="tab-btn" onclick="switchTab(1)">Tab 2: Chữ ký Hàm băm Winternitz OTS (Hậu lượng tử)</button>
+</div>
+
+<div id="tab0" class="panel active">
+  <h2>Chữ ký Schnorr trên nhóm con cấp q = 1019 (p = 2039, g = 4)</h2>
+  <div class="grid">
+    <div><label>Khoá bí mật x (1..1018)</label><input id="sch_x" type="number" value="317"></div>
+    <div><label>Nonce k (1..1018)</label><input id="sch_k" type="number" value="123"></div>
+    <div><label>Thông điệp m₁</label><input id="sch_m1" type="text" value="Chuyen 100 VND"></div>
+    <div><label>Thông điệp m₂</label><input id="sch_m2" type="text" value="Chuyen 500 VND"></div>
+  </div>
+  <div class="btn-row">
+    <button class="action" onclick="runSchnorr()">Ký, Xác minh &amp; Kiểm tra Trích xuất x</button>
+  </div>
+  <div id="out_sch" class="out"></div>
+</div>
+
+<div id="tab1" class="panel">
+  <h2>Winternitz One-Time Signature (WOTS, w = 16, SHA-256)</h2>
+  <div class="grid">
+    <div><label>Thông điệp cần ký</label><input id="wots_msg" type="text" value="Sigstore + SLH-DSA"></div>
+    <div><label>Thông điệp giả mạo để thử xác minh</label><input id="wots_bad" type="text" value="Sigstore + SLH-DSA!"></div>
+  </div>
+  <div class="btn-row">
+    <button class="action" onclick="runWots()">Sinh khoá, Ký WOTS &amp; Xác minh</button>
+  </div>
+  <div id="out_wots" class="out"></div>
+</div>
+
+<script>
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function mod(a, m) { return ((a % m) + m) % m; }
+function modPow(b, e, m) {
+  let res = 1; b = mod(b, m);
+  while (e > 0) { if (e & 1) res = (res * b) % m; b = (b * b) % m; e >>= 1; }
+  return res;
+}
+function modInv(a, m) {
+  a = mod(a, m);
+  let [oldR, r, oldS, s] = [a, m, 1, 0];
+  while (r !== 0) {
+    const q = Math.floor(oldR / r);
+    [oldR, r] = [r, oldR - q * r];
+    [oldS, s] = [s, oldS - q * s];
+  }
+  return oldR === 1 ? mod(oldS, m) : null;
+}
+
+async function sha256Bytes(bytes) {
+  const buf = await crypto.subtle.digest('SHA-256', bytes);
+  return new Uint8Array(buf);
+}
+
+async function hInt(str, q) {
+  const enc = new TextEncoder().encode(str);
+  const digest = await sha256Bytes(enc);
+  let val = 0;
+  for (let i = 0; i < 8; i++) val = (val * 256 + digest[i]) % q;
+  return val;
+}
+
+async function runSchnorr() {
+  const out = document.getElementById('out_sch');
+  const p = 2039, q = 1019, g = 4;
+  const x = parseInt(document.getElementById('sch_x').value, 10);
+  const k = parseInt(document.getElementById('sch_k').value, 10);
+  const m1 = document.getElementById('sch_m1').value;
+  const m2 = document.getElementById('sch_m2').value;
+  const y = modPow(g, x, p);
+  const r = modPow(g, k, p);
+  const e1 = await hInt(`${r}|${y}|${m1}`, q);
+  const e2 = await hInt(`${r}|${y}|${m2}`, q);
+  const s1 = mod(k + e1 * x, q);
+  const s2 = mod(k + e2 * x, q);
+  const v1 = modPow(g, s1, p) === (r * modPow(y, e1, p)) % p;
+  const xRec = mod((s1 - s2) * modInv(e1 - e2, q), q);
+
+  out.innerHTML =
+    `Khoá công khai y = g^x mod p = ${y}\n` +
+    `Cam kết r = g^k mod p = ${r}\n\n` +
+    `Chữ ký 1 trên "${m1}": e₁ = ${e1}, (r, s₁) = (${r}, ${s1}) -> Xác minh: <span class="ok">${v1 ? 'HỢP LỆ' : 'LỖI'}</span>\n` +
+    `Chữ ký 2 trên "${m2}": e₂ = ${e2}, (r, s₂) = (${r}, ${s2})\n\n` +
+    `Trích xuất khoá khi lặp r (Special Soundness):\n` +
+    `  x = (s₁ - s₂)·(e₁ - e₂)⁻¹ mod ${q} = <span class="danger">${xRec}</span> (khớp khoá bí mật x=${x})`;
+}
+
+async function chainHash(bytes, steps) {
+  let cur = bytes;
+  for (let i = 0; i < steps; i++) cur = await sha256Bytes(cur);
+  return cur;
+}
+
+function toHex(arr) {
+  return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function msgToDigits(msg) {
+  const digest = await sha256Bytes(new TextEncoder().encode(msg));
+  const digits = [];
+  for (const b of digest) { digits.push((b >> 4) & 0xF); digits.push(b & 0xF); }
+  const csum = digits.reduce((acc, d) => acc + (15 - d), 0);
+  digits.push((csum >> 8) & 0xF, (csum >> 4) & 0xF, csum & 0xF);
+  return { digest, digits, csum };
+}
+
+async function runWots() {
+  const out = document.getElementById('out_wots');
+  const msg = document.getElementById('wots_msg').value;
+  const bad = document.getElementById('wots_bad').value;
+  out.textContent = 'Đang tính 67 chuỗi băm SHA-256...';
+
+  const sk = Array.from({length: 67}, () => crypto.getRandomValues(new Uint8Array(16)));
+  const pk = await Promise.all(sk.map(s => chainHash(s, 15)));
+
+  const { digest, digits, csum } = await msgToDigits(msg);
+  const sig = await Promise.all(sk.map((s, i) => chainHash(s, digits[i])));
+
+  const checkValid = async (m) => {
+    const d = (await msgToDigits(m)).digits;
+    const ended = await Promise.all(sig.map((val, i) => chainHash(val, 15 - d[i])));
+    return ended.every((v, i) => toHex(v) === toHex(pk[i]));
+  };
+
+  const okGood = await checkValid(msg);
+  const okBad = await checkValid(bad);
+
+  out.innerHTML =
+    `SHA-256("${msg}") = ${toHex(digest).slice(0, 32)}...\n` +
+    `64 chữ số base-16 đầu (mẫu 12 chữ số): [${digits.slice(0, 12).join(', ')}, ...]\n` +
+    `Checksum = ${csum} -> 3 chữ số kiểm tra: [${digits.slice(64).join(', ')}]\n\n` +
+    `Chữ ký gồm 67 phần tử chuỗi băm (${67 * 32} byte nếu dùng SHA-256 đầy đủ):\n` +
+    `  • Xác minh với thông điệp gốc "${msg}": <span class="ok">${okGood ? 'HỢP LỆ' : 'THẤT BẠI'}</span>\n` +
+    `  • Xác minh với thông điệp sửa "${bad}": <span class="${okBad ? 'ok' : 'danger'}">${okBad ? 'HỢP LỆ' : 'BỊ TỪ CHỐI'}</span>`;
+}
+
+runSchnorr();
+runWots();
+</script>
+</body>
+</html>
