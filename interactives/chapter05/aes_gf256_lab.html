@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minh hoạ: Số học GF(2^8) và AES-128 từng vòng</title>
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f7f8fa; --border: #d8dee4;
+    --ink: #1f2328; --muted: #59636e; --accent: #1f4e79; --accent-soft: #eaf2f8;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; font-family: var(--sans); color: var(--ink); background: var(--bg); font-size: 14px; line-height: 1.5; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .tab { border: 1px solid var(--border); background: var(--panel); color: var(--ink); padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 8px 0; font-size: 15px; color: var(--accent); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+  label { font-weight: 600; font-size: 13px; }
+  input[type="text"], input[type="range"] { font-family: var(--mono); font-size: 13px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 5px; background: #fff; }
+  button.btn { background: var(--accent); color: #fff; border: none; border-radius: 5px; padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 13px; }
+  .matrix { display: grid; grid-template-columns: repeat(4, 62px); gap: 6px; margin-top: 8px; }
+  .cell { font-family: var(--mono); font-weight: 700; text-align: center; padding: 8px 4px; background: #fff; border: 1px solid var(--border); border-radius: 5px; color: var(--accent); }
+  .mono { font-family: var(--mono); background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 10px; word-break: break-all; }
+  .hidden { display: none; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <button class="tab active" data-tab="gf">1. Số học GF(2⁸) &amp; S-box</button>
+  <button class="tab" data-tab="aes">2. AES-128 từng vòng (FIPS 197)</button>
+</div>
+
+<div id="tab-gf">
+  <div class="card">
+    <h3>Phép nhân, nghịch đảo trong GF(2⁸) và S-box AES</h3>
+    <div class="row">
+      <label>a (hex):</label><input id="gfa" type="text" value="57" size="4">
+      <label>b (hex):</label><input id="gfb" type="text" value="83" size="4">
+      <button class="btn" id="runGf">Tính toán</button>
+    </div>
+    <p class="muted">Đa thức bất khả quy chuẩn FIPS 197: m(x) = x⁸ + x⁴ + x³ + x + 1 (0x11B).</p>
+    <div class="mono" id="gfOut"></div>
+  </div>
+</div>
+
+<div id="tab-aes" class="hidden">
+  <div class="card">
+    <h3>Mã hoá một khối AES-128 theo chuẩn FIPS 197</h3>
+    <div class="row">
+      <label>Khoá (32 hex):</label><input id="aesKey" type="text" value="2b7e151628aed2a6abf7158809cf4f3c" size="34">
+    </div>
+    <div class="row">
+      <label>Bản rõ (32 hex):</label><input id="aesPt" type="text" value="3243f6a8885a308d313198a2e0370734" size="34">
+      <button class="btn" id="runAes">Chạy AES-128</button>
+    </div>
+    <div class="row">
+      <label>Xem vòng: <span id="rdLbl">10</span></label>
+      <input id="rdSlider" type="range" min="0" max="10" value="10">
+    </div>
+    <div class="matrix" id="stateGrid"></div>
+    <div class="mono" id="aesHex" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const t = btn.dataset.tab;
+    document.getElementById('tab-gf').classList.toggle('hidden', t !== 'gf');
+    document.getElementById('tab-aes').classList.toggle('hidden', t !== 'aes');
+  });
+});
+
+function xtime(a) { return ((a << 1) ^ ((a & 0x80) ? 0x1b : 0)) & 0xff; }
+function gfMul(a, b) {
+  let r = 0;
+  for (let i = 0; i < 8; i++) {
+    if (b & 1) r ^= a;
+    a = xtime(a);
+    b >>= 1;
+  }
+  return r & 0xff;
+}
+function gfPow(a, e) {
+  let r = 1, base = a & 0xff;
+  while (e > 0) { if (e & 1) r = gfMul(r, base); base = gfMul(base, base); e >>= 1; }
+  return r;
+}
+function gfInv(a) { return (a & 0xff) === 0 ? 0 : gfPow(a, 254); }
+function rotl8(x, n) { return ((x << n) | (x >> (8 - n))) & 0xff; }
+function sboxByte(x) {
+  const inv = gfInv(x);
+  return (inv ^ rotl8(inv,1) ^ rotl8(inv,2) ^ rotl8(inv,3) ^ rotl8(inv,4) ^ 0x63) & 0xff;
+}
+const SBOX = Array.from({length: 256}, (_, i) => sboxByte(i));
+const RCON = [0x00,0x01,0x02,0x04,0x08,0x10,0x20,0x40,0x80,0x1b,0x36];
+function hx2(x) { return (x & 0xff).toString(16).padStart(2, '0'); }
+function polyTxt(x) {
+  const t = [];
+  for (let i = 7; i >= 0; i--) if ((x >> i) & 1) t.push(i === 0 ? '1' : (i === 1 ? 'x' : 'x^' + i));
+  return t.length ? t.join(' + ') : '0';
+}
+
+function runGfUI() {
+  const a = parseInt(document.getElementById('gfa').value, 16) & 0xff;
+  const b = parseInt(document.getElementById('gfb').value, 16) & 0xff;
+  const sum = a ^ b, prod = gfMul(a, b), invA = gfInv(a), sbA = SBOX[a];
+  document.getElementById('gfOut').innerHTML =
+    `a = 0x${hx2(a)} (${polyTxt(a)})<br>` +
+    `b = 0x${hx2(b)} (${polyTxt(b)})<br>` +
+    `a + b = 0x${hx2(sum)}<br>` +
+    `a · b mod m(x) = <strong>0x${hx2(prod)}</strong><br>` +
+    `a⁻¹ mod m(x) = <strong>0x${hx2(invA)}</strong> (kiểm tra: a · a⁻¹ = 0x${hx2(gfMul(a, invA))})<br>` +
+    `S-box(a) = <strong>0x${hx2(sbA)}</strong>`;
+}
+document.getElementById('runGf').addEventListener('click', runGfUI);
+
+function hexToBytes(h) {
+  const clean = h.replace(/[^0-9a-fA-F]/g, '').padEnd(32, '0').slice(0, 32);
+  const out = [];
+  for (let i = 0; i < 32; i += 2) out.push(parseInt(clean.slice(i, i + 2), 16));
+  return out;
+}
+
+function keyExpansion(key) {
+  const w = [];
+  for (let i = 0; i < 4; i++) w.push(key.slice(4*i, 4*i+4));
+  for (let i = 4; i < 44; i++) {
+    let t = w[i-1].slice();
+    if (i % 4 === 0) {
+      t = [t[1], t[2], t[3], t[0]].map(b => SBOX[b]);
+      t[0] ^= RCON[i/4];
+    }
+    w.push([0,1,2,3].map(j => w[i-4][j] ^ t[j]));
+  }
+  const rks = [];
+  for (let r = 0; r <= 10; r++) {
+    const m = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+    for (let c = 0; c < 4; c++) for (let row = 0; row < 4; row++) m[row][c] = w[4*r+c][row];
+    rks.push(m);
+  }
+  return rks;
+}
+
+let roundStates = [];
+function runAesUI() {
+  const key = hexToBytes(document.getElementById('aesKey').value);
+  const pt = hexToBytes(document.getElementById('aesPt').value);
+  const rks = keyExpansion(key);
+  let st = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) st[r][c] = pt[r + 4*c] ^ rks[0][r][c];
+  roundStates = [st.map(row => row.slice())];
+
+  for (let rd = 1; rd <= 10; rd++) {
+    // SubBytes
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) st[r][c] = SBOX[st[r][c]];
+    // ShiftRows
+    for (let r = 1; r < 4; r++) st[r] = st[r].slice(r).concat(st[r].slice(0, r));
+    // MixColumns (rounds 1..9)
+    if (rd < 10) {
+      for (let c = 0; c < 4; c++) {
+        const a0 = st[0][c], a1 = st[1][c], a2 = st[2][c], a3 = st[3][c];
+        const t = a0 ^ a1 ^ a2 ^ a3;
+        st[0][c] = a0 ^ t ^ xtime(a0 ^ a1);
+        st[1][c] = a1 ^ t ^ xtime(a1 ^ a2);
+        st[2][c] = a2 ^ t ^ xtime(a2 ^ a3);
+        st[3][c] = a3 ^ t ^ xtime(a3 ^ a0);
+      }
+    }
+    // AddRoundKey
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) st[r][c] ^= rks[rd][r][c];
+    roundStates.push(st.map(row => row.slice()));
+  }
+  showRound(Number(document.getElementById('rdSlider').value));
+}
+
+function showRound(rd) {
+  document.getElementById('rdLbl').textContent = rd;
+  const st = roundStates[rd];
+  const grid = document.getElementById('stateGrid');
+  grid.innerHTML = '';
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
+      const div = document.createElement('div');
+      div.className = 'cell';
+      div.textContent = hx2(st[r][c]);
+      grid.appendChild(div);
+    }
+  }
+  const flat = [];
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) flat.push(hx2(st[r][c]));
+  document.getElementById('aesHex').textContent = `Trạng thái sau vòng ${rd}: ${flat.join('')}`;
+}
+
+document.getElementById('runAes').addEventListener('click', runAesUI);
+document.getElementById('rdSlider').addEventListener('input', e => showRound(Number(e.target.value)));
+runGfUI();
+runAesUI();
+</script>
+</body>
+</html>
