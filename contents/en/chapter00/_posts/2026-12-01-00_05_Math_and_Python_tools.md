@@ -23,7 +23,19 @@ excerpt: "Discrete probability and the union bound, the birthday paradox, modula
 
 This lesson collects tools used in every chapter. The number theory is recalled briefly here and extended in Chapter 08.
 
-## Discrete probability
+## Opening Problem
+
+Every cryptographic algorithm—from shift ciphers mod 26 to AES over finite fields and 2048-bit RSA—rests on two mathematical pillars: discrete probability to quantify adversary advantage, and modular arithmetic to compute cleanly over finite sets. Yet even sound math fails in Python if you reach for `random` instead of `secrets` or `==` instead of constant-time comparison.
+
+**Question:** Which discrete probability tools, modular arithmetic operations, and Python standard-library primitives form the minimum toolkit for both proving security and coding cryptography safely?
+
+## Intuition and Exploration
+
+Discrete probability supplies the language for "negligible success probability," while modular arithmetic in $\mathbb{Z}_n$ turns addition, multiplication, and inversion into closed finite-set operations. In Python, `secrets` replaces `random`, `hmac.compare_digest` replaces `==`, and `pow(a, e, n)` performs modular exponentiation instantaneously on thousand-bit integers.
+
+## Formal Definitions and Main Results
+
+### Discrete probability
 
 In cryptography almost every probability is over a finite set chosen uniformly: a key uniform in $\{0,1\}^n$, a bit $b$ uniform in $\{0,1\}$. For a finite set $\Omega$ chosen uniformly, $\Pr[E] = \lvert E \rvert / \lvert \Omega \rvert$.
 
@@ -41,7 +53,7 @@ The union bound appears in most security proofs: "the adversary wins only if one
 **Example 1.** An adversary guesses a 128-bit key $2^{40}$ times. Let $E_i$ be the event that guess $i$ is right; $\Pr[E_i] = 2^{-128}$. By the union bound the success probability is at most $2^{40} \cdot 2^{-128} = 2^{-88}$.
 </div>
 
-### The birthday paradox
+#### The birthday paradox
 
 Choose $q$ elements independently and uniformly from a set of $N$ elements. The probability that two of them coincide (a **collision**) is much larger than intuition suggests.
 
@@ -66,7 +78,7 @@ Lower bound: the probability of no collision is $\prod_{i=1}^{q-1}\left(1 - \fra
 Consequences for cryptography: a hash function with $n$-bit output only resists collisions up to about $2^{n/2}$ trials (Chapter 07); the 64-bit blocks of 3DES start repeating after about $2^{32}$ blocks, i.e. about 32 GB of data (the Sweet32 attack, 2016).
 </div>
 
-## Modular arithmetic
+### Modular arithmetic
 
 For an integer $n \ge 2$, $\mathbb{Z}_n = \{0, 1, \dots, n-1\}$ with addition and multiplication taken modulo $n$. Write $a \equiv b \pmod n$ if $n$ divides $a - b$.
 
@@ -102,7 +114,7 @@ so $\gcd(240, 46) = 2$. Back-substitution: $2 = 6 - 4 = 6 - (10 - 6) = 2 \cdot 6
 **Example 4 (An inverse used in RSA).** Find $17^{-1} \bmod 3120$. Extended Euclid gives $17 \cdot (-367) + 3120 \cdot 2 = 1$, so $17^{-1} \equiv -367 \equiv 2753 \pmod{3120}$. Check: $17 \cdot 2753 = 46{,}801 = 15 \cdot 3120 + 1$.
 </div>
 
-### Fast exponentiation
+#### Fast exponentiation
 
 Computing $a^e \bmod n$ by multiplying $a$ by itself $e - 1$ times is infeasible when $e$ has hundreds of digits (RSA uses $e$, $d$ of about 2048 bits). The **square-and-multiply** algorithm uses the binary representation of $e$.
 
@@ -118,9 +130,11 @@ Computing $a^e \bmod n$ by multiplying $a$ by itself $e - 1$ times is infeasible
 **Example 5.** Compute $7^{13} \bmod 11$. We have $13 = 1101_2 = 8 + 4 + 1$. Repeated squaring: $7^1 \equiv 7$, $7^2 = 49 \equiv 5$, $7^4 \equiv 25 \equiv 3$, $7^8 \equiv 9$. So $7^{13} \equiv 9 \cdot 3 \cdot 7 = 189 \equiv 2 \pmod{11}$.
 </div>
 
-## Python for cryptography
+## Worked Examples and Computation
 
-### Bytes, integers and XOR
+### Python for cryptography
+
+#### Bytes, integers and XOR
 
 Cryptography works on bytes. Python has the types `bytes` (immutable) and `bytearray` (mutable).
 
@@ -137,7 +151,7 @@ def xor(a: bytes, b: bytes) -> bytes:
 print(xor(b"Hi", bytes([0x0F, 0xF0])).hex())   # '4799'
 ~~~
 
-### Modular arithmetic in Python
+#### Modular arithmetic in Python
 
 ~~~python
 from math import gcd
@@ -154,7 +168,7 @@ print(pow(17, -1, 3120))      # 2753  (Python 3.8+)
 print(pow(7, 13, 11))         # 2     built-in fast exponentiation
 ~~~
 
-### Randomness: `random` and `secrets`
+#### Randomness: `random` and `secrets`
 
 <div class="textbook-statement" markdown="1">
 **Rule.** Python's `random` module uses the Mersenne Twister generator: good enough for simulation but **predictable** (624 consecutive 32-bit outputs let you recover the whole state). Every key, nonce, password and token must be generated with `secrets` or `os.urandom`, which draw from the operating system's secure generator (Chapter 03).
@@ -172,7 +186,7 @@ rng = random.Random(2026)          # only for reproducible simulation (as in the
 
 In the labs we use `random.Random(seed)` so test results are reproducible; that is simulation, not real key generation.
 
-### SymPy for checking
+#### SymPy for checking
 
 ~~~python
 import sympy as sp
@@ -184,11 +198,65 @@ print(sp.mod_inverse(17, 3120))          # 2753
 print(sp.Matrix([[3, 3], [2, 5]]).inv_mod(26))   # matrix inverse modulo 26 (Hill cipher)
 ~~~
 
-## Exercises
+## Applications
+
+These three tools appear directly in production cryptography: `pow(a, -1, n)` runs the extended Euclidean algorithm to compute RSA decryption exponents; `secrets.token_bytes(32)` draws from the operating system CSPRNG (`getrandom`) for session keys; and `hmac.compare_digest` prevents timing side-channel attacks when verifying MAC tags or OTPs on web servers.
+
+## Exercises and Extensions
+
+### Tier 1: Computational
+
+**Exercise 1.** Compute the modular inverse $7^{-1} \bmod 26$ by hand and verify it by multiplying modulo $26$.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Since $7 \cdot 15 = 105 = 4 \cdot 26 + 1 \equiv 1 \pmod{26}$, we have $7^{-1} \equiv 15 \pmod{26}$.
+
+</details>
+
+### Tier 2: Conceptual
+
+**Exercise 2.** Suppose event $A$ has probability $2^{-40}$ and event $B$ has probability $2^{-40}$. Using the union bound, upper-bound $\Pr[A \cup B]$ without assuming independence.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+By the union bound, $\Pr[A \cup B] \le \Pr[A] + \Pr[B] = 2^{-40} + 2^{-40} = 2^{-39}$.
+
+</details>
+
+### Tier 3: Analytical & Proofs
+
+**Exercise 3.** Prove that $a \in \mathbb{Z}_n$ has a multiplicative inverse modulo $n$ if and only if $\gcd(a, n) = 1$.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Forward: if $ax \equiv 1 \pmod{n}$, then $ax + ny = 1$ for some $y \in \mathbb{Z}$, so any common divisor of $a$ and $n$ divides $1$, giving $\gcd(a, n) = 1$. Converse: if $\gcd(a, n) = 1$, Bézout's identity yields integers $x, y$ with $ax + ny = 1$, so $ax \equiv 1 \pmod{n}$.
+
+</details>
+
+### Tier 4: Comparative & Critical Thinking
+
+**Exercise 4.** Explain why you must never use `random.randbytes(16)` to generate an AES key in Python, nor `tag1 == tag2` to verify a MAC tag.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+`random` uses the Mersenne Twister (non-cryptographic; its state is recoverable from 624 32-bit outputs); use `secrets.token_bytes(16)` instead. Plain `==` short-circuits on the first mismatching byte, leaking prefix matches via timing; use `hmac.compare_digest(tag1, tag2)`.
+
+</details>
+
+### Tier 5: Exploratory
+
+**Exercise 5.** Write a short Python benchmark using `timeit` comparing `pow(2, 10**6, 10**9 + 7)` against `(2 ** (10**6)) % (10**9 + 7)`, and explain the asymptotic time complexity of square-and-multiply modular exponentiation.
+
+**Additional Practice.**
 
 **Exercise 1.** Using the extended Euclidean algorithm, find $15^{-1} \bmod 26$ and $11^{-1} \bmod 26$.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $15 \cdot 7 = 105 = 4 \cdot 26 + 1$ so $15^{-1} \equiv 7$. $11 \cdot 19 = 209 = 8 \cdot 26 + 1$ so $11^{-1} \equiv 19$.
@@ -197,7 +265,7 @@ $15 \cdot 7 = 105 = 4 \cdot 26 + 1$ so $15^{-1} \equiv 7$. $11 \cdot 19 = 209 = 
 
 **Exercise 2.** Compute $3^{45} \bmod 7$ by square and multiply, counting the multiplications.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $45 = 101101_2 = 32 + 8 + 4 + 1$. $3^1 = 3$, $3^2 \equiv 2$, $3^4 \equiv 4$, $3^8 \equiv 2$, $3^{16} \equiv 4$, $3^{32} \equiv 2$ (5 squarings). $3^{45} \equiv 2 \cdot 2 \cdot 4 \cdot 3 = 48 \equiv 6$ (3 multiplications). 8 multiplications in total, which is $2(\ell - 1) - 2$ with $\ell = 6$. Check: `pow(3, 45, 7) == 6`.
@@ -206,7 +274,7 @@ $45 = 101101_2 = 32 + 8 + 4 + 1$. $3^1 = 3$, $3^2 \equiv 2$, $3^4 \equiv 4$, $3^
 
 **Exercise 3.** A system generates a random 32-bit nonce for each message. After roughly how many messages does the probability of two equal nonces exceed $1/2$?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $q \approx 1.18 \sqrt{2^{32}} = 1.18 \cdot 65{,}536 \approx 77{,}000$ messages. This is why random nonces must be long enough (AES-GCM with random 96-bit nonces should encrypt at most $2^{32}$ messages under one key, per NIST SP 800-38D).
@@ -215,7 +283,7 @@ $q \approx 1.18 \sqrt{2^{32}} = 1.18 \cdot 65{,}536 \approx 77{,}000$ messages. 
 
 **Exercise 4.** Prove that $\lvert \mathbb{Z}_{26}^* \rvert = 12$ and list its elements.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $a$ is invertible when $\gcd(a, 26) = 1$, i.e. $a$ odd and not 13: $1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25$, 12 elements $= \varphi(26) = 26(1 - 1/2)(1 - 1/13)$.
@@ -224,7 +292,7 @@ $a$ is invertible when $\gcd(a, 26) = 1$, i.e. $a$ odd and not 13: $1, 3, 5, 7, 
 
 **Exercise 5.** Prove that XOR with a uniform, independent key turns every message $m \in \{0,1\}^n$ into a uniform string on $\{0,1\}^n$.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 For fixed $c$, $m \oplus k = c$ if and only if $k = m \oplus c$: exactly one key. So $\Pr[m \oplus k = c] = 2^{-n}$ for every $c$. This is the main step of the one-time pad proof in Chapter 02.
@@ -233,9 +301,13 @@ For fixed $c$, $m \oplus k = c$ if and only if $k = m \oplus c$: exactly one key
 
 ## Summary
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - The union bound and the birthday bound are the two most used probability tools; collisions appear after about $\sqrt{N}$ draws.
 - $a$ is invertible modulo $n$ when $\gcd(a, n) = 1$; extended Euclid finds the inverse; square and multiply computes powers with $O(\log e)$ multiplications.
 - In Python: `bytes`, `int.from_bytes`, `pow(a, e, n)`, `pow(a, -1, n)`; generate keys with `secrets`, not `random`; check with SymPy.
+
+</div>
 
 ## References
 

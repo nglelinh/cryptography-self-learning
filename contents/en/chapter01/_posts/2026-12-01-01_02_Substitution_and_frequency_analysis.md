@@ -21,21 +21,17 @@ excerpt: "The substitution cipher has 26! keys but preserves letter frequencies;
 
 </div>
 
-## Monoalphabetic substitution
+## Opening Problem
 
-<div class="textbook-definition" markdown="1">
-**Definition 1 (Monoalphabetic substitution cipher).** The key is a permutation $\pi$ of the alphabet $\{A, \dots, Z\}$, chosen uniformly among the $26!$ permutations. Encryption replaces each letter $m_i$ by $\pi(m_i)$; decryption replaces each letter $c_i$ by $\pi^{-1}(c_i)$.
-</div>
+To escape the tiny 26-key space of the shift cipher, the natural upgrade is allowing any permutation of the 26 letters: the key space explodes to $26! \approx 4 \times 10^{26} \approx 2^{88.4}$, far beyond manual brute force. Yet monoalphabetic substitution falls effortlessly to pencil-and-paper cryptanalysis.
 
-The shift cipher ($\pi(x) = x + k$) and the affine cipher ($\pi(x) = ax + b$) are special cases. The number of keys is
+**Question:** Why does a cipher with $26!$ keys collapse under frequency analysis, and how can we automate breaking it with hill climbing over bigram statistics?
 
-$$
-26! = 403{,}291{,}461{,}126{,}605{,}635{,}584{,}000{,}000 \approx 4.03 \cdot 10^{26} \approx 2^{88.4},
-$$
+## Intuition and Exploration
 
-too many for exhaustive search even with today's computers (compare the table in Lesson 00.02). Yet this is the classic example showing that a large key space is not enough.
+A monoalphabetic substitution merely relabels letters without altering the underlying statistical fingerprint of the language: `E` remains the most frequent symbol and `TH` the most frequent bigram. Scoring candidate permutations by bigram log-likelihood turns cryptanalysis into a clean discrete optimization problem.
 
-## The weakness: frequencies are preserved
+### The weakness: frequencies are preserved
 
 <div class="textbook-theorem" markdown="1">
 **Proposition 1.** Let $O_x(t)$ be the number of occurrences of letter $x$ in a text $t$. For every key $\pi$ and every letter $x$: $O_{\pi(x)}(\mathsf{Enc}_\pi(m)) = O_x(m)$. Likewise, the number of occurrences of the bigram $xy$ in $m$ equals the number of occurrences of $\pi(x)\pi(y)$ in the ciphertext.
@@ -51,7 +47,29 @@ In other words, the frequency histogram of the ciphertext is that of the plainte
 **General rule.** Every cipher that always turns a fixed plain letter into the same cipher letter (under the same key) leaks the plaintext frequencies, however large the key space.
 </div>
 
-## Breaking by hand
+## Formal Definitions and Main Results
+
+### Monoalphabetic substitution
+
+<div class="textbook-definition" markdown="1">
+**Definition 1 (Monoalphabetic substitution cipher).** The key is a permutation $\pi$ of the alphabet $\{A, \dots, Z\}$, chosen uniformly among the $26!$ permutations. Encryption replaces each letter $m_i$ by $\pi(m_i)$; decryption replaces each letter $c_i$ by $\pi^{-1}(c_i)$.
+</div>
+
+The shift cipher ($\pi(x) = x + k$) and the affine cipher ($\pi(x) = ax + b$) are special cases. The number of keys is
+
+$$
+26! = 403{,}291{,}461{,}126{,}605{,}635{,}584{,}000{,}000 \approx 4.03 \cdot 10^{26} \approx 2^{88.4},
+$$
+
+too many for exhaustive search even with today's computers (compare the table in Lesson 00.02). Yet this is the classic example showing that a large key space is not enough.
+
+### Homophonic ciphers and their limits
+
+One way to resist frequency analysis is a **homophonic cipher**: each plain letter has several cipher symbols, the number proportional to its frequency (E has about 12 symbols, Z has 1), and encryption picks one of them at random. The cipher symbols then have nearly equal frequencies. But bigram structure remains: Q's symbol is almost always followed by one of U's symbols, and E's symbols share the same "neighbours". The Zodiac Z340 cipher, a homophonic cipher with an extra transposition, was solved in 2020 with exactly these statistical techniques combined with computer search.
+
+## Worked Examples and Computation
+
+### Breaking by hand
 
 The traditional procedure, for an English ciphertext a few hundred letters long:
 
@@ -66,7 +84,7 @@ The traditional procedure, for an English ciphertext a few hundred letters long:
 Matching by frequency rank alone, the decryption gets **28%** of the letters right: "TNEATFLGIWAEUSETYSRT...". Not readable yet, but a good starting point.
 </div>
 
-## Automatic breaking: hill climbing with bigram statistics
+### Automatic breaking: hill climbing with bigram statistics
 
 A computer can do steps 2–4 by optimising a score that measures how "English-like" a text is.
 
@@ -100,15 +118,65 @@ k = hill_climb(c, g, rng)
 print(accuracy(subst_decrypt(c, k), plain))    # 0.99
 ~~~
 
-## Homophonic ciphers and their limits
+## Applications
 
-One way to resist frequency analysis is a **homophonic cipher**: each plain letter has several cipher symbols, the number proportional to its frequency (E has about 12 symbols, Z has 1), and encryption picks one of them at random. The cipher symbols then have nearly equal frequencies. But bigram structure remains: Q's symbol is almost always followed by one of U's symbols, and E's symbols share the same "neighbours". The Zodiac Z340 cipher, a homophonic cipher with an extra transposition, was solved in 2020 with exactly these statistical techniques combined with computer search.
+The downfall of monoalphabetic substitution motivated Shannon's **confusion and diffusion** principle: local substitution (like AES's S-box) must be coupled with multi-byte diffusion across rounds to erase statistical structure. In data science and NLP, bigram/trigram permutation scoring directly anticipates Markov language models.
 
-## Exercises
+## Exercises and Extensions
+
+### Tier 1: Computational
+
+**Exercise 1.** Estimate $\log_2(26!)$ using Stirling's approximation $\ln(n!) \approx n\ln n - n$ and compare it with DES's key space ($2^{56}$).
+
+<details markdown="1">
+<summary>Solution</summary>
+
+$\ln(26!) \approx 26\ln 26 - 26 \approx 58.7$, so $\log_2(26!) \approx 58.7 / \ln 2 \approx 84.7$ (exact value $88.38$ bits)—billions of times larger than DES's 56-bit key space, yet trivially broken via language statistics.
+
+</details>
+
+### Tier 2: Conceptual
+
+**Exercise 2.** Why are single-letter frequencies alone often insufficient to determine the full substitution table on a short 60-letter ciphertext, and what extra cues narrow it down fastest?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+On short texts, empirical letter counts fluctuate widely around English averages, swapping letters with similar rates (`T, A, O, I, N, S`). Adding bigrams (`TH`, `HE`, `IN`), trigrams (`THE`), doubled letters (`LL`, `EE`), and single-letter words (`A`, `I`) locks down the mapping rapidly.
+
+</details>
+
+### Tier 3: Analytical & Proofs
+
+**Exercise 3.** In hill-climbing attacks on substitution ciphers, why do we maximize $\sum_i \log P(m_{i+1} \mid m_i)$ instead of $\prod_i P(m_{i+1} \mid m_i)$, and why are random restarts needed?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Taking logarithms turns a product of tiny probabilities (which underflows floating-point arithmetic to $0$) into a numerically stable sum. Because greedy hill climbing only accepts improving swaps, it gets trapped in local maxima; random restarts (or simulated annealing) recover the global maximum.
+
+</details>
+
+### Tier 4: Comparative & Critical Thinking
+
+**Exercise 4.** A homophonic cipher assigns multiple ciphertext symbols to frequent letters (e.g., 12 symbols for `E`, 1 for `Z`) to flatten single-symbol frequencies. What statistical weakness remains?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Even with flat *monogram* frequencies, *bigram* and contextual correlations survive: any symbol encoding `Q` is almost always followed by one encoding `U`. Bigram analysis and Hidden Markov Models still break homophonic ciphers given enough ciphertext.
+
+</details>
+
+### Tier 5: Exploratory
+
+**Exercise 5.** Look up the 2020 solution of the **Zodiac 340** cipher (which combined homophonic substitution with a diagonal transposition) and describe how n-gram scoring software helped crack it after 51 years.
+
+**Additional Practice.**
 
 **Exercise 1.** How many substitution keys leave no letter fixed ($\pi(x) \ne x$ for every $x$)? Give the ratio to $26!$.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 That is the number of derangements $D_{26} = 26! \sum_{j=0}^{26} (-1)^j / j!$, approximately $26!/e$. The ratio is about $1/e \approx 0.368$.
@@ -117,7 +185,7 @@ That is the number of derangements $D_{26} = 26! \sum_{j=0}^{26} (-1)^j / j!$, a
 
 **Exercise 2.** Decrypt by hand (substitution, spaces kept): "ZIT JXOEA WKGVF YGB PXDHL GSTK ZIT CQMN RGU". Hint: a three-letter word appears twice.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 "ZIT" appears twice, guess THE: Z = T, I = H, T = E. The sentence is "THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG" (a sentence containing all 26 letters, so frequencies help little; you must rely on word structure).
@@ -126,7 +194,7 @@ That is the number of derangements $D_{26} = 26! \sum_{j=0}^{26} (-1)^j / j!$, a
 
 **Exercise 3.** Prove that the composition of two substitution ciphers is a substitution cipher. Does encrypting twice make the adversary's job harder?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 The composition of two permutations $\pi_2 \circ \pi_1$ is a permutation. No: the adversary breaks the composed permutation directly by frequency analysis, exactly as for a single encryption.
@@ -135,7 +203,7 @@ The composition of two permutations $\pi_2 \circ \pi_1$ is a permutation. No: th
 
 **Exercise 4 (lab).** Run `hill_climb` on the first 200, 100 and 50 letters of the sample instead of the whole passage. How does the fraction of correct letters change? Explain.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 In one experiment with 5 random keys: 200 letters still give about 93% correct letters; 100 letters give only 3% to 45%; around 50 letters the result is essentially unreadable. With few letters the bigram counts are small and noisy, and many wrong keys score as high as or higher than the right one. Lesson 02.05 (unicity distance) tells roughly how many letters are needed for the right plaintext to be unique; that number (a few dozen letters) is a theoretical limit, and a concrete algorithm such as hill climbing needs more.
@@ -144,9 +212,13 @@ In one experiment with 5 random keys: 200 letters still give about 93% correct l
 
 ## Summary
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - The substitution cipher has $26! \approx 2^{88}$ keys but preserves single-letter and bigram frequencies.
 - Frequency rank gives a starting point; hill climbing with a bigram score recovers almost all of the plaintext; rare letters may remain wrong.
 - Homophonic ciphers flatten single-letter frequencies but cannot erase bigram structure.
+
+</div>
 
 ## References
 

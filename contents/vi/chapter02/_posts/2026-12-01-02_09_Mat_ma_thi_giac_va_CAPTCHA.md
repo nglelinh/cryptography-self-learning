@@ -22,7 +22,19 @@ excerpt: "Mật mã thị giác 2-phần theo phép XOR là phiên bản hai chi
 
 Ở Bài 02.03, ta thấy one-time pad (OTP) đạt bí mật hoàn hảo nhờ phép XOR với khoá ngẫu nhiên đều. Khi mở rộng ý tưởng đó lên ảnh nhị phân hai chiều, ta thu được **mật mã thị giác** (visual cryptography) — một cấu trúc đẹp về mặt lý thuyết, từng được ứng dụng vào bài toán xác thực người dùng và **CAPTCHA**. Bài này phân tích cả hai mặt: nền tảng toán học của mật mã thị giác, giới hạn của nó trong môi trường thực tế, và cách thiết kế một hệ thống CAPTCHA vững chắc.
 
-## Mật mã thị giác 2-phần: One-time pad hai chiều
+## Bài toán mở đầu
+
+Mật mã thị giác 2-phần (visual cryptography) trông như một phép màu của One-Time Pad trong không gian 2D: mỗi ảnh chia riêng lẻ chỉ là nhiễu trắng đen hoàn toàn vô nghĩa, nhưng chồng khít hai ảnh lại thì thông điệp hiện rõ ngay bằng mắt thường. Thế nhưng khi đem cơ chế này lên trình duyệt web làm câu đố CAPTCHA kéo-thả, liệu nó có còn bất khả phá trước bot tự động?
+
+**Câu hỏi:** Mật mã thị giác kế thừa bí mật hoàn hảo của One-Time Pad ở điểm nào, vì sao nó sụp đổ khi cả hai ảnh chia cùng gửi xuống máy khách, và kiến trúc CAPTCHA hiện đại cần kết hợp những trụ cột mật mã và kinh tế nào để chống bot bền vững?
+
+## Trực giác và Khám phá
+
+Tương tự One-Time Pad, bí mật của mật mã thị giác chỉ tồn tại khi kẻ tấn công chỉ thấy **đúng một** ảnh chia. Ngay khi trình duyệt nhận cả hai ảnh $S_1$ và $S_2$ để người dùng kéo ghép, bot chỉ cần duyệt các độ lệch $(\Delta x, \Delta y)$ và đo độ tương quan lân cận của $S_1 \oplus \mathrm{shift}(S_2)$ là tìm ra vị trí khớp chính xác trong vài mili-giây. Để chặn bot thật sự, CAPTCHA hiện đại chuyển cuộc chơi từ che giấu dữ liệu sang **bất đối xứng nhận thức, bằng chứng tính toán (PoW) và xác thực phía máy chủ**.
+
+## Định nghĩa và Kết quả chính
+
+### Mật mã thị giác 2-phần: One-time pad hai chiều
 
 Năm 1994, Moni Naor và Adi Shamir giới thiệu **mật mã thị giác** (visual cryptography): tách một ảnh bí mật thành nhiều ảnh chia (share) trông như nhiễu trắng ngẫu nhiên, sao cho một ảnh chia đơn lẻ không tiết lộ thông tin gì, nhưng khi chồng chúng lên nhau đúng vị trí, mắt người đọc được ảnh gốc ngay lập tức.
 
@@ -48,7 +60,28 @@ $\Pr[S_2 = y \mid M] = \Pr[S_1 = y \oplus M] = 2^{-HW},$
 không phụ thuộc $M$. Theo Bài 02.02 và Định lý 1 của Bài 02.03, cả $S_1$ lẫn $S_2$ đều đạt bí mật hoàn hảo.
 </div>
 
-## Giới hạn thực tế khi cả hai ảnh chia cùng ở phía máy khách
+### Bài toán CAPTCHA và các khái niệm nền tảng
+
+**CAPTCHA** (*Completely Automated Public Turing test to tell Computers and Humans Apart*) được Luis von Ahn, Manuel Blum, Nicholas Hopper và John Langford hình thức hoá năm 2003. Khác với phép thử Turing kinh điển (máy cố thuyết phục người rằng nó là người), CAPTCHA là một **phép thử Turing đảo ngược** (Reverse Turing Test): **máy chủ đóng vai giám khảo** để phân biệt người thật với chương trình tự động (bot).
+
+<div class="textbook-definition" markdown="1">
+**Định nghĩa 2 (Ba trụ cột khái niệm của bài toán CAPTCHA).** Một hệ thống CAPTCHA hữu ích dựa trên ba tính chất:
+
+1. **Bất đối xứng nhận thức (Cognitive Asymmetry):** câu đố dễ và nhanh với con người (thường $2\text{--}5$ giây, tỷ lệ vượt qua cao), nhưng khó với phần mềm tự động.
+2. **Bài toán cứng về AI (AI-Hard Problem):** việc tự động giải ổn định câu đố đồng nghĩa với việc giải được một bài toán khó về nhận thức thị giác, ngữ nghĩa hoặc suy luận.
+3. **Bất đối xứng kinh tế (Economic Asymmetry):** đẩy chi phí phá giải của bot (GPU, thời gian, băng thông, lao động thuê ngoài) cao hơn lợi ích mà bot thu được khi spam hoặc đánh cắp tài khoản: $C_{\text{bot}} > B_{\text{bot}}$.
+</div>
+
+Trước sự tiến bộ của học sâu, CAPTCHA đã trải qua bốn thế hệ:
+
+1. **Thế hệ 1 (những năm 2000) — Chữ uốn méo:** thêm nhiễu và biến dạng ký tự; dần bị vượt qua khi mạng nơ-ron tích chập (CNN) và OCR đạt độ chính xác cao hơn cả người.
+2. **Thế hệ 2 (những năm 2010) — Chọn ảnh và kéo ghép:** yêu cầu nhận diện vật thể hoặc khớp mảnh ghép; khoảng cách bị thu hẹp bởi các mô hình thị giác và so khớp mẫu.
+3. **Thế hệ 3 (từ 2018) — Hành vi vô hình:** chấm điểm rủi ro theo tín hiệu thiết bị, mạng, quỹ đạo chuột và nhịp tương tác; chỉ bật câu đố khi nghi ngờ.
+4. **Thế hệ 4 (hiện nay) — Chứng thực tính toán và Privacy Pass:** kết hợp bằng chứng tính toán (Proof of Work) và chứng chỉ ẩn danh (như chuẩn RFC 9576) để giảm phiền hà cho người dùng mà vẫn giữ quyền riêng tư.
+
+## Ví dụ minh hoạ và Tính toán
+
+### Giới hạn thực tế khi cả hai ảnh chia cùng ở phía máy khách
 
 Mệnh đề 1 chỉ đảm bảo an toàn khi kẻ tấn công chỉ thấy **một** ảnh chia. Trong một số cơ chế thử thách trực quan (ví dụ yêu cầu người dùng kéo ảnh chia $S_2$ trượt lên $S_1$ cho đến khi ảnh gốc $M$ hiện ra), trình duyệt phải nhận **cả hai** ảnh $S_1$ và $S_2$. Khi đó, bí mật hoàn hảo không còn áp dụng vì cả bản mã lẫn khoá đều nằm trên máy khách; độ khó lúc này không còn dựa vào entropy khoá nữa mà chỉ phụ thuộc vào không gian độ dịch $(\Delta x, \Delta y)$.
 
@@ -103,26 +136,9 @@ for dx in (0, 1, 2, 3):
 
 {% include reel.html src="visual_cryptography_and_captcha.mp4" caption="Mật mã thị giác 2-phần theo phép XOR, bí mật hoàn hảo của từng ảnh chia và phân tích điểm yếu thống kê khi thiếu lớp bảo vệ bổ sung." %}
 
-## Bài toán CAPTCHA và các khái niệm nền tảng
+## Ứng dụng
 
-**CAPTCHA** (*Completely Automated Public Turing test to tell Computers and Humans Apart*) được Luis von Ahn, Manuel Blum, Nicholas Hopper và John Langford hình thức hoá năm 2003. Khác với phép thử Turing kinh điển (máy cố thuyết phục người rằng nó là người), CAPTCHA là một **phép thử Turing đảo ngược** (Reverse Turing Test): **máy chủ đóng vai giám khảo** để phân biệt người thật với chương trình tự động (bot).
-
-<div class="textbook-definition" markdown="1">
-**Định nghĩa 2 (Ba trụ cột khái niệm của bài toán CAPTCHA).** Một hệ thống CAPTCHA hữu ích dựa trên ba tính chất:
-
-1. **Bất đối xứng nhận thức (Cognitive Asymmetry):** câu đố dễ và nhanh với con người (thường $2\text{--}5$ giây, tỷ lệ vượt qua cao), nhưng khó với phần mềm tự động.
-2. **Bài toán cứng về AI (AI-Hard Problem):** việc tự động giải ổn định câu đố đồng nghĩa với việc giải được một bài toán khó về nhận thức thị giác, ngữ nghĩa hoặc suy luận.
-3. **Bất đối xứng kinh tế (Economic Asymmetry):** đẩy chi phí phá giải của bot (GPU, thời gian, băng thông, lao động thuê ngoài) cao hơn lợi ích mà bot thu được khi spam hoặc đánh cắp tài khoản: $C_{\text{bot}} > B_{\text{bot}}$.
-</div>
-
-Trước sự tiến bộ của học sâu, CAPTCHA đã trải qua bốn thế hệ:
-
-1. **Thế hệ 1 (những năm 2000) — Chữ uốn méo:** thêm nhiễu và biến dạng ký tự; dần bị vượt qua khi mạng nơ-ron tích chập (CNN) và OCR đạt độ chính xác cao hơn cả người.
-2. **Thế hệ 2 (những năm 2010) — Chọn ảnh và kéo ghép:** yêu cầu nhận diện vật thể hoặc khớp mảnh ghép; khoảng cách bị thu hẹp bởi các mô hình thị giác và so khớp mẫu.
-3. **Thế hệ 3 (từ 2018) — Hành vi vô hình:** chấm điểm rủi ro theo tín hiệu thiết bị, mạng, quỹ đạo chuột và nhịp tương tác; chỉ bật câu đố khi nghi ngờ.
-4. **Thế hệ 4 (hiện nay) — Chứng thực tính toán và Privacy Pass:** kết hợp bằng chứng tính toán (Proof of Work) và chứng chỉ ẩn danh (như chuẩn RFC 9576) để giảm phiền hà cho người dùng mà vẫn giữ quyền riêng tư.
-
-## Bằng chứng tính toán và thiết kế hệ thống CAPTCHA
+### Bằng chứng tính toán và thiết kế hệ thống CAPTCHA
 
 Để tạo rào cản kinh tế ngay cả khi câu đố thị giác bị mô hình AI rút ngắn khoảng cách, nhiều hệ thống kết hợp **bằng chứng tính toán** (Proof of Work — PoW), một ứng dụng trực tiếp của hàm băm mật mã (sẽ học kỹ ở Chương 07).
 
@@ -159,11 +175,61 @@ Bốn sai lầm kinh điển cần tránh khi tự thiết kế CAPTCHA: (1) g�
 
 {% include reel.html src="captcha_design_and_fundamentals.mp4" caption="Bài toán CAPTCHA: các khái niệm nền tảng, tiến hoá bốn thế hệ, bốn trụ cột thiết kế và kiến trúc phòng thủ nhiều tầng." %}
 
-## Bài tập
+## Bài tập và mở rộng
+
+### Bậc 1: Tính toán cơ bản
+
+**Bài tập 1.** Cho ảnh nhị phân $M$ kích thước $2 \times 2$ gồm $\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$ và ảnh chia khoá $S_1 = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$. Tính ảnh chia thứ hai $S_2 = M \oplus S_1$ và kiểm tra lại $S_1 \oplus S_2$.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+$S_2 = \begin{pmatrix} 1 \oplus 1 & 0 \oplus 1 \\ 0 \oplus 0 & 1 \oplus 1 \end{pmatrix} = \begin{pmatrix} 0 & 1 \\ 0 & 0 \end{pmatrix}$. Kiểm tra: $S_1 \oplus S_2 = \begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix} = M$.
+
+</details>
+
+### Bậc 2: Hiểu khái niệm
+
+**Bài tập 2.** Trong lược đồ mật mã thị giác 2-phần theo phép XOR, vì sao nhìn riêng ảnh chia $S_2 = M \oplus S_1$ không hề tiết lộ đường nét hay tỷ lệ điểm đen của ảnh gốc $M$?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Vì mỗi điểm ảnh của $S_1$ là bit ngẫu nhiên đều độc lập trên $\{0, 1\}$, nên $S_2(r, c) = M(r, c) \oplus S_1(r, c)$ cũng phân bố đều trên $\{0, 1\}$ độc lập với $M$ — giống hệt One-Time Pad trên từng điểm ảnh.
+
+</details>
+
+### Bậc 3: Phân tích và Chứng minh
+
+**Bài tập 3.** Khi cả $S_1$ và $S_2$ (đã dịch ngang một khoảng bí mật $x^* \in [0, W-1]$) đều có mặt ở phía máy khách, một bot thử từng độ lệch $\Delta x \in [0, W-1]$ và đếm số cặp điểm ảnh kề nhau giống màu trong ảnh chồng $I_{\Delta x}$. Giải thích tại sao $I_{x^*}$ tạo ra đỉnh nhọn rõ rệt so với mọi $\Delta x \ne x^*$.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Khi $\Delta x = x^*$, $I_{x^*} = M$ là ảnh tự nhiên/ký tự có các vùng đồng màu liên tục nên xác suất hai điểm ảnh kề nhau giống màu cao vượt trội (thường $> 0{,}85$). Khi $\Delta x \ne x^*$, $S_1$ không triệt tiêu nhau nên $I_{\Delta x}$ là nhiễu trắng đều với xác suất kề nhau giống màu xấp xỉ $0{,}5$, tạo đỉnh tương phản rõ rệt tại đúng $\Delta x = x^*$.
+
+</details>
+
+### Bậc 4: So sánh và Tư duy phản biện
+
+**Bài tập 4.** Phân tích bất đẳng thức kinh tế $C_{\text{bot}} > B_{\text{bot}}$ trong thiết kế CAPTCHA hiện đại. Nếu giá thuê dịch vụ giải CAPTCHA thủ công (CAPTCHA farm) chỉ khoảng $0{,}001$ USD/lần, chỉ riêng câu đố thị giác có đủ để ngăn bot tạo tài khoản spam hàng loạt không?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Không đủ: nếu lợi ích $B_{\text{bot}}$ của mỗi tài khoản spam lớn hơn $0{,}001$ USD, kẻ tấn công vẫn có lãi khi thuê farm giải câu đố. Do đó hệ thống phải kết hợp nhiều lớp: đánh giá rủi ro hành vi, Proof-of-Work làm tăng chi phí CPU, giới hạn tần suất (rate limiting) và xác thực token một lần phía máy chủ để đẩy $C_{\text{bot}}$ vượt hẳn $B_{\text{bot}}$.
+
+</details>
+
+### Bậc 5: Khám phá mở rộng
+
+**Bài tập 5.** Tìm hiểu giao thức **Privacy Pass (RFC 9576)** dùng chữ ký mù (blind signatures) để giảm số lần người dùng thật phải giải CAPTCHA mà vẫn bảo vệ quyền riêng tư (không theo dõi người dùng qua các trang web), và so sánh nó với cơ chế chấm điểm rủi ro theo cookie theo dõi truyền thống.
+
+**Luyện tập thêm.**
 
 **Bài tập 1.** Trong mật mã thị giác 2-phần theo phép XOR trên ảnh $H \times W$, giả sử ảnh chia $S_1$ được dùng lại cho hai ảnh bí mật khác nhau $M_1$ và $M_2$: $S_{2,1} = S_1 \oplus M_1$ và $S_{2,2} = S_1 \oplus M_2$. Điều gì xảy ra nếu kẻ tấn công có cả $S_{2,1}$ và $S_{2,2}$? Liên hệ với Bài 02.03.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 $S_{2,1} \oplus S_{2,2} = (S_1 \oplus M_1) \oplus (S_1 \oplus M_2) = M_1 \oplus M_2$. Khoá $S_1$ bị triệt tiêu hoàn toàn, làm lộ ảnh chồng của $M_1$ và $M_2$. Đây chính là tấn công two-time pad hai chiều.
@@ -172,7 +238,7 @@ $S_{2,1} \oplus S_{2,2} = (S_1 \oplus M_1) \oplus (S_1 \oplus M_2) = M_1 \oplus 
 
 **Bài tập 2.** Trong Ví dụ 1, vì sao ở độ dịch sai $\Delta x \neq 0$, tỷ lệ cặp điểm ảnh kề nhau giống màu của ảnh chồng $S_1 \oplus \mathrm{shift}(S_2, \Delta x)$ lại xấp xỉ $0{,}5$?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Tại mỗi vị trí $(r, c)$, bit kết quả là $S_1(r, c) \oplus S_1(r, c - \Delta x) \oplus M(r, c - \Delta x)$. Vì $S_1$ gồm các bit độc lập và đều, khi $\Delta x \neq 0$ hai bit của $S_1$ ở hai cột khác nhau là độc lập nhau, nên từng điểm ảnh của ảnh chồng lệch phân bố đều trên $\{0, 1\}$, dẫn đến hai điểm ảnh kề nhau giống màu với xác suất $1/2$.
@@ -181,7 +247,7 @@ Tại mỗi vị trí $(r, c)$, bit kết quả là $S_1(r, c) \oplus S_1(r, c -
 
 **Bài tập 3.** Một máy chủ đặt độ khó PoW $d = 20$ bit. Một bot có thể tính $5 \times 10^6$ phép băm SHA-256 mỗi giây trên một nhân CPU. Trung bình mất bao lâu để bot giải một thử thách trên một nhân? Nếu máy chủ tăng $d$ lên $22$ bit thì thời gian kỳ vọng thay đổi thế nào?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Với $d = 20$, số phép băm kỳ vọng là $2^{20} = 1\,048\,576$, mất trung bình $1\,048\,576 / (5 \times 10^6) \approx 0{,}21$ giây. Khi tăng $d$ từ $20$ lên $22$, số phép băm kỳ vọng tăng $2^2 = 4$ lần thành $4\,194\,304$, thời gian trung bình tăng lên khoảng $0{,}84$ giây.
@@ -190,7 +256,7 @@ Với $d = 20$, số phép băm kỳ vọng là $2^{20} = 1\,048\,576$, mất tr
 
 **Bài tập 4.** Vì sao ở Tầng 3 của kiến trúc CAPTCHA, máy chủ phải dùng **token dùng một lần** (one-time token) gắn với dấu thời gian hết hạn ngắn thay vì chỉ kiểm tra một cờ `passed = true` gửi từ trình duyệt?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Cờ `passed = true` từ trình duyệt có thể bị giả mạo trực tiếp qua yêu cầu HTTP mà không cần giải câu đố. Nếu token không phải loại dùng một lần hoặc không có hạn ngắn, kẻ tấn công chỉ cần giải (hoặc thuê giải) đúng một lần rồi phát lại (replay) token đó cho hàng nghìn yêu cầu khác.
@@ -199,9 +265,13 @@ Cờ `passed = true` từ trình duyệt có thể bị giả mạo trực tiế
 
 ## Tóm tắt
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - Mật mã thị giác 2-phần theo phép XOR là phiên bản hai chiều của one-time pad: mỗi ảnh chia đơn lẻ có bí mật hoàn hảo, nhưng an toàn biến mất nếu cả hai ảnh cùng lộ cho một bên hoặc nếu tái sử dụng ảnh chia khoá.
 - Bài toán CAPTCHA là phép thử Turing đảo ngược dựa trên bất đối xứng nhận thức, bài toán cứng về AI và bất đối xứng kinh tế ($C_{\text{bot}} > B_{\text{bot}}$).
 - Thiết kế CAPTCHA hiện đại kết hợp bốn trụ cột (ngữ nghĩa, độ ngẫu nhiên cao, PoW và giới hạn tần suất, trải nghiệm tốt) trong kiến trúc phòng thủ ba tầng với xác thực không tin cậy phía máy chủ.
+
+</div>
 
 ## Tài liệu tham khảo
 

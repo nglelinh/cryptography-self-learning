@@ -20,7 +20,17 @@ excerpt: "Khoá chỉ an toàn bằng entropy sinh ra nó: nguồn nhiễu vật
 
 </div>
 
-## Từ nhiễu vật lý đến khoá
+## Bài toán mở đầu
+
+Mọi chứng minh an toàn mật mã đều bắt đầu bằng một dòng tưởng chừng tầm thường: *"Chọn khoá $k$ ngẫu nhiên đều"*. Thế nhưng máy tính là cỗ máy tất định — vậy khoá ngẫu nhiên thật đến từ đâu, và chuyện gì xảy ra khi nguồn entropy trên thiết bị khởi động bị cạn kiệt?
+
+**Câu hỏi:** Làm thế nào biến nhiễu vật lý bị lệch (biased physical noise) thành chuỗi bit ngẫu nhiên đều đạt chuẩn mật mã (bộ trích von Neumann, ước lượng min-entropy, kiểm tra sức khoẻ), và những sự cố thực tế nào đã xảy ra khi hệ thống thiếu entropy?
+
+## Trực giác và Khám phá
+
+Nhiễu vật lý (dao động nhiệt điện trở, độ lệch xung nhịp bộ dao động vòng, thời điểm ngắt phần cứng) thực sự khó đoán nhưng gần như luôn bị *lệch* và *tương quan*. Do đó một bộ sinh ngẫu nhiên phần cứng (TRNG) luôn có 3 tầng: thu nhiễu thô $\to$ kiểm tra sức khoẻ phát hiện phần cứng hỏng $\to$ trích xuất/điều hoà (extractor như von Neumann hay hàm băm) để nén min-entropy thành bit đều hoàn hảo.
+
+### Từ nhiễu vật lý đến khoá
 
 Bài 02.01 cho thấy khoá 128 bit chỉ có 128 bit an toàn nếu được chọn đều. Máy tính là thiết bị tất định, nên phải lấy độ ngẫu nhiên từ thế giới vật lý:
 
@@ -31,7 +41,9 @@ Bài 02.01 cho thấy khoá 128 bit chỉ có 128 bit an toàn nếu được ch
 
 Nguồn thô thường **lệch** và **tương quan**. Kiến trúc chuẩn (NIST SP 800-90A/B/C) gồm ba tầng: nguồn entropy (có kiểm tra sức khoẻ) cho ra vài trăm bit có min-entropy đã ước lượng; hàm điều hoà (conditioning) nén chúng; rồi bộ sinh bit ngẫu nhiên tất định (DRBG, Chương 03) giãn hạt giống thành dòng bit dài.
 
-## Bộ trích von Neumann
+## Định nghĩa và Kết quả chính
+
+### Bộ trích von Neumann
 
 <div class="textbook-theorem" markdown="1">
 **Mệnh đề 1 (von Neumann 1951).** Cho dãy bit độc lập, mỗi bit bằng 1 với xác suất $p \in (0, 1)$ chưa biết. Chia thành từng cặp; cặp 01 cho ra 0, cặp 10 cho ra 1, bỏ cặp 00 và 11. Khi đó các bit ra độc lập và đều, và trung bình mỗi cặp cho ra $2p(1-p)$ bit.
@@ -47,7 +59,7 @@ Nguồn thô thường **lệch** và **tương quan**. Kiến trúc chuẩn (NI
 
 Bộ trích von Neumann cần giả thiết độc lập, điều mà nguồn thực tế ít khi thoả. Thực tế dùng hàm điều hoà mật mã (hàm băm, CBC-MAC theo SP 800-90B) với lượng entropy vào lớn hơn lượng bit ra.
 
-## Ước lượng min-entropy
+### Ước lượng min-entropy
 
 Kẻ tấn công đoán kết quả của nguồn, nên đại lượng cần ước lượng là min-entropy (Bài 02.01). Ước lượng đơn giản nhất trong SP 800-90B dùng giá trị phổ biến nhất: với $L$ mẫu và tỷ lệ $\hat p$ của giá trị phổ biến nhất,
 
@@ -57,7 +69,7 @@ $$
 
 Hệ số $2{,}576$ là cận trên tin cậy 99%: thà đánh giá thấp entropy còn hơn đánh giá cao. Tiêu chuẩn còn có nhiều ước lượng khác (dựa trên va chạm, Markov, nén, dự đoán) và lấy giá trị nhỏ nhất.
 
-## Kiểm tra sức khoẻ
+### Kiểm tra sức khoẻ
 
 Nguồn đã được đánh giá tốt vẫn có thể hỏng khi chạy: linh kiện chết, nhiệt độ thay đổi, bị tác động từ bên ngoài. SP 800-90B yêu cầu hai kiểm tra liên tục, với xác suất báo nhầm $\alpha = 2^{-20}$ và $H$ là min-entropy mỗi mẫu đã khai báo:
 
@@ -89,7 +101,15 @@ print(len(out), round(mcv_min_entropy(raw), 3), round(mcv_min_entropy(out), 3)) 
 print(rct_cutoff(0.5), apt_cutoff(0.5))                                         # 41 792
 ~~~
 
-## Khi entropy thiếu: các sự cố thực tế
+## Ví dụ minh hoạ và Tính toán
+
+<div class="textbook-example" markdown="1">
+**Ví dụ 1 (Hiệu suất của bộ trích von Neumann).** Xét đồng xu lệch có xác suất ra $1$ là $p = 0{,}7$ và ra $0$ là $1 - p = 0{,}3$. Khi đọc từng cặp bit độc lập: xác suất ra cặp `01` là $0{,}3 \times 0{,}7 = 0{,}21$, và xác suất ra cặp `10` cũng là $0{,}7 \times 0{,}3 = 0{,}21$. Như vậy điều kiện có đầu ra (`01` $\to 0$, `10` $\to 1$) cho bit đầu ra hoàn toàn đều $50/50$, với hiệu suất trung bình $2p(1-p)/2 = p(1-p) = 0{,}21$ bit ra trên mỗi bit vào.
+</div>
+
+## Ứng dụng
+
+### Khi entropy thiếu: các sự cố thực tế
 
 - **Debian OpenSSL (2006–2008).** Một bản vá để làm im cảnh báo của công cụ kiểm tra bộ nhớ đã xoá dòng lệnh đưa entropy vào bộ sinh số ngẫu nhiên của OpenSSL trên Debian và Ubuntu. Hạt giống chỉ còn mã tiến trình (PID), nhiều nhất 32 768 giá trị, nên mỗi loại và kích thước khoá chỉ có khoảng 32 768 khoá SSH và SSL có thể sinh ra. Lỗi tồn tại gần hai năm trước khi được công bố tháng 5 năm 2008 (DSA-1571).
 - **Khoá RSA chung thừa số (2012).** Heninger, Durumeric, Wustrow và Halderman quét Internet và thấy khoảng 0,5% khoá RSA của máy chủ TLS có thể phân tích được, vì hai khoá khác nhau có chung một số nguyên tố. Phần lớn đến từ thiết bị nhúng sinh khoá ngay khi khởi động lần đầu, lúc bộ sinh số ngẫu nhiên chưa có đủ entropy. Chỉ cần tính ước chung lớn nhất (Chương 08) giữa các khoá là tìm ra thừa số.
@@ -99,11 +119,61 @@ print(rct_cutoff(0.5), apt_cutoff(0.5))                                         
 **Bài học.** Thuật toán mã hoá tốt đến đâu cũng không cứu được khoá có ít entropy. Trong mã nguồn, luôn lấy khoá từ bộ sinh số ngẫu nhiên an toàn của hệ điều hành (getrandom trên Linux, module secrets trong Python), không dùng random, thời gian hay PID làm hạt giống. Bài 03.08 trình bày cách nhân Linux quản lý entropy.
 </div>
 
-## Bài tập
+## Bài tập và mở rộng
+
+### Bậc 1: Tính toán cơ bản
+
+**Bài tập 1.** Cho nguồn bit độc lập bị lệch với $\Pr[X = 1] = 0{,}8$. Áp dụng bộ trích von Neumann (đọc từng cặp bit không chồng lấn), tính xác suất một cặp bit tạo ra được 1 bit đầu ra và số cặp bit trung bình cần đọc để thu được 128 bit ngẫu nhiên đều.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Xác suất một cặp tạo đầu ra là $\Pr[01] + \Pr[10] = 2(0{,}8)(0{,}2) = 0{,}32$. Để thu được $128$ bit đầu ra cần trung bình $128 / 0{,}32 = 400$ cặp (tức $800$ bit đầu vào).
+
+</details>
+
+### Bậc 2: Hiểu khái niệm
+
+**Bài tập 2.** Tại sao bộ trích von Neumann hoạt động đúng với nguồn bit độc lập nhưng lại thất bại (cho đầu ra vẫn bị lệch) nếu các bit đầu vào có tương quan Markov (ví dụ bit sau có xu hướng giống bit trước)?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Bộ trích von Neumann dựa vào tính đối xứng $\Pr[X_1 = 0, X_2 = 1] = \Pr[X_1 = 1, X_2 = 0]$, điều chỉ đảm bảo khi các bit độc lập cùng phân phối (i.i.d.). Nếu nguồn có tương quan không đối xứng (ví dụ xác suất chuyển $0 \to 1$ khác $1 \to 0$ hoặc phân phối ban đầu lệch), $\Pr[01]$ có thể khác $\Pr[10]$, làm đầu ra vẫn bị lệch.
+
+</details>
+
+### Bậc 3: Phân tích và Chứng minh
+
+**Bài tập 3.** Trong sự cố **Debian OpenSSL 2008**, lỗi lập trình xoá một dòng nạp entropy đã làm không gian hạt giống (seed) thu hẹp xuống chỉ còn bao nhiêu giá trị khả dĩ (theo PID của tiến trình), và hậu quả mật mã là gì?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Trên Linux thời điểm đó, PID chỉ nhận khoảng $32{,}768$ ($2^{15}$) giá trị, khiến toàn bộ khoá SSH và chứng chỉ TLS sinh ra trong 2 năm chỉ rơi vào khoảng $32{,}768$ khoá cho mỗi loại/kích thước — kẻ tấn công chỉ cần lập bảng tra cứu toàn bộ không gian khoá này để bẻ khoá tức thì.
+
+</details>
+
+### Bậc 4: So sánh và Tư duy phản biện
+
+**Bài tập 4.** Tại sao chuẩn NIST SP 800-90B yêu cầu cài đặt các bài **kiểm tra sức khoẻ trực tuyến** (như Repetition Count Test và Adaptive Proportion Test) ngay trong phần cứng TRNG?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Vì nguồn nhiễu vật lý có thể bị hỏng theo thời gian, bị kẹt ở giá trị cố định (stuck-at fault), hoặc bị kẻ tấn công tác động từ bên ngoài (làm lạnh/nung nóng chip, chiếu xung điện từ). Kiểm tra sức khoẻ trực tuyến phát hiện sự cố tức thì và ngắt nguồn trước khi các khoá yếu được sinh ra.
+
+</details>
+
+### Bậc 5: Khám phá mở rộng
+
+**Bài tập 5.** Tìm hiểu sự cố **Mining Your Ps and Qs (2012)** phát hiện hàng chục nghìn khoá công khai RSA trên thiết bị nhúng/router chia sẻ chung thừa số nguyên tố do thiếu entropy lúc khởi động, và cách nhân Linux hiện đại giải quyết bài toán này bằng lệnh gọi `getrandom()`.
+
+**Luyện tập thêm.**
 
 **Bài tập 1.** Với $p = 0{,}9$, bộ trích von Neumann giữ lại bao nhiêu bit ra trên 1000 bit vào? So với min-entropy của 1000 bit vào.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 500 cặp, mỗi cặp giữ với xác suất $2 \cdot 0{,}9 \cdot 0{,}1 = 0{,}18$: khoảng 90 bit ra. Min-entropy của 1000 bit vào là $1000 \cdot (-\log_2 0{,}9) \approx 152$ bit, nên bộ trích dùng lãng phí khoảng 40% entropy.
@@ -112,7 +182,7 @@ print(rct_cutoff(0.5), apt_cutoff(0.5))                                         
 
 **Bài tập 2.** Tính ngưỡng RCT cho nguồn 8 bit mỗi mẫu với min-entropy khai báo $H = 4$ bit mỗi mẫu.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 $C = 1 + \lceil 20/4 \rceil = 6$: báo lỗi khi một byte lặp 6 lần liên tiếp.
@@ -121,7 +191,7 @@ $C = 1 + \lceil 20/4 \rceil = 6$: báo lỗi khi một byte lặp 6 lần liên 
 
 **Bài tập 3.** Với lỗi Debian, kẻ tấn công cần bao nhiêu phép thử để tìm khoá SSH 2048 bit của một máy bị ảnh hưởng, biết kiến trúc máy? So với vét cạn khoá AES-128.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Nhiều nhất khoảng 32 768 khoá (có thể sinh sẵn danh sách và tra cứu), tức khoảng $2^{15}$, so với $2^{128}$ của AES-128. Độ an toàn thực tế bằng entropy của hạt giống, không bằng độ dài khoá.
@@ -130,12 +200,22 @@ Nhiều nhất khoảng 32 768 khoá (có thể sinh sẵn danh sách và tra c�
 
 **Bài tập 4.** Hai khoá RSA $n_1 = p q_1$ và $n_2 = p q_2$ có chung $p$. Vì sao tính $\gcd(n_1, n_2)$ đủ để phá cả hai? Thuật toán Euclid tốn bao nhiêu bước cỡ nào với số 2048 bit?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 $\gcd(n_1, n_2) = p$ (khi $q_1 \ne q_2$), rồi $q_i = n_i / p$. Số bước của Euclid tỷ lệ với số chữ số, cỡ vài nghìn phép chia với số 2048 bit, chạy trong mili giây. Heninger và cộng sự dùng thuật toán cây tích để tính GCD cho hàng triệu khoá cùng lúc.
 
 </details>
+
+## Tóm tắt
+
+<div class="content-box summary-box textbook-block" markdown="1">
+
+- Mọi khoá mật mã đều bắt nguồn từ nhiễu vật lý, được xử lý qua kiểm tra sức khoẻ và bộ trích ngẫu nhiên để đạt phân phối đều.
+- Bộ trích von Neumann loại bỏ độ lệch của nguồn i.i.d.; chuẩn NIST SP 800-90B dựa vào min-entropy và kiểm tra sức khoẻ liên tục.
+- Thiếu entropy lúc khởi động đã gây ra nhiều sự cố lịch sử nghiêm trọng như Debian OpenSSL (2008) và khoá RSA trùng thừa số trên thiết bị nhúng.
+
+</div>
 
 ## Tài liệu tham khảo
 

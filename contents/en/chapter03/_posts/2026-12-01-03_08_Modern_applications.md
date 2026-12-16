@@ -20,7 +20,17 @@ excerpt: "The Linux kernel random number generator from entropy sources to ChaCh
 
 </div>
 
-## Architecture in the Linux kernel
+## Opening Problem
+
+Every security-critical program on Linux—from OpenSSL and WireGuard to Python's `secrets`—relies on a single kernel random-number generator. Misunderstanding `/dev/random`, `/dev/urandom`, and `getrandom()`, or overlooking VM snapshot/cloning edge cases, can cause two independent servers to mint the *exact same session key*.
+
+**Question:** How does the modern Linux kernel CSPRNG (ChaCha20 + BLAKE2s) harvest entropy and serve `getrandom()`, and which operational traps (early boot, process `fork()`, VM snapshots) can still cause repeated or predictable random numbers?
+
+## Intuition and Exploration
+
+Modern Linux unifies `/dev/random` and `/dev/urandom` behind a single **ChaCha20**-based CSPRNG with BLAKE2s entropy mixing and automatic backtracking resistance. The real risk is never \"running out of entropy\" once seeded, but reading randomness *before* early-boot seeding finishes—which `getrandom()` solves by blocking once until initialization completes.
+
+### Architecture in the Linux kernel
 
 The Linux kernel generator is a concrete instance of the model of Lessons 02.08 and 03.05:
 
@@ -28,7 +38,9 @@ The Linux kernel generator is a concrete instance of the model of Lessons 02.08 
 2. **Mix** it into an entropy pool with a hash function. Since Linux 5.17 (2022), this hash is BLAKE2s instead of SHA-1.
 3. **Produce output** with a CRNG based on ChaCha20 (since Linux 4.8, 2016): the ChaCha20 key is derived from the entropy pool and reseeded periodically, and after each use the key is replaced to resist backtracking (Definition 2 of Lesson 03.05).
 
-## /dev/random, /dev/urandom and getrandom
+## Formal Definitions and Main Results
+
+### /dev/random, /dev/urandom and getrandom
 
 The old advice separated two devices: /dev/random "blocks when entropy runs out" and was considered safer, /dev/urandom "never blocks". The theory of Chapter 03 shows that this advice rests on a misunderstanding: a CRNG seeded once with enough entropy (say 256 bits) can produce a large amount of output that still cannot be told apart from random (Lessons 03.02, 03.04). Entropy does not "run out" in that sense.
 
@@ -44,7 +56,9 @@ The real problem only occurs **before** the CRNG has been seeded for the first t
 - **Linux 5.6 (2020)**: /dev/random no longer blocks once the CRNG is initialized.
 - **Linux 5.17–5.18 (2022)**: the entropy pool was rewritten around BLAKE2s, and /dev/random and /dev/urandom behave the same after initialization. On the sg1 machine used for this course (kernel 7.0), /proc/sys/kernel/random/entropy_avail always reports 256: the number is no longer "entropy left" as on old kernels.
 
-## Getting random numbers right
+## Worked Examples and Computation
+
+### Getting random numbers right
 
 ~~~python
 import os, secrets
@@ -65,7 +79,9 @@ raw = os.getrandom(16)                 # call getrandom directly on Linux
 **Example 1 (sampling uniformly from a range).** To get a uniform 6-digit code in $\{0, \dots, 999\,999\}$, "take 4 bytes and reduce modulo $10^6$" is biased: $2^{32} = 4\,294\,967\,296$ is not a multiple of $10^6$, so the residues 0 to $967\,295$ occur $4295$ times and the others $4294$ times. The bias is small (about $2.3 \cdot 10^{-4}$ relative) but unnecessary: secrets.randbelow uses rejection sampling (draw again when the value falls in the leftover part) and gives an exactly uniform distribution.
 </div>
 
-## Dangerous situations
+## Applications
+
+### Dangerous situations
 
 - **Early boot.** A service that generates the host's SSH keys on the very first boot, before the CRNG is initialized, can receive weak data if it reads /dev/urandom. getrandom blocks in this case. Current distributions save a seed between boots and use RDRAND or a virtio-rng device for early initialization.
 - **Fork.** A user-space CSPRNG (not the kernel's) is copied with its whole state when a process forks; parent and child produce the same sequence. The library must detect the fork and reseed; calling getrandom directly avoids the problem.
@@ -76,11 +92,61 @@ raw = os.getrandom(16)                 # call getrandom directly on Linux
 **In short, for programmers.** Use getrandom (or your language's secure API, which calls it). Do not write your own CSPRNG, do not mix the time or the PID into a seed yourself, do not use the generator of a statistics library. When running in a virtual machine, a container or an embedded device, check how the system is seeded at boot.
 </div>
 
-## Exercises
+## Exercises and Extensions
+
+### Tier 1: Computational
+
+**Exercise 1.** Write a single idiomatic Python line to generate a 256-bit (32-byte) AES key on Linux and state which OS interface it invokes underneath.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+`import secrets; key = secrets.token_bytes(32)` (or `os.urandom(32)`). On modern Linux, Python calls the `getrandom(2)` syscall directly (blocking only during early boot until the kernel CSPRNG is initialized).
+
+</details>
+
+### Tier 2: Conceptual
+
+**Exercise 2.** Why is the old folklore claiming \"`/dev/urandom` is unsafe for long-term keys because it does not block when entropy runs out\" **false** on modern Linux?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Once properly seeded with 256 bits of true entropy, a cryptographic CSPRNG (ChaCha20) can output gigabytes without losing computational security. The only real hazard of `/dev/urandom` was reading it *before* early-boot seeding completed—a flaw eliminated by `getrandom()`.
+
+</details>
+
+### Tier 3: Analytical & Proofs
+
+**Exercise 3.** Analyze what happens when a running virtual machine snapshot is cloned into two servers A and B without `VMGENID` support.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Because RAM—including the kernel CSPRNG state and any user-space PRNG state—is duplicated identically at snapshot time, servers A and B generate **identical random streams** until distinct hardware events trigger a reseed, causing catastrophic AES-GCM nonce reuse or duplicate TLS keys. `VMGENID` alerts the kernel on clone so it immediately mixes fresh entropy.
+
+</details>
+
+### Tier 4: Comparative & Critical Thinking
+
+**Exercise 4.** If an application maintains a user-space CSPRNG (as in older OpenSSL versions) and calls `fork()`, what vulnerability arises if `fork()` is not handled specially?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Parent and child inherit identical user-space CSPRNG state and emit **identical random numbers** (reused session keys or nonces). Mitigations include calling kernel `getrandom()` directly or using `MADV_WIPEONFORK` / fork handlers to force an immediate reseed in the child.
+
+</details>
+
+### Tier 5: Exploratory
+
+**Exercise 5.** Look up the Linux 5.17+ RNG overhaul (led by Jason A. Donenfeld) replacing SHA-1 with **BLAKE2s** in `drivers/char/random.c` and adding `vgetrandom` in vDSO for fast user-space cryptographic randomness.
+
+**Additional Practice.**
 
 **Exercise 1.** A program reads 32 bytes from /dev/random on a 4.x kernel to generate a key and sometimes hangs for minutes. Explain and propose a fix.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 On kernels before 5.6, /dev/random blocks when the estimated entropy counter gets low, even if the CRNG was initialized long ago. Use getrandom (flags 0): it blocks only before the CRNG is initialized, never afterwards, and is just as secure.
@@ -89,7 +155,7 @@ On kernels before 5.6, /dev/random blocks when the estimated entropy counter get
 
 **Exercise 2.** Compute the bias when generating numbers in $\{0, \dots, 5\}$ (a die) by reducing one random byte modulo 6.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $256 = 6 \cdot 42 + 4$: faces 0 to 3 occur with probability $43/256 \approx 0.168$, faces 4 and 5 with $42/256 \approx 0.164$. Fix: discard bytes $\ge 252$ and draw again.
@@ -98,12 +164,22 @@ $256 = 6 \cdot 42 + 4$: faces 0 to 3 occur with probability $43/256 \approx 0.16
 
 **Exercise 3.** Two virtual machines are restored from the same snapshot, and each immediately generates a 96-bit AES-GCM nonce with a user-space CSPRNG that has not been reseeded. What follows?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 Both machines produce the same nonce. If they share a key, this is nonce reuse in GCM: it leaks the XOR of the two plaintexts (as in the two-time pad, Lesson 02.03) and allows forging authentication tags (Chapter 06).
 
 </details>
+
+## Summary
+
+<div class="content-box summary-box textbook-block" markdown="1">
+
+- Modern Linux unifies `/dev/random` and `/dev/urandom` over a single ChaCha20 CSPRNG with BLAKE2s entropy mixing and automatic backtracking resistance.
+- Applications should call `getrandom()` (via Python's `secrets` / `os.urandom`) so early-boot reads wait until initial seeding completes.
+- Watch out for VM snapshot cloning and `fork()` with user-space PRNGs, which can duplicate internal state and cause catastrophic key or nonce reuse.
+
+</div>
 
 ## References
 

@@ -21,7 +21,17 @@ excerpt: "Steganography hides the very existence of a message; embedding in the 
 
 </div>
 
-## How steganography differs from encryption
+## Opening Problem
+
+Encryption hides *what* a message says, yet the mere sight of high-entropy ciphertext alerts a censor that secret communication is happening. Steganography takes a different path: embedding the message inside an ordinary image or text so that no observer suspects a hidden channel exists.
+
+**Question:** How does least-significant-bit (LSB) embedding hide data inside digital images, and why does the chi-square ($\chi^2$) pairs-of-values (PoV) test expose LSB-embedded images?
+
+## Intuition and Exploration
+
+Human vision cannot tell pixel intensities $214$ and $215$ apart, making LSB changes visually invisible. Statistically, however, overwriting LSBs with random bits drives the two intensities in every pair $(2k, 2k+1)$ toward equal counts—a telltale artifact absent in natural photographs.
+
+### How steganography differs from encryption
 
 Encryption turns a message into an unreadable ciphertext, but everyone can see that a secret message exists. In many situations sending ciphertext is itself suspicious. **Steganography** (Greek for "covered writing") hides the message inside an ordinary-looking carrier, such as an image, audio or text, so that outsiders do not know a message is there.
 
@@ -38,7 +48,9 @@ The stegosystem is **secure** if an observer cannot distinguish (with non-neglig
 
 The security definition has the same game form as in Lesson 00.04, but what is being distinguished is different: not two plaintexts, but "message present" versus "no message". Kerckhoffs's principle still applies: we must assume the observer knows the embedding method and only lacks the key.
 
-## Least significant bit (LSB) embedding
+## Formal Definitions and Main Results
+
+### Least significant bit (LSB) embedding
 
 An 8-bit grayscale image is a sequence of pixels, each with a value from 0 to 255. The least significant bit (LSB) of a pixel barely affects human perception: nobody notices 150 changed to 151.
 
@@ -58,7 +70,7 @@ $$
 **Example 1.** Fill every pixel with random bits. Each LSB changes with probability $1/2$ and each change is off by 1, so $\mathrm{MSE} \approx 0.5$ and $\mathrm{PSNR} \approx 10\log_{10}(65\,025 / 0.5) \approx 51.1$ dB. On the synthetic $64 \times 64$ image of the lab, $48.9\%$ of pixels change and the measured PSNR is $51.2$ dB. Good-quality JPEG compression typically gives a PSNR around 35–45 dB against the original, so a 51 dB difference is invisible.
 </div>
 
-## Detection: the pairs-of-values chi-square attack
+### Detection: the pairs-of-values chi-square attack
 
 The eye cannot see it, but statistics can. LSB replacement only moves a pixel **within** the pair of values $\{2k, 2k+1\}$, never out of it. Let $h_v$ be the number of pixels with value $v$.
 
@@ -112,7 +124,9 @@ print(pair_chi_square(cover), pair_chi_square(full))  # (742.1..., 65) (36.6...,
 **Remember.** (1) Always encrypt before embedding: an unencrypted message has non-uniform bits (ASCII text always has a zero high bit), which is easy to detect and can be read as soon as it is detected. (2) LSB replacement is detectable statistically even though the eye sees nothing. Better methods, such as randomly adding or subtracting 1 (LSB matching) and adaptive embedding in textured regions, resist the pairs attack but are still detected by machine-learning classifiers at high embedding rates.
 </div>
 
-## Hiding data in text
+## Worked Examples and Computation
+
+### Hiding data in text
 
 Text has less redundancy than images, but there are still ways:
 
@@ -136,11 +150,65 @@ print(t == "See you soon", len(t), reveal(t))   # False 28 b'OK'
 
 Detection is trivial: look for zero-width characters in the text. This is an example of a method that is only secure while the observer does not know it, which violates Kerckhoffs's principle.
 
-## Exercises
+## Applications
+
+In practice, steganography serves both privacy under censorship and covert malware data exfiltration via PNG/JPEG images. Conversely, **steganalysis** uses $\chi^2$ tests, RS-analysis, and convolutional neural networks to screen media passing through enterprise gateways.
+
+## Exercises and Extensions
+
+### Tier 1: Computational
+
+**Exercise 1.** An uncompressed $512 \times 512$ RGB image has 3 color channels per pixel (8 bits each). If you embed 1 bit into the LSB of every channel, what is the maximum hidden payload in bytes?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Total channels: $512 \times 512 \times 3 = 786{,}432$ bits, equal to $786{,}432 / 8 = 98{,}304$ bytes ($96\,\mathrm{KiB}$).
+
+</details>
+
+### Tier 2: Conceptual
+
+**Exercise 2.** Why does steganography alone not replace encryption, and in what order should the two be combined?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Steganography hides only the existence of the message; once the embedding method is detected, an unencrypted payload is exposed immediately. Standard practice is **encrypt first, then embed**.
+
+</details>
+
+### Tier 3: Analytical & Proofs
+
+**Exercise 3.** Consider a Pair of Values $(2k, 2k+1)$ with original pixel counts $n_{2k}$ and $n_{2k+1}$. Suppose every pixel in this pair has its LSB replaced by an independent uniform bit in $\{0, 1\}$. Compute the expected new counts of $2k$ and $2k+1$, and explain the effect on the $\chi^2$ statistic.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+The pair total $N_k = n_{2k} + n_{2k+1}$ is preserved because flipping the LSB only swaps $2k \leftrightarrow 2k+1$. Both expected counts become $N_k / 2$. Across many pairs $k$, this artificial equalization drives the $\chi^2$ statistic suspiciously close to $0$ ($p$-value near $1$), revealing LSB embedding.
+
+</details>
+
+### Tier 4: Comparative & Critical Thinking
+
+**Exercise 4.** What happens to an LSB-embedded message in a BMP/PNG image if the image is re-saved as a lossy JPEG? Explain.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+The hidden message is destroyed: JPEG applies a discrete cosine transform (DCT) and lossy quantization, altering pixel values upon decoding and scrambling the original LSBs.
+
+</details>
+
+### Tier 5: Exploratory
+
+**Exercise 5.** Compare **LSB replacement** (which creates the PoV symmetry caught by $\chi^2$) with **LSB matching** (randomly adding or subtracting $1$ when the bit differs), and explain why LSB matching evades the classical $\chi^2$ test.
+
+**Additional Practice.**
 
 **Exercise 1.** How many bytes at most can a $1024 \times 768$ grayscale image hold with LSB embedding? What about using the 2 lowest bits, and what is the MSE when all 2 bits are filled with random data?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 1 bit per pixel: $1024 \cdot 768 / 8 = 98\,304$ bytes. 2 bits: $196\,608$ bytes. With 2 bits, the new low two bits are uniform on $\{0,1,2,3\}$ and independent of the old ones; the difference $d$ takes values $-3..3$ and the mean of $d^2$ is $\frac{1}{16}\sum_{a,b \in \{0..3\}} (a-b)^2 = 2.5$. So MSE $= 2.5$, PSNR $\approx 44.2$ dB.
@@ -149,7 +217,7 @@ Detection is trivial: look for zero-width characters in the text. This is an exa
 
 **Exercise 2.** Why does Theorem 1 need the message bits to be uniform and independent? What happens if the message is unencrypted ASCII text?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 If the bits are not uniform, the pixels of a pair do not split evenly between $2k$ and $2k+1$. With ASCII, the first of every 8 bits is always 0, so 1/8 of the used pixels always have LSB 0: an obvious signature, and whoever detects it can read the message at once.
@@ -158,7 +226,7 @@ If the bits are not uniform, the pixels of a pair do not split evenly between $2
 
 **Exercise 3.** LSB **matching**: if the LSB differs from the message bit, randomly add or subtract 1 (instead of overwriting the LSB). Explain why this method no longer moves pixels only within the pair $\{2k, 2k+1\}$.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 A pixel of value $2k$ that needs LSB 1 can become $2k + 1$ or $2k - 1$; the value $2k - 1$ belongs to the pair $\{2k-2, 2k-1\}$. The histogram is no longer pulled towards each pair's average, so the pairs attack stops working (although other methods still detect it).
@@ -167,7 +235,7 @@ A pixel of value $2k$ that needs LSB 1 can become $2k + 1$ or $2k - 1$; the valu
 
 **Exercise 4.** In the prisoners' problem, why can't Alice and Bob simply encrypt their letters?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 Wendy blocks every suspicious-looking letter; ciphertext is recognizable at a glance, so the letter is blocked even though Wendy cannot read it. The goal here is to hide the existence of the secret communication, not only its content.
@@ -176,9 +244,13 @@ Wendy blocks every suspicious-looking letter; ciphertext is recognizable at a gl
 
 ## Summary
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - Steganography hides the existence of a message; security means a stego object is indistinguishable from a normal cover.
 - LSB embedding: 1 bit per pixel, PSNR about 51 dB at full embedding, invisible to the eye.
 - LSB replacement pulls the pairs $h_{2k}, h_{2k+1}$ towards equality; the Westfeld–Pfitzmann chi-square attack detects this. Always encrypt before embedding.
+
+</div>
 
 ## References
 

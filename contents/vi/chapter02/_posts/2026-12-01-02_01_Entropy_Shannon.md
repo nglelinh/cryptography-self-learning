@@ -20,7 +20,17 @@ excerpt: "Entropy đo độ bất định của một biến ngẫu nhiên tính
 
 </div>
 
-## Độ bất định đo bằng bit
+## Bài toán mở đầu
+
+Hai mật khẩu đều dài 8 ký tự, nhưng một mật khẩu được sinh ngẫu nhiên đều còn mật khẩu kia chọn theo thói quen con người (như ngày sinh hoặc từ điển). Độ dài chuỗi bit bằng nhau không có nghĩa là độ khó đoán bằng nhau.
+
+**Câu hỏi:** Làm thế nào định lượng chính xác "lượng bất định" của một khoá hay nguồn ngẫu nhiên bằng bit (entropy Shannon), và vì sao trong mật mã học ta thường cần đến *min-entropy* $H_\infty$ thay vì chỉ dựa vào entropy trung bình?
+
+## Trực giác và Khám phá
+
+Entropy Shannon $H(X)$ đo số câu hỏi có/không trung bình cần hỏi để xác định kết quả của biến ngẫu nhiên $X$; còn min-entropy $H_\infty(X) = -\log_2 \max_x \Pr[X=x]$ đo độ khó của **lượt đoán tốt nhất đầu tiên** của kẻ tấn công. Nếu một giá trị duy nhất chiếm xác suất $1/2$, entropy Shannon vẫn có thể rất lớn nhưng kẻ tấn công đoán trúng ngay lần đầu với xác suất $50\%$.
+
+### Độ bất định đo bằng bit
 
 Chương 01 cho thấy mọi mã cổ điển đều bị phá vì bản mã giữ lại thông tin về bản rõ. Để nói chính xác "giữ lại bao nhiêu thông tin", Shannon (1948) đưa ra một đại lượng: **entropy**.
 
@@ -45,7 +55,9 @@ với quy ước $0 \log_2 0 = 0$. Đơn vị là bit.
 
 Ví dụ thứ ba cho thấy ý nghĩa vận hành: theo định lý mã hoá nguồn của Shannon, $H(X)$ là số bit trung bình tối thiểu để mã hoá không mất mát các giá trị của $X$ (tính trung bình trên nhiều lần lấy mẫu).
 
-## Giới hạn của entropy
+## Định nghĩa và Kết quả chính
+
+### Giới hạn của entropy
 
 <div class="textbook-theorem" markdown="1">
 **Định lý 1.** Với mọi $X$ nhận giá trị trong $\mathcal{X}$ hữu hạn:
@@ -67,7 +79,7 @@ Dấu bằng trong Jensen xảy ra khi $1/p(x)$ không đổi trên tập các $
 
 Hệ quả cho mật mã: một khoá $n$ bit có entropy nhiều nhất $n$ bit, và chỉ đạt $n$ bit khi được chọn đều. Khoá 128 bit sinh từ một mật khẩu 8 chữ thường có entropy không quá $8 \log_2 26 \approx 37{,}6$ bit.
 
-## Entropy đồng thời, có điều kiện và thông tin tương hỗ
+### Entropy đồng thời, có điều kiện và thông tin tương hỗ
 
 <div class="textbook-definition" markdown="1">
 **Định nghĩa 2.** Cho cặp $(X, Y)$ với phân phối đồng thời $p(x, y)$.
@@ -132,7 +144,7 @@ for keys, enc in [(list(range(26)), shift_word), (all_letter_keys(2), vigenere_o
 # 1.5 0.0
 ~~~
 
-## Min-entropy: đại lượng dành cho kẻ đoán
+### Min-entropy: đại lượng dành cho kẻ đoán
 
 Entropy Shannon đo độ bất định trung bình. Kẻ tấn công đoán khoá lại quan tâm đến **lần đoán tốt nhất**.
 
@@ -146,11 +158,77 @@ Luôn có $H_\infty(X) \le H(X)$, với dấu bằng khi $X$ đều. Khoảng c�
 **Ví dụ 4 (mật khẩu).** 8 chữ thường chọn đều: $8 \log_2 26 \approx 37{,}6$ bit. 4 từ chọn đều từ danh sách Diceware 7776 từ: $4 \log_2 7776 \approx 51{,}7$ bit. Hai con số này chỉ đúng khi việc chọn thật sự ngẫu nhiên; mật khẩu do người tự nghĩ có min-entropy thấp hơn nhiều.
 </div>
 
-## Bài tập
+## Ví dụ minh hoạ và Tính toán
+
+<div class="textbook-example" markdown="1">
+**Ví dụ 1 (So sánh $H(X)$ và $H_\infty(X)$ trên nguồn lệch).** Giả sử biến ngẫu nhiên $X$ nhận giá trị $0$ với xác suất $1/2$, và nhận đều một trong $2^{16}$ giá trị còn lại với xác suất $2^{-17}$ mỗi giá trị. Khi đó:
+
+$$
+H(X) = \frac{1}{2} \cdot 1 + 2^{16} \cdot 2^{-17} \cdot 17 = 0{,}5 + 8{,}5 = 9 \text{ bit},
+$$
+
+nhưng min-entropy chỉ là $H_\infty(X) = -\log_2(1/2) = 1$ bit! Kẻ tấn công đoán ngay $X = 0$ thắng $50\%$ số lần, chứng tỏ $H(X)$ cao không đủ đảm bảo an toàn cho khoá mật mã.
+</div>
+
+## Ứng dụng
+
+Chuẩn **NIST SP 800-90B** đánh giá các nguồn nhiễu vật lý (TRNG) trong chip CPU, thẻ thông minh và HSM đều sử dụng **min-entropy** làm thước đo bắt buộc để quyết định cần thu thập bao nhiêu bit nhiễu thô trước khi đưa qua bộ trích ngẫu nhiên (extractor) nhằm sinh ra một khoá AES 128 bit hoặc 256 bit thực sự đều.
+
+## Bài tập và mở rộng
+
+### Bậc 1: Tính toán cơ bản
+
+**Bài tập 1.** Tính entropy Shannon $H(X)$ và min-entropy $H_\infty(X)$ cho biến ngẫu nhiên $X$ có phân phối xác suất $(1/2, 1/4, 1/8, 1/8)$.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+$H(X) = \frac{1}{2}(1) + \frac{1}{4}(2) + \frac{1}{8}(3) + \frac{1}{8}(3) = 0{,}5 + 0{,}5 + 0{,}375 + 0{,}375 = 1{,}75$ bit. Min-entropy là $H_\infty(X) = -\log_2(1/2) = 1$ bit.
+
+</details>
+
+### Bậc 2: Hiểu khái niệm
+
+**Bài tập 2.** Thông tin tương hỗ $I(M; C) = H(M) - H(M \mid C)$ bằng $0$ có ý nghĩa gì đối với một hệ mã có bản rõ $M$ và bản mã $C$?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+$I(M; C) = 0$ nghĩa là $H(M \mid C) = H(M)$: việc quan sát bản mã $C$ không làm giảm chút nào độ bất định về bản rõ $M$, tức $M$ và $C$ độc lập thống kê — đây chính là phát biểu tương đương của bí mật hoàn hảo.
+
+</details>
+
+### Bậc 3: Phân tích và Chứng minh
+
+**Bài tập 3.** Chứng minh bất đẳng thức $H_\infty(X) \le H(X)$ đối với mọi biến ngẫu nhiên rời rạc $X$ có tập giá trị hữu hạn.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Đặt $p_{\max} = \max_x p(x)$. Với mọi $x$ có $p(x) > 0$, ta có $p(x) \le p_{\max} \Rightarrow -\log_2 p(x) \ge -\log_2 p_{\max} = H_\infty(X)$. Nhân hai vế với $p(x)$ rồi lấy tổng theo mọi $x$: $H(X) = \sum_x p(x)(-\log_2 p(x)) \ge H_\infty(X) \sum_x p(x) = H_\infty(X)$.
+
+</details>
+
+### Bậc 4: So sánh và Tư duy phản biện
+
+**Bài tập 4.** Một người dùng tạo mật khẩu bằng cách ghép ngẫu nhiên 4 từ độc lập từ danh sách 2048 từ (phương pháp Diceware). So sánh min-entropy của mật khẩu này với một mật khẩu dài 8 ký tự chọn ngẫu nhiên đều từ 62 ký tự (`a-z, A-Z, 0-9`).
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Mật khẩu 4 từ Diceware có $2048^4 = (2^{11})^4 = 2^{44}$ khả năng, tức $H_\infty = 44$ bit. Mật khẩu 8 ký tự 62 chữ–số có $62^8 \approx 2^{47{,}6}$ khả năng, tức $H_\infty \approx 47{,}6$ bit. Nếu tăng lên 5 từ Diceware ($55$ bit), nó vừa dễ nhớ hơn vừa mạnh hơn hẳn mật khẩu 8 ký tự ngẫu nhiên.
+
+</details>
+
+### Bậc 5: Khám phá mở rộng
+
+**Bài tập 5.** Tìm hiểu vì sao trong công cụ nén dữ liệu (như ZIP/gzip), thước đo phù hợp là entropy Shannon $H(X)$, còn trong mật mã học lại là min-entropy $H_\infty(X)$, và liên hệ với định lý mã hoá nguồn của Shannon.
+
+**Luyện tập thêm.**
 
 **Bài tập 1.** Tính entropy của tổng hai xúc xắc cân đối.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Tổng $s = 2..12$ có xác suất $1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1$ phần 36. $H = \sum \frac{n_s}{36} \log_2 \frac{36}{n_s} \approx 3{,}274$ bit, nhỏ hơn entropy của cặp $(d_1, d_2)$ là $2 \log_2 6 \approx 5{,}170$ bit: phép cộng làm mất thông tin.
@@ -159,7 +237,7 @@ Tổng $s = 2..12$ có xác suất $1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1$ phần 36. 
 
 **Bài tập 2.** Chứng minh $H(X, Y) \le H(X) + H(Y)$, với dấu bằng khi và chỉ khi $X, Y$ độc lập.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Theo Định lý 2, $H(X) + H(Y) - H(X, Y) = I(X; Y) \ge 0$, và bằng 0 khi và chỉ khi độc lập.
@@ -168,7 +246,7 @@ Theo Định lý 2, $H(X) + H(Y) - H(X, Y) = I(X; Y) \ge 0$, và bằng 0 khi v�
 
 **Bài tập 3.** $X$ là một bit đều, $K$ là một bit đều độc lập với $X$, $Y = X \oplus K$. Tính $H(Y)$, $H(X \mid Y)$, $I(X; Y)$. Nếu $K$ ra 0 với xác suất $0{,}9$ thì sao?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 $Y$ đều nên $H(Y) = 1$. Với mỗi $y$, $X = y \oplus K$ đều, nên $H(X \mid Y) = 1$ và $I = 0$. Nếu $\Pr[K = 0] = 0{,}9$: $Y$ vẫn đều (vì $X$ đều), còn $X$ khi biết $Y = y$ bằng $y$ với xác suất 0,9, nên $H(X \mid Y) = h(0{,}9) \approx 0{,}469$ và $I \approx 0{,}531$ bit: khoá lệch làm lộ thông tin.
@@ -177,7 +255,7 @@ $Y$ đều nên $H(Y) = 1$. Với mỗi $y$, $X = y \oplus K$ đều, nên $H(X 
 
 **Bài tập 4.** Một bộ sinh khoá 128 bit có lỗi: với xác suất $1/2$ nó trả về khoá toàn số 0, còn lại trả về khoá đều. Tính $H$ và $H_\infty$ của khoá. Đại lượng nào phản ánh mức nguy hiểm?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 $\Pr[\text{khoá } 0] = 1/2 + 2^{-129}$, mỗi khoá khác $2^{-129}$. $H \approx \tfrac12 \cdot 1 + \tfrac12 \cdot 129 = 65$ bit, còn $H_\infty \approx 1$ bit. Kẻ tấn công thử khoá 0 trước và thắng một nửa số lần: min-entropy phản ánh đúng mức nguy hiểm.
@@ -186,10 +264,14 @@ $\Pr[\text{khoá } 0] = 1/2 + 2^{-129}$, mỗi khoá khác $2^{-129}$. $H \appro
 
 ## Tóm tắt
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - $H(X) = -\sum p \log_2 p$ đo độ bất định trung bình; $0 \le H(X) \le \log_2 \lvert\mathcal{X}\rvert$, cực đại khi đều.
 - $H(X, Y) = H(Y) + H(X \mid Y)$; biết thêm không làm tăng bất định; $I(X;Y) = 0$ khi và chỉ khi độc lập.
 - Mã dịch chuyển trên hai chữ lộ hơn một nửa thông tin về thông điệp; one-time pad không lộ gì.
 - Khi đánh giá khoá và mật khẩu, dùng min-entropy.
+
+</div>
 
 ## Tài liệu tham khảo
 
