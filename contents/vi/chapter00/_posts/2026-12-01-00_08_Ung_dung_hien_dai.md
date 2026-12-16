@@ -22,7 +22,31 @@ excerpt: "Ba hệ thống dùng hằng ngày và các nguyên thuỷ mật mã b
 
 Bài này không đi vào chi tiết thuật toán; mục đích là cho thấy các khái niệm ở Bài 00.01–00.04 xuất hiện ở đâu trong những hệ thống bạn dùng mỗi ngày.
 
-## HTTPS: TLS 1.3
+## Bài toán mở đầu
+
+Mỗi khi bạn mở một trang web HTTPS, chạm thẻ chip thanh toán, hay gửi một tin nhắn trên ứng dụng mã hoá đầu cuối, hàng chục nguyên thuỷ mật mã phối hợp nhịp nhàng chỉ trong vài mili-giây. Hiểu bức tranh tổng thể ngay từ Chương 00 giúp ta thấy rõ từng chương sau trong khoá học ghép vào đâu trong thế giới thật.
+
+**Câu hỏi:** Các hệ thống phổ biến như TLS 1.3, thẻ chip thanh toán và giao thức Signal kết hợp mật mã đối xứng, khoá công khai, MAC và chữ ký số như thế nào để đáp ứng đồng thời nhiều mục tiêu an toàn?
+
+## Trực giác và Khám phá
+
+Không có một thuật toán duy nhất nào làm được mọi thứ: mật mã khoá công khai giải quyết khâu *xác thực danh tính* và *thoả thuận khoá phiên* giữa hai bên chưa từng gặp nhau, còn mật mã đối xứng (AEAD) đảm nhiệm việc *mã hoá và xác thực dữ liệu* ở tốc độ hàng gigabit mỗi giây.
+
+## Định nghĩa và Kết quả chính
+
+<div class="textbook-statement" markdown="1">
+**Kiến trúc lai (Hybrid Cryptography).** Hầu hết giao thức thực tế đều tách làm hai pha: (1) pha bắt tay dùng trao đổi khoá công khai (ví dụ ECDHE) + chữ ký số (ECDSA/Ed25519) để xác thực và sinh khoá phiên bí mật chung; (2) pha truyền dữ liệu dùng mã hoá có xác thực đối xứng (AEAD như AES-GCM hoặc ChaCha20-Poly1305) để bảo vệ cả bảo mật lẫn toàn vẹn.
+</div>
+
+## Ví dụ minh hoạ và Tính toán
+
+<div class="textbook-example" markdown="1">
+**Ví dụ 1 (Bản đồ nguyên thuỷ trong một kết nối HTTPS).** Khi trình duyệt truy cập một trang ngân hàng qua TLS 1.3: chứng chỉ X.509 kèm chữ ký số xác thực máy chủ; ECDHE trên đường cong X25519 thiết lập khoá phiên có bí mật chuyển tiếp (forward secrecy); HKDF-SHA256 dẫn xuất khoá con; và AES-128-GCM hoặc ChaCha20-Poly1305 bảo vệ toàn bộ dữ liệu HTTP hai chiều.
+</div>
+
+## Ứng dụng
+
+### HTTPS: TLS 1.3
 
 Khi trình duyệt hiện ổ khoá cạnh địa chỉ `https://`, kết nối đã đi qua giao thức TLS. Phiên bản hiện hành là TLS 1.3 (RFC 8446). Phần bắt tay gồm các bước chính:
 
@@ -44,7 +68,7 @@ Khi trình duyệt hiện ổ khoá cạnh địa chỉ `https://`, kết nối 
 
 TLS 1.3 đạt bảo mật chuyển tiếp vì khoá phiên đến từ khoá Diffie–Hellman *tạm thời*, bị xoá sau phiên; khoá dài hạn của máy chủ chỉ dùng để ký. Trong TLS 1.2 với trao đổi khoá RSA (đã bị bỏ trong TLS 1.3), kẻ ghi lại lưu lượng hôm nay và lấy được khoá RSA của máy chủ năm sau sẽ giải mã được mọi phiên cũ.
 
-## Thanh toán: thẻ chip, token và OTP
+### Thanh toán: thẻ chip, token và OTP
 
 **Thẻ từ** lưu dữ liệu cố định; đọc trộm một lần là sao chép được thẻ. **Thẻ chip EMV** chứa một khoá bí mật không bao giờ rời khỏi chip. Với mỗi giao dịch, chip tính một **mã xác thực giao dịch** (cryptogram) bằng một hàm kiểu MAC trên số tiền, ngày, một số ngẫu nhiên của máy POS và bộ đếm giao dịch. Ngân hàng phát hành, vốn giữ cùng khoá, kiểm tra mã này. Sao chép dữ liệu đọc được từ chip không giúp tạo cryptogram cho giao dịch mới: đây là xác thực bằng MAC (Bài 00.01) cộng với số ngẫu nhiên chống phát lại.
 
@@ -82,7 +106,7 @@ assert totp(K, 1111111109) == "07081804"
 **Giới hạn của OTP.** OTP chứng minh bạn đang giữ khoá $K$ (trong điện thoại) tại thời điểm hiện tại. Nó không chống được trang lừa đảo chuyển tiếp mã của bạn ngay lập tức cho kẻ gian. Chuẩn WebAuthn/passkey (Chương 13) gắn chữ ký vào tên miền của trang nên chống được kiểu lừa đảo này.
 </div>
 
-## Nhắn tin: mã hoá đầu cuối với Signal
+### Nhắn tin: mã hoá đầu cuối với Signal
 
 Trong mã hoá **đầu cuối** (end-to-end), chỉ thiết bị của người gửi và người nhận có khoá; máy chủ chỉ chuyển các bản mã. Giao thức Signal (dùng trong Signal và WhatsApp, và trong chế độ mã hoá đầu cuối của một số ứng dụng khác) gồm hai phần:
 
@@ -95,11 +119,61 @@ Kết quả là hai tính chất: **bảo mật chuyển tiếp** (lộ khoá h�
 **Ghi nhớ.** Mã hoá đầu cuối bảo vệ *nội dung*, không bảo vệ *siêu dữ liệu* như ai nhắn cho ai và lúc nào, và không bảo vệ khi chính thiết bị bị chiếm quyền. Người dùng cũng cần so "mã an toàn" (safety number) để chắc chắn khoá công khai nhận được đúng là của người kia, không phải của kẻ đứng giữa.
 </div>
 
-## Bài tập
+## Bài tập và mở rộng
+
+### Bậc 1: Tính toán cơ bản
+
+**Bài tập 1.** Trong một kết nối TLS 1.3 dùng bộ mã `TLS_AES_128_GCM_SHA256` cùng trao đổi khoá X25519 và chữ ký Ed25519, hãy ghép từng thuật toán với vai trò: (a) trao đổi khoá; (b) xác thực máy chủ; (c) mã hoá có xác thực dữ liệu; (d) băm và dẫn xuất khoá.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+(a) X25519; (b) Ed25519; (c) AES-128-GCM; (d) SHA-256 (dùng trong HKDF-SHA256 và băm biên bản bắt tay).
+
+</details>
+
+### Bậc 2: Hiểu khái niệm
+
+**Bài tập 2.** Bí mật chuyển tiếp (forward secrecy) trong TLS 1.3 và Signal có ý nghĩa gì, và vì sao trao đổi khoá tạm thời (ephemeral Diffie–Hellman) lại mang lại tính chất này?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Bí mật chuyển tiếp đảm bảo rằng ngay cả khi khoá bí mật dài hạn của máy chủ bị lộ trong tương lai, các phiên giao tiếp đã ghi lại trong quá khứ vẫn không thể bị giải mã — vì mỗi phiên dùng một cặp khoá Diffie–Hellman tạm thời và xoá ngay sau khi phiên kết thúc.
+
+</details>
+
+### Bậc 3: Phân tích và Chứng minh
+
+**Bài tập 3.** Giải thích vì sao thẻ chip EMV chống sao chép tốt hơn hẳn thẻ từ (magnetic stripe) khi kẻ gian gắn thiết bị đọc trộm (skimmer) ở cây ATM.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Thẻ từ chứa dữ liệu tĩnh nên kẻ gian chỉ cần chép nguyên vẹn là tạo được thẻ giả. Thẻ chip EMV giữ khoá bí mật bên trong phần tử an toàn không thể đọc ra và tạo một mã xác thực động (cryptogram) phụ thuộc vào số ngẫu nhiên/bộ đếm của từng giao dịch, khiến dữ liệu thu lén không thể tái sử dụng.
+
+</details>
+
+### Bậc 4: So sánh và Tư duy phản biện
+
+**Bài tập 4.** So sánh mô hình tin cậy của HTTPS (mã hoá giữa máy khách và máy chủ) với mã hoá đầu cuối (E2EE như Signal). Trong trường hợp nào máy chủ trung gian đọc được nội dung tin nhắn?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Với HTTPS thông thường, kết nối kết thúc tại máy chủ dịch vụ nên máy chủ thấy toàn bộ bản rõ (dù đường truyền được mã hoá). Với E2EE như Signal, khoá mã hoá chỉ tồn tại trên thiết bị của hai người dùng đầu cuối; máy chủ chỉ chuyển tiếp bản mã và không thể đọc nội dung.
+
+</details>
+
+### Bậc 5: Khám phá mở rộng
+
+**Bài tập 5.** Mở công cụ kiểm tra chứng chỉ trên trình duyệt cho một trang web lớn (như một trang ngân hàng hoặc công cụ tìm kiếm) và ghi lại phiên bản TLS, bộ mã AEAD, thuật toán trao đổi khoá và thuật toán chữ ký trong chuỗi chứng chỉ đang được sử dụng.
+
+**Luyện tập thêm.**
 
 **Bài tập 1.** Kẻ tấn công ghi lại toàn bộ lưu lượng TLS 1.3 của một ngân hàng trong năm 2026, rồi năm 2028 đánh cắp được khoá ký dài hạn của máy chủ. Kẻ đó đọc được các phiên năm 2026 không? Nếu kẻ đó có máy tính lượng tử đủ lớn năm 2035 thì sao?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Năm 2028: không, nhờ bảo mật chuyển tiếp; khoá ký chỉ cho phép giả mạo máy chủ trong tương lai. Năm 2035: nếu phiên dùng X25519 thuần thì máy tính lượng tử giải được bài toán logarit rời rạc từ khoá tạm thời đã ghi lại, nên đọc được. Đây là lý do triển khai trao đổi khoá lai X25519MLKEM768 ngay từ bây giờ ("ghi lại hôm nay, giải mã sau").
@@ -108,7 +182,7 @@ Năm 2028: không, nhờ bảo mật chuyển tiếp; khoá ký chỉ cho phép 
 
 **Bài tập 2.** Tính $C$ của TOTP (bước 30 giây) tại $t = 1\,234\,567\,890$.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 $C = \lfloor 1\,234\,567\,890 / 30 \rfloor = 41\,152\,263$. (RFC 6238 cho TOTP 8 chữ số với SHA-1 tại thời điểm này là 89005924.)
@@ -117,7 +191,7 @@ $C = \lfloor 1\,234\,567\,890 / 30 \rfloor = 41\,152\,263$. (RFC 6238 cho TOTP 8
 
 **Bài tập 3.** Vì sao cryptogram của thẻ chip phải chứa số ngẫu nhiên do máy POS sinh ra, không chỉ số tiền và ngày?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Để chống phát lại: nếu không, kẻ gian ghi lại cryptogram của một giao dịch có thể gửi lại nó cho một giao dịch khác cùng số tiền, cùng ngày. Số ngẫu nhiên mới cho mỗi giao dịch làm cryptogram cũ vô dụng.
@@ -126,7 +200,7 @@ $C = \lfloor 1\,234\,567\,890 / 30 \rfloor = 41\,152\,263$. (RFC 6238 cho TOTP 8
 
 **Bài tập 4.** Ghép mỗi tính chất với mục tiêu ở Bài 00.01: (a) máy chủ ký lên nội dung bắt tay; (b) AEAD trên bản ghi TLS; (c) so mã an toàn trong Signal.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 (a) xác thực máy chủ; (b) bảo mật và toàn vẹn; (c) xác thực khoá công khai của người đối thoại (chống kẻ đứng giữa).
@@ -135,9 +209,13 @@ $C = \lfloor 1\,234\,567\,890 / 30 \rfloor = 41\,152\,263$. (RFC 6238 cho TOTP 8
 
 ## Tóm tắt
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - HTTPS = trao đổi khoá tạm thời + chữ ký xác thực máy chủ + HKDF + AEAD; nhờ khoá tạm thời mà có bảo mật chuyển tiếp.
 - Thẻ chip và ví điện tử dùng khoá bí mật trong thiết bị để tạo cryptogram cho từng giao dịch; OTP là HMAC của khoá và thời gian.
 - Signal dùng X3DH/PQXDH và Double Ratchet để mã hoá đầu cuối với bảo mật chuyển tiếp và an toàn sau khi bị xâm nhập.
+
+</div>
 
 ## Tài liệu tham khảo
 

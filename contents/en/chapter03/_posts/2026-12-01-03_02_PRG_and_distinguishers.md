@@ -20,7 +20,17 @@ excerpt: "A pseudorandom generator stretches a short seed into a long string tha
 
 </div>
 
-## The idea
+## Opening Problem
+
+If we could stretch a 128-bit truly random seed into gigabytes of bits that *no polynomial-time distinguisher can tell apart from true randomness*, we could replace the impractical key tape of the One-Time Pad. But what does \"pseudorandom\" mean cryptographically?
+
+**Question:** How is a pseudorandom generator (PRG) formalized via distinguishers, why are fixed statistical test suites never sufficient, and how does Yao's theorem link pseudorandomness to next-bit unpredictability?
+
+## Intuition and Exploration
+
+A PRG $G : \{0, 1\}^n \to \{0, 1\}^{\ell(n)}$ ($\ell(n) > n$) is **deterministic**: its image covers only a tiny $2^n / 2^{\ell(n)}$ fraction of the output space, so an unbounded attacker can always distinguish it by enumerating all $2^n$ seeds. Its security means every *efficient* (PPT) distinguisher fails—which by Yao's theorem is equivalent to next-bit unpredictability.
+
+### The idea
 
 The one-time pad needs a key as long as the message. If a deterministic algorithm $G$ turns a short seed $s$ (128 bits) into a long string $G(s)$ (gigabytes) that "looks random", we can use $G(s)$ in place of the OTP key. "Looks random" is defined by a game: no efficient algorithm can tell $G(s)$ from a truly random string.
 
@@ -32,13 +42,13 @@ $\big\lvert \Pr[D(G(s)) = 1] - \Pr[D(r) = 1] \big\rvert \le \mathsf{negl}(n),$
 where $s$ is uniform on $\{0,1\}^n$ and $r$ is uniform on $\{0,1\}^{\ell(n)}$. The left-hand side is the **advantage** of $D$. The difference $\ell(n) - n$ is the **stretch**.
 </div>
 
-## A broken PRG
+### A broken PRG
 
 <div class="textbook-example" markdown="1">
 **Example 1.** $G(s) = s \,\|\, (s_1 \oplus \dots \oplus s_n)$, stretching by 1 bit. Distinguisher $D$: output 1 when the last bit equals the parity of the preceding bits. Then $\Pr[D(G(s)) = 1] = 1$ while $\Pr[D(r) = 1] = 1/2$, so the advantage is $1/2$. The lab measures $0.498$ with 4000 trials on each side.
 </div>
 
-## An unbounded adversary always distinguishes
+### An unbounded adversary always distinguishes
 
 <div class="textbook-theorem" markdown="1">
 **Proposition 1.** For every $G : \{0,1\}^n \to \{0,1\}^{\ell}$ with $\ell > n$, the distinguisher "$D(x) = 1$ if and only if $x$ is in the image of $G$" has advantage at least $1 - 2^{n - \ell} \ge 1/2$.
@@ -50,7 +60,9 @@ where $s$ is uniform on $\{0,1\}^n$ and $r$ is uniform on $\{0,1\}^{\ell(n)}$. T
 
 This distinguisher has to go through $2^n$ seeds, so it does not run in polynomial time. Proposition 1 shows that a PRG can only be secure in the computational sense, and it restates Lesson 02.04: a short key cannot give perfect secrecy.
 
-## Statistical tests are not enough
+## Formal Definitions and Main Results
+
+### Statistical tests are not enough
 
 Test suites such as NIST SP 800-22 check properties that random strings have: roughly equal numbers of 0s and 1s, plausible run lengths, and many others. Each test is one specific distinguisher. Passing a fixed list of tests does not mean passing **every** efficient distinguisher.
 
@@ -84,7 +96,7 @@ s = g_lfsr(uniform(16, rng), 1000)
 print(round(monobit_pvalue(s), 3), berlekamp_massey(s))   # 0.487 16
 ~~~
 
-## Next-bit unpredictability
+### Next-bit unpredictability
 
 Another view of pseudorandomness is unpredictability: having seen the first $i$ bits, nobody can guess bit $i+1$ better than a coin toss.
 
@@ -98,7 +110,9 @@ Another view of pseudorandomness is unpredictability: having seen the first $i$ 
 
 The LFSR violates Theorem 1 in the plainest way: after $2L$ bits, every next bit is predicted with probability 1.
 
-## The pseudo one-time pad
+## Worked Examples and Computation
+
+### The pseudo one-time pad
 
 <div class="textbook-definition" markdown="1">
 **Definition 3.** Let $G$ be a PRG stretching $n$ bits to $\ell(n)$ bits. The scheme $\Pi_G$: key $k$ uniform on $\{0,1\}^n$; encrypt a message $m \in \{0,1\}^{\ell(n)}$ as $c = G(k) \oplus m$; decrypt as $m = G(k) \oplus c$.
@@ -126,11 +140,65 @@ $\Pr[\mathsf{PrivK}^{\mathsf{eav}}_{\mathcal{A}, \Pi_G} = 1] - \tfrac12 = \Pr[D(
 
 This is the first proof by reduction in the course: an adversary breaking the scheme is turned into an adversary breaking the PRG. Lesson 03.04 presents the technique in general. Note that $\Pi_G$ is still secure for only **one** message per key: reusing $k$ repeats $G(k)$ and we are back to the two-time pad. Stream ciphers (Chapter 04) handle this with a nonce.
 
-## Exercises
+## Applications
+
+PRGs are the direct foundation of **stream ciphers** (ChaCha20, AES-CTR in Chapter 04), operating-system **CSPRNGs** (Lesson 03.05), and **pseudorandom functions (PRFs)** via the GGM tree construction (Lesson 03.03).
+
+## Exercises and Extensions
+
+### Tier 1: Computational
+
+**Exercise 1.** Let $G : \{0, 1\}^n \to \{0, 1\}^{2n}$ be a secure PRG, and define $G'(s) = G(s) \parallel 0$ (appending a single $0$ bit). Build an $O(1)$-time distinguisher $D$ with advantage $\mathsf{Adv}(D) = 1/2$.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+$D(y)$ inspects the last bit of $y$: output $1$ if it is $0$, else $0$. For $y = G'(s)$, $\Pr[D(y)=1] = 1$; for uniform $y \leftarrow \{0, 1\}^{2n+1}$, $\Pr[D(y)=1] = 1/2$. Thus $\mathsf{Adv}(D) = \lvert 1 - 1/2 \rvert = 1/2$.
+
+</details>
+
+### Tier 2: Conceptual
+
+**Exercise 2.** Why does passing the entire NIST SP 800-22 statistical test suite (monobit, runs, DFT, etc.) still **not** prove that a generator is a cryptographically secure PRG?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Statistical suites only check a fixed, finite set of simple statistical properties. Generators like the Mersenne Twister or LCGs pass many statistical tests yet fall completely to algebraic distinguishers (which know the algorithm under Kerckhoffs's principle) predicting future bits with $100\%$ accuracy.
+
+</details>
+
+### Tier 3: Analytical & Proofs
+
+**Exercise 3.** Suppose $G : \{0, 1\}^n \to \{0, 1\}^{\ell(n)}$ is a secure PRG. Prove that $G_1(s) = G(s) \oplus 1^{\ell(n)}$ (bitwise complement of $G(s)$) is also a secure PRG.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Given any PPT distinguisher $D$ for $G_1$ with advantage $\varepsilon$, define $D'(y) = D(y \oplus 1^{\ell(n)})$ for $G$. If $y = G(s)$ then $y \oplus 1^{\ell(n)} = G_1(s)$; if $y$ is uniform then $y \oplus 1^{\ell(n)}$ is also uniform. Hence $\mathsf{Adv}_G(D') = \mathsf{Adv}_{G_1}(D) = \varepsilon$, which must be negligible.
+
+</details>
+
+### Tier 4: Comparative & Critical Thinking
+
+**Exercise 4.** In Yao's theorem (pseudorandomness $\iff$ next-bit unpredictability), why is unpredictability of the *last bit alone* insufficient for a generator to be a secure PRG?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Yao's theorem requires unpredictability of the $i$-th bit from the preceding $i - 1$ bits for **every** index $i \in \{1, \dots, \ell(n)\}$. If the last bit is unpredictable but bit 2 always equals bit 1, a distinguisher trivially checks bits 1 and 2.
+
+</details>
+
+### Tier 5: Exploratory
+
+**Exercise 5.** Explore why the existence of a cryptographically secure PRG implies $\mathrm{P} \ne \mathrm{NP}$ (meaning an unconditional proof of PRG security would resolve the $\mathrm{P}$ vs. $\mathrm{NP}$ Millennium Prize Problem).
+
+**Additional Practice.**
 
 **Exercise 1.** Let $G$ be a PRG stretching $n$ to $2n$ bits. Is $G'(s) = G(s) \,\|\, G(s)$ a PRG?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 No. The distinguisher checks whether the first half equals the second: always true for $G'$, true with probability $2^{-2n}$ for a random $4n$-bit string. Advantage $1 - 2^{-2n}$.
@@ -139,7 +207,7 @@ No. The distinguisher checks whether the first half equals the second: always tr
 
 **Exercise 2.** Let $G$ be a PRG stretching $n$ to $n + 1$ bits. Is $G'(s) = G(s)$ with its first bit flipped a PRG?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 Yes. If $D'$ distinguishes $G'$ from random, then $D(x)$ = "flip the first bit of $x$ and run $D'$" distinguishes $G$ from random with the same advantage, since flipping one bit preserves the uniform distribution.
@@ -148,7 +216,7 @@ Yes. If $D'$ distinguishes $G'$ from random, then $D(x)$ = "flip the first bit o
 
 **Exercise 3.** An LFSR of length $L = 64$ is used as a keystream. How many known plaintext bits are needed to recover the whole keystream?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $2L = 128$ known plaintext bits give 128 consecutive keystream bits (XOR plaintext with ciphertext), enough for Berlekamp–Massey to find the recurrence and then generate every later bit.
@@ -157,7 +225,7 @@ $2L = 128$ known plaintext bits give 128 consecutive keystream bits (XOR plainte
 
 **Exercise 4.** In the proof of Theorem 2, why must the distinguisher $D$ choose $b$ at random itself?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 So that $\mathcal{A}$ sees exactly the distribution of the $\mathsf{PrivK}^{\mathsf{eav}}$ experiment, where $b$ is uniform. $D$ knows $b$, so it can check whether $\mathcal{A}$ won; the difference in winning rates between the two cases for $w$ is exactly the advantage of $D$.
@@ -166,10 +234,14 @@ So that $\mathcal{A}$ sees exactly the distribution of the $\mathsf{PrivK}^{\mat
 
 ## Summary
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - PRG: stretches a short seed into a long string that no PPT distinguisher can tell from random.
 - An unbounded adversary always distinguishes, so PRG security is only computational.
 - Passing statistical tests is not enough: an LFSR passes the monobit test but Berlekamp–Massey breaks it completely.
 - If the PRG is secure, $c = G(k) \oplus m$ is secure against eavesdroppers, proved by reduction to the PRG.
+
+</div>
 
 ## References
 

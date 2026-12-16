@@ -21,7 +21,19 @@ excerpt: "Two proof techniques of modern cryptography: a reduction turns an adve
 
 </div>
 
-## The reduction template
+## Opening Problem
+
+In modern cryptography, we almost never prove unconditionally that a protocol is \"unbreakable.\" Instead, we prove something sharper: *if anyone breaks protocol $\Pi$, we can wrap that attacker as a black box to break the underlying primitive $P$*.
+
+**Question:** How do **security reductions** and the **hybrid argument** work, and why does the concrete security loss factor in a reduction directly impact real-world key-size selection?
+
+## Intuition and Exploration
+
+A reduction builds a bridge by contrapositive: rather than solving the hard problem ourselves, we turn any adversary $\mathcal{A}$ breaking $\Pi$ into a wrapper $\mathcal{B}$ breaking the assumption $P$. When a protocol invokes a PRG or PRF $q$ times, a hybrid argument swaps one instance at a time from real to ideal across games $H_0, H_1, \dots, H_q$ so each adjacent pair differs by just one primitive call.
+
+## Formal Definitions and Main Results
+
+### The reduction template
 
 We cannot prove that PRGs or PRFs exist (Lesson 03.01). Instead, we prove statements of the form: **if** component $P$ is secure, **then** the system $\Pi$ built from $P$ is secure. The proof is a constructive contradiction.
 
@@ -38,7 +50,7 @@ If $P$ is secure, $\varepsilon / L$ must be negligible, and so is $\varepsilon$ 
 
 The proof of Theorem 2 of Lesson 03.02 (the pseudo one-time pad) is an example with $L = 1$.
 
-## The hybrid lemma
+### The hybrid lemma
 
 Many proofs need to move from the "real" distribution to the "ideal" one through many small steps, each replacing one component.
 
@@ -55,7 +67,9 @@ Many proofs need to move from the "real" distribution to the "ideal" one through
 
 The point of (2): the distinguisher does not need to know which $i$ is good; picking $i$ at random already gives average advantage $\delta / q$.
 
-## Application 1: many PRG samples
+## Worked Examples and Computation
+
+### Application 1: many PRG samples
 
 <div class="textbook-theorem" markdown="1">
 **Theorem 1.** If $G$ is a PRG, then for every polynomial $q$, the distribution $(G(s_1), \dots, G(s_q))$ with independent uniform $s_i$ cannot be told apart from uniform $(r_1, \dots, r_q)$. Concretely, if every distinguisher running in time $t$ has advantage at most $\varepsilon$ on one sample, then every distinguisher running in time about $t$ has advantage at most $q \varepsilon$ on $q$ samples.
@@ -85,7 +99,7 @@ print([round(multi_sample_advantage_exact(q, 0.05), 3) for q in (1, 4, 16, 64)])
 # [0.05, 0.075, 0.154, 0.288]
 ~~~
 
-## Application 2: stretching PRG output
+### Application 2: stretching PRG output
 
 <div class="textbook-theorem" markdown="1">
 **Theorem 2.** Let $G : \{0,1\}^n \to \{0,1\}^{n+1}$ be a PRG. For a polynomial $p$, define $G^{(p)}(s)$: set $s_0 = s$; for $i = 1, \dots, p$, write $G(s_{i-1}) = s_i \,\|\, b_i$ ($s_i$ has $n$ bits, $b_i$ is one bit); output $b_1 b_2 \dots b_p$. Then $G^{(p)}$ is a PRG stretching $n$ bits to $p$ bits.
@@ -97,17 +111,69 @@ print([round(multi_sample_advantage_exact(q, 0.05), 3) for q in (1, 4, 16, 64)])
 
 Theorem 2 shows that 1 bit of stretch is enough: any polynomial stretch can be reached. This is also the structure of stateful stream ciphers: update the state and output part of it at each step (Chapter 04).
 
-## The concrete meaning of loss
+## Applications
+
+### The concrete meaning of loss
 
 <div class="textbook-statement" markdown="1">
 **Security loss.** A reduction with loss $L$ says: the advantage against the system is at most $L$ times the advantage against the component. To get $2^{-64}$ for the system when $L = q = 2^{30}$ (say $2^{30}$ sessions), the component must reach $2^{-94}$. This is why standards leave a wide margin (128- or 256-bit keys) and limit the amount of data encrypted under one key.
 </div>
 
-## Exercises
+## Exercises and Extensions
+
+### Tier 1: Computational
+
+**Exercise 1.** In a hybrid argument with $q = 2^{20}$ steps ($H_0, H_1, \dots, H_q$), suppose every adjacent pair $H_{i-1}, H_i$ has distinguishing advantage at most $\varepsilon_{\mathrm{PRG}} = 2^{-80}$. Apply the hybrid lemma to bound the advantage between $H_0$ and $H_q$.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+$\lvert \Pr[D(H_0)=1] - \Pr[D(H_q)=1] \rvert \le \sum_{i=1}^q \lvert \Pr[D(H_{i-1})=1] - \Pr[D(H_i)=1] \rvert \le q \cdot \varepsilon_{\mathrm{PRG}} = 2^{20} \cdot 2^{-80} = 2^{-60}$.
+
+</details>
+
+### Tier 2: Conceptual
+
+**Exercise 2.** To prove protocol $\Pi$ is secure assuming primitive $P$ is secure, which direction must the reduction go: \"given $\mathcal{A}$ breaking $\Pi$, build $\mathcal{B}$ breaking $P$,\" or the reverse? Explain.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+It must go **\"given $\mathcal{A}$ breaking $\Pi$, build $\mathcal{B}$ breaking $P$.\"** By contrapositive, this says \"if $P$ is secure, then $\Pi$ is secure.\" The reverse direction would only prove the useless statement that $P$ is secure if $\Pi$ is.
+
+</details>
+
+### Tier 3: Analytical & Proofs
+
+**Exercise 3.** Given a 1-bit-stretching PRG $G : \{0, 1\}^n \to \{0, 1\}^{n+1}$, explain how a $k$-step hybrid argument on the Blum–Micali iteration (stretching $n$ bits to $n+k$ bits) bounds the distinguishing advantage by $k \cdot \varepsilon_G$.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Define hybrids $H_0, \dots, H_k$ where $H_i$ replaces the first $i$ output bits with truly random bits and the current state with a uniform seed $s_i \leftarrow \{0, 1\}^n$, then runs the remaining $k - i$ steps. Adjacent hybrids $H_{i-1}$ and $H_i$ differ by a single replacement of $G(s_{i-1})$ with a uniform $(n+1)$-bit string, so each gap is at most $\varepsilon_G$, summing to at most $k \cdot \varepsilon_G$.
+
+</details>
+
+### Tier 4: Comparative & Critical Thinking
+
+**Exercise 4.** One reduction has a loose loss factor of $q^2$ (for $q = 2^{30}$ users), while another is tight (loss factor $1$). How does this change the underlying key strength required to guarantee 128-bit concrete security?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+With a tight reduction (loss $1$), a 128-bit primitive suffices. With loss $q^2 = 2^{60}$, guaranteeing $q^2 \varepsilon \le 2^{-128}$ demands $\varepsilon \le 2^{-188}$ from the primitive—forcing 192- or 256-bit keys if we rely strictly on the proven bound.
+
+</details>
+
+### Tier 5: Exploratory
+
+**Exercise 5.** Explore why modern signature and key-exchange designs (such as Ed25519 and TLS 1.3) actively target **tight multi-user security reductions**.
+
+**Additional Practice.**
 
 **Exercise 1.** Explain why, in the proof of Theorem 1, $D'$ runs in polynomial time.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $D'$ generates at most $q - 1$ strings (each in polynomial time: sample at random or compute $G$), then runs $D$ once. $q$ is a polynomial and $D$ runs in polynomial time, so the total is polynomial.
@@ -116,7 +182,7 @@ $D'$ generates at most $q - 1$ strings (each in polynomial time: sample at rando
 
 **Exercise 2.** Let $G$ be a PRG stretching $n$ to $2n$ bits. Prove that $G'(s) = G(G_0(s)) \,\|\, G_1(s)$ (with $G(s) = G_0(s) \,\|\, G_1(s)$) is a PRG stretching $n$ to $3n$ bits.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 Three distributions: $H_0 = G'(s)$; $H_1 = G(u) \,\|\, v$ with $(u, v)$ uniform on $2n$ bits; $H_2$ uniform on $3n$ bits. $H_0$ and $H_1$ differ only by replacing $G(s)$ with a uniform string: a distinguisher for them gives a distinguisher for $G$ (compute $G$ on the first half of the challenge). $H_1$ and $H_2$ differ by replacing $G(u)$ with a uniform string, again giving a distinguisher for $G$. The total advantage is at most $2\varepsilon$.
@@ -125,7 +191,7 @@ Three distributions: $H_0 = G'(s)$; $H_1 = G(u) \,\|\, v$ with $(u, v)$ uniform 
 
 **Exercise 3.** In Example 1, why does the majority distinguisher not reach the bound $q\varepsilon$?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 The number of samples matching their parity is $\mathrm{Binomial}(q, \tfrac12 + \varepsilon)$ versus $\mathrm{Binomial}(q, \tfrac12)$. The means differ by $q\varepsilon$ but the standard deviation is about $\sqrt{q}/2$, so the ability to separate them grows like $\varepsilon\sqrt{q}$, not $q\varepsilon$. The hybrid bound does not know this structure, so it is looser.
@@ -134,7 +200,7 @@ The number of samples matching their parity is $\mathrm{Binomial}(q, \tfrac12 + 
 
 **Exercise 4.** What does one hybrid step of Theorem 2 assume about $s_{j-1}$? What happens if $s_{j-1}$ is not uniform?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 It needs $s_{j-1}$ to be uniform and hidden from the distinguisher (in $H_{j-1}$ it is a fresh uniform seed). If it is not uniform, the PRG assumption does not apply to the call $G(s_{j-1})$ and the hybrid step fails. This is why, in a stream cipher, leaking the internal state destroys the security of all later output.
@@ -143,10 +209,14 @@ It needs $s_{j-1}$ to be uniform and hidden from the distinguisher (in $H_{j-1}$
 
 ## Summary
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - Reduction: turn an adversary against the system into one against a component; track time and loss.
 - Hybrid lemma: the advantage across $q$ steps is at most the sum of the per-step advantages; picking a random step gives advantage $\delta / q$.
 - $q$ PRG samples lose a factor $q$; a PRG with 1 bit of stretch can be stretched arbitrarily.
 - Loss is concrete: it determines key length and the amount of data allowed per key.
+
+</div>
 
 ## References
 

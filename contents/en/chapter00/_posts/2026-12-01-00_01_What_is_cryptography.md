@@ -21,7 +21,7 @@ excerpt: "The four security goals cryptography serves, which tool meets which go
 
 </div>
 
-## An opening scenario
+## Opening Problem
 
 An sends Bình the command "transfer 5 million dong to account 0123" over the network. Between them sits Huy, who controls a router on the path. Huy can do four different things:
 
@@ -32,7 +32,15 @@ An sends Bình the command "transfer 5 million dong to account 0123" over the ne
 
 Each action corresponds to a different security goal. Action 1 breaks **confidentiality**, action 2 breaks **integrity**, action 3 breaks **authentication**, action 4 is a **non-repudiation** problem. A tool that solves action 1 does not necessarily solve action 2: encryption hides the content, but as Lesson 00.03 shows, many ciphers let you modify the ciphertext without knowing the key.
 
-## The four security goals
+**Question:** How can we separate confidentiality, integrity, authentication, and non-repudiation sharply enough to choose the right cryptographic primitive for each real-world threat?
+
+## Intuition and Exploration
+
+The most common engineering mistake in security design is assuming that *encryption alone* protects against every attack. In reality, each security goal defends against a distinct adversary capability and requires its own mathematical primitive—ranging from fast shared-key symmetric tools to public-key primitives that convince a neutral third party.
+
+## Formal Definitions and Main Results
+
+### The four security goals
 
 <div class="textbook-definition" markdown="1">
 **Definition 1 (The four security goals).** Consider a message $m$ sent from a sender to a receiver over a channel that an adversary can read and tamper with.
@@ -47,7 +55,7 @@ The last three goals are often lumped together, but they differ in *who* can ver
 
 Besides these four there are other goals such as **availability** (the system keeps serving, resisting denial-of-service attacks) or **anonymity**. Availability is mostly a matter of network and systems engineering rather than cryptography; this course focuses on the four goals of Definition 1.
 
-## Which tool for which goal
+### Which tool for which goal
 
 Cryptography provides a number of **primitives**, basic algorithms with a clear security definition. Two large families:
 
@@ -77,7 +85,9 @@ A cryptographic hash function (SHA-256, SHA-3; Chapter 07) has no key and by its
 **Remember.** Encryption only provides confidentiality. To detect modification you must add a MAC or a digital signature, or use authenticated encryption (AEAD) directly. For non-repudiation you need a digital signature.
 </div>
 
-## An example: encryption does not give integrity
+## Worked Examples and Computation
+
+### An example: encryption does not give integrity
 
 <div class="textbook-example" markdown="1">
 **Example 1 (flipping bits in an XOR ciphertext).** Suppose the command is encrypted by XOR with a secret keystream: $c = m \oplus k$ (this is the one-time pad, Chapter 02). Huy does not know $k$ but guesses the format: byte 7 (counting from 0) of $m$ is the first digit of the amount, currently "5" (ASCII $0x35$). Huy wants to turn it into "9" ($0x39$). He XORs byte 7 of $c$ with $\Delta = 0x35 \oplus 0x39 = 0x0C$. When Bình decrypts:
@@ -100,7 +110,9 @@ c2 = c[:i] + bytes([c[i] ^ (ord("5") ^ ord("9"))]) + c[i + 1:]
 print(bytes(a ^ b for a, b in zip(c2, k)))  # b'chuyen 9 trieu vao tk 0123'
 ~~~
 
-## What cryptography cannot do
+## Applications
+
+### What cryptography cannot do
 
 Cryptography protects data only when its assumptions hold: keys stay secret, algorithms are implemented correctly, randomness is good enough. Many real incidents do not come from breaking an algorithm:
 
@@ -114,11 +126,61 @@ Cryptography protects data only when its assumptions hold: keys stay secret, alg
 **Rule of practice.** When using cryptography in a real product, use vetted libraries (libsodium, the language's standard crypto library, OpenSSL/BoringSSL) and standard protocols (TLS 1.3). Do not design your own cipher and do not implement algorithms yourself for real systems. The labs in this course implement algorithms only to understand how they work and how they break.
 </div>
 
-## Exercises
+## Exercises and Extensions
+
+### Tier 1: Computational
+
+**Exercise 1.** Suppose a 1-byte plaintext `'A'` (ASCII `0x41`) is encrypted by XOR with an unknown key $k$. If an active attacker wants the decrypted byte to become `'C'` (`0x43`), compute the mask $\Delta$ to XOR into the ciphertext byte.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+We set $\Delta = \text{0x41} \oplus \text{0x43} = \text{0x02}$. Upon decryption, $(c \oplus \Delta) \oplus k = m \oplus \Delta = \text{0x41} \oplus \text{0x02} = \text{0x43}$ (`'C'`).
+
+</details>
+
+### Tier 2: Conceptual
+
+**Exercise 2.** A banking app uses symmetric encryption alone (with no MAC or digital signature) to send transfer instructions. Which security goals can an active network attacker violate without learning the secret key?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+The attacker can violate **integrity** (and **authentication**), for example by flipping bits in the ciphertext (as in XOR/stream encryption) or replaying packets, because bare encryption provides only confidentiality.
+
+</details>
+
+### Tier 3: Analytical & Proofs
+
+**Exercise 3.** Prove that in a two-party setting sharing a single symmetric key $k$, no message authentication scheme using only $k$ can achieve **non-repudiation** before a neutral judge.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Because both sender Alice and receiver Bob possess the identical key $k$ and the algorithm is public (Kerckhoffs's principle), any valid pair $(m, t)$ Alice can generate can also be generated by Bob with the exact same probability distribution. Hence no test performed by a third-party judge can distinguish who created $(m, t)$.
+
+</details>
+
+### Tier 4: Comparative & Critical Thinking
+
+**Exercise 4.** Compare the roles of an unkeyed cryptographic hash function (such as SHA-256) and a MAC (such as HMAC-SHA256). When is checking a SHA-256 digest sufficient for integrity, and when is a MAC or digital signature mandatory?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+SHA-256 has no secret key: it protects against accidental corruption or against an attacker who cannot alter the reference digest (e.g., when the digest is fetched over an already authenticated channel). When the attacker controls the entire channel and can replace both the file and its digest, a MAC (with a shared key) or digital signature (for public verification and non-repudiation) is required.
+
+</details>
+
+### Tier 5: Exploratory
+
+**Exercise 5.** Inspect a real system you use daily (such as electronic invoice signing, bank Smart OTP approvals, or mobile app updates) and map out which concrete layer provides confidentiality, integrity, authentication, and non-repudiation.
+
+**Additional Practice.**
 
 **Exercise 1.** For each situation, name the threatened security goal: (a) a crook reads your salary email; (b) a website impersonating a bank; (c) a crook intercepts a software update file and inserts malware; (d) a party signs an electronic contract and then says they never signed.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 (a) confidentiality; (b) authentication (server authentication); (c) integrity and origin authentication; (d) non-repudiation.
@@ -127,7 +189,7 @@ Cryptography protects data only when its assumptions hold: keys stay secret, alg
 
 **Exercise 2.** Why does a digital signature give non-repudiation while a MAC does not? Answer in one sentence based on who holds which key.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 With a MAC the receiver also holds the key and can also create tags; with a signature only the signer holds $sk$, the receiver only has $pk$ to verify.
@@ -136,7 +198,7 @@ With a MAC the receiver also holds the key and can also create tags; with a sign
 
 **Exercise 3.** In Example 1, Huy wants to change the account number "0123" into "0129". Compute the $\Delta$ to XOR into the last byte of the ciphertext.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $\Delta = $ "3" $\oplus$ "9" $= 0x33 \oplus 0x39 = 0x0A$.
@@ -145,7 +207,7 @@ $\Delta = $ "3" $\oplus$ "9" $= 0x33 \oplus 0x39 = 0x0A$.
 
 **Exercise 4.** A download page publishes the SHA-256 value of a file on the same server that hosts the file. Which adversary does checking this hash protect against, and which does it not?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 It protects against transmission errors and against an adversary who can only modify the file on a mirror. It does not protect against someone who takes over the server, since they can change both the file and the hash. Defending against that needs a digital signature with a public key obtained through another channel.
@@ -154,9 +216,13 @@ It protects against transmission errors and against an adversary who can only mo
 
 ## Summary
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - Four goals: confidentiality, integrity, authentication, non-repudiation. They are different and need different tools.
 - Encryption only gives confidentiality; a MAC gives integrity and authentication between two parties sharing a key; a digital signature adds non-repudiation.
 - Most real incidents come from key management, implementation and randomness, not from breaking the algorithm.
+
+</div>
 
 ## References
 

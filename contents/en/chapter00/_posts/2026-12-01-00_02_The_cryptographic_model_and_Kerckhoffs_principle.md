@@ -21,7 +21,37 @@ excerpt: "A symmetric encryption scheme is three algorithms Gen, Enc, Dec; the a
 
 </div>
 
-## The three algorithms of a scheme
+## Opening Problem
+
+Many software vendors once believed that keeping their proprietary encryption algorithm secret would stop attackers. Yet as soon as a single device is reverse-engineered or an engineer leaves, the entire scheme collapses and every deployed product must be redesigned from scratch.
+
+**Question:** How should we formalize a symmetric encryption scheme, and why must the secrecy of the entire system reside solely in the key $k$ rather than in the algorithm design?
+
+## Intuition and Exploration
+
+A secret algorithm is expensive to change, impossible to audit publicly, and permanently compromised once leaked; a cryptographic key is just a short bit string that can be rotated in milliseconds. Formalizing a scheme as three algorithms $(\mathsf{Gen}, \mathsf{Enc}, \mathsf{Dec})$ lets us isolate secrecy in the key and reason cleanly about key-space size.
+
+### Kerckhoffs's principle
+
+In 1883 Auguste Kerckhoffs published *La cryptographie militaire* with six requirements for a military cipher. The second one became a general principle of modern cryptography.
+
+<div class="textbook-statement" markdown="1">
+**Kerckhoffs's principle.** A cipher must be secure even if the adversary knows every detail of the system (the algorithms $\mathsf{Gen}$, $\mathsf{Enc}$, $\mathsf{Dec}$), except the key. All secrecy must reside in the key.
+</div>
+
+There are three reasons to follow this principle:
+
+1. **An algorithm is harder to keep secret than a key.** Algorithms are built into software and devices shipped in millions of copies; people can reverse-engineer them. A key is a few dozen bytes and can be stored in secure hardware.
+2. **Changing a key is cheap, changing an algorithm is expensive.** When a key leaks, generate a new one. When a secret algorithm leaks, all the software and hardware has to be replaced.
+3. **A public algorithm is examined by many people.** AES (FIPS 197) was selected through a public competition running from 1997 to 2000 and has been studied ever since. An algorithm that only a few people have seen has no comparable evidence.
+
+History has many secret algorithms that were reverse-engineered and then broken: the CSS system protecting DVDs (reverse-engineered in 1999), the A5/1 cipher of GSM networks (published via reverse engineering in 1999), and Crypto-1 in MIFARE Classic cards (reverse-engineered in 2008). In all three cases the weakness was already in the design; secrecy only delayed the moment outsiders found it.
+
+Kerckhoffs's principle does not forbid keeping an algorithm secret; it says that *security* must not *depend* on it. The opposite approach is often called "security through obscurity".
+
+## Formal Definitions and Main Results
+
+### The three algorithms of a scheme
 
 In the previous lesson An and Bình wanted to exchange secret messages. The standard model of symmetric cryptography splits this into three steps: generate a key once, encrypt each time you send, decrypt each time you receive.
 
@@ -47,25 +77,7 @@ The notation $c \leftarrow \mathsf{Enc}_k(m)$ (arrow) stresses that $\mathsf{Enc
 Correctness: $((m_i + k) - k) \bmod 26 = m_i$. With $k = 3$, "HELLO" becomes "KHOOR". The Caesar cipher is the case of a fixed $k = 3$; then there is no secret key, so the Caesar cipher is not an encryption scheme in the modern sense.
 </div>
 
-## Kerckhoffs's principle
-
-In 1883 Auguste Kerckhoffs published *La cryptographie militaire* with six requirements for a military cipher. The second one became a general principle of modern cryptography.
-
-<div class="textbook-statement" markdown="1">
-**Kerckhoffs's principle.** A cipher must be secure even if the adversary knows every detail of the system (the algorithms $\mathsf{Gen}$, $\mathsf{Enc}$, $\mathsf{Dec}$), except the key. All secrecy must reside in the key.
-</div>
-
-There are three reasons to follow this principle:
-
-1. **An algorithm is harder to keep secret than a key.** Algorithms are built into software and devices shipped in millions of copies; people can reverse-engineer them. A key is a few dozen bytes and can be stored in secure hardware.
-2. **Changing a key is cheap, changing an algorithm is expensive.** When a key leaks, generate a new one. When a secret algorithm leaks, all the software and hardware has to be replaced.
-3. **A public algorithm is examined by many people.** AES (FIPS 197) was selected through a public competition running from 1997 to 2000 and has been studied ever since. An algorithm that only a few people have seen has no comparable evidence.
-
-History has many secret algorithms that were reverse-engineered and then broken: the CSS system protecting DVDs (reverse-engineered in 1999), the A5/1 cipher of GSM networks (published via reverse engineering in 1999), and Crypto-1 in MIFARE Classic cards (reverse-engineered in 2008). In all three cases the weakness was already in the design; secrecy only delayed the moment outsiders found it.
-
-Kerckhoffs's principle does not forbid keeping an algorithm secret; it says that *security* must not *depend* on it. The opposite approach is often called "security through obscurity".
-
-## The key space must be large enough
+### The key space must be large enough
 
 If the algorithm is public, the adversary always has one option: try every key in turn (exhaustive search, brute force). Given one known plaintext–ciphertext pair, the adversary trial-decrypts with each $k$ until the right plaintext appears.
 
@@ -100,7 +112,9 @@ For comparison, the age of the universe is about $$1.4 \cdot 10^{10}$$ years. Ev
 
 Example 2 shows that a security definition cannot just count keys. We must say what the adversary knows and what it has to achieve; that is the subject of Lessons 00.03 and 00.04.
 
-## Practice in Python
+## Worked Examples and Computation
+
+### Practice in Python
 
 ~~~python
 import secrets
@@ -122,11 +136,65 @@ c = enc(3, "HELLO")                           # 'KHOOR'
 print([k for k in range(26) if dec(k, c) == "HELLO"])   # exhaustive search: [3]
 ~~~
 
-## Exercises
+## Applications
+
+In modern standards such as **TLS 1.3**, **AES (FIPS 197)**, and **ChaCha20 (RFC 8439)**, the complete algorithm specification is published openly for years of global cryptanalytic review. The security of billions of daily Internet connections relies directly on Kerckhoffs's principle: public algorithms paired with fresh 128–256-bit session keys rotated per connection.
+
+## Exercises and Extensions
+
+### Tier 1: Computational
+
+**Exercise 1.** If a compute cluster tests $2^{40}$ keys per second, approximately how many seconds does it take to exhaust half of a 64-bit key space?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Half of a 64-bit key space is $2^{63}$ keys. The time required is $2^{63} / 2^{40} = 2^{23} = 8{,}388{,}608$ seconds (about $97.1$ days).
+
+</details>
+
+### Tier 2: Conceptual
+
+**Exercise 2.** What does the correctness condition for $(\mathsf{Gen}, \mathsf{Enc}, \mathsf{Dec})$ require, and why can a lossy compression function never serve as $\mathsf{Enc}$?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Correctness requires $\mathsf{Dec}_k(\mathsf{Enc}_k(m)) = m$ for every valid key $k$ and every $m \in \mathcal{M}$. Thus $\mathsf{Enc}_k$ must be injective on $\mathcal{M}$; lossy compression maps distinct plaintexts to the same output and cannot be uniquely inverted.
+
+</details>
+
+### Tier 3: Analytical & Proofs
+
+**Exercise 3.** Prove that for any deterministic symmetric encryption scheme satisfying correctness, the ciphertext space must satisfy $\lvert \mathcal{C} \rvert \ge \lvert \mathcal{M} \rvert$.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Fix any valid key $k$. If $\lvert \mathcal{C} \rvert < \lvert \mathcal{M} \rvert$, by the pigeonhole principle there exist $m_1 \ne m_2$ with $\mathsf{Enc}_k(m_1) = \mathsf{Enc}_k(m_2) = c$. Then $\mathsf{Dec}_k(c)$ can return at most one value, violating correctness for at least one of $m_1, m_2$.
+
+</details>
+
+### Tier 4: Comparative & Critical Thinking
+
+**Exercise 4.** Why is a large key space ($\lvert \mathcal{K} \rvert = 2^{128}$) a *necessary* but not *sufficient* condition for security? Give a concrete counterexample.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+A large key space only prevents brute-force search, not structural attacks. For instance, monoalphabetic substitution on 26 letters has $26! \approx 2^{88.4}$ keys yet is broken in seconds via frequency analysis.
+
+</details>
+
+### Tier 5: Exploratory
+
+**Exercise 5.** Investigate a real historical failure of "security through obscurity"—such as DVD Content Scramble System (CSS) or GSM A5/1—and summarize what it teaches about open cryptographic standardization.
+
+**Additional Practice.**
 
 **Exercise 1.** Write the affine cipher $c_i = (a m_i + b) \bmod 26$ as three algorithms. Which values of $a$ are allowed, and how many elements does the key space have?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $\mathsf{Gen}$ chooses $a$ with $\gcd(a, 26) = 1$ and $b \in \mathbb{Z}_{26}$; $\mathsf{Dec}$: $m_i = a^{-1}(c_i - b) \bmod 26$. There are $\varphi(26) = 12$ values of $a$ and 26 values of $b$, $312$ keys in total.
@@ -139,7 +207,7 @@ $\mathsf{Gen}$ chooses $a$ with $\gcd(a, 26) = 1$ and $b \in \mathbb{Z}_{26}$; $
 Hint: think about reverse-engineering the device firmware and about Example 2.
 </div>
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 (1) The device is sold widely, so the algorithm will be reverse-engineered, as with CSS, A5/1, Crypto-1. (2) A long key does not guarantee security: an algorithm never analysed by the community may have structure that allows breaking it without exhaustive search.
@@ -148,7 +216,7 @@ Hint: think about reverse-engineering the device firmware and about Example 2.
 
 **Exercise 3.** At $10^{12}$ keys per second, how long does it take to find a 64-bit key with probability $1/2$?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $2^{63} / 10^{12} \approx 9.2 \cdot 10^{6}$ seconds, about 107 days.
@@ -157,7 +225,7 @@ $2^{63} / 10^{12} \approx 9.2 \cdot 10^{6}$ seconds, about 107 days.
 
 **Exercise 4.** Prove that if $\mathsf{Enc}$ is deterministic and the scheme is correct, then for each key $k$ the map $m \mapsto \mathsf{Enc}_k(m)$ is injective.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 If $\mathsf{Enc}_k(m) = \mathsf{Enc}_k(m')$ then $m = \mathsf{Dec}_k(\mathsf{Enc}_k(m)) = \mathsf{Dec}_k(\mathsf{Enc}_k(m')) = m'$.
@@ -166,9 +234,13 @@ If $\mathsf{Enc}_k(m) = \mathsf{Enc}_k(m')$ then $m = \mathsf{Dec}_k(\mathsf{Enc
 
 ## Summary
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - A symmetric encryption scheme is a triple $(\mathsf{Gen}, \mathsf{Enc}, \mathsf{Dec})$ with $\mathsf{Dec}_k(\mathsf{Enc}_k(m)) = m$.
 - Kerckhoffs's principle: the algorithms are public, all secrecy is in the key.
 - Exhaustive search is always available, so keys must be about 128 bits or more; but a long key is not enough for security.
+
+</div>
 
 ## References
 

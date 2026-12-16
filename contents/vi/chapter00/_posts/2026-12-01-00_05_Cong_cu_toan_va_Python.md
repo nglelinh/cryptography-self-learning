@@ -23,7 +23,19 @@ excerpt: "Xác suất rời rạc và chặn hợp, nghịch lý ngày sinh, s�
 
 Bài này gom các công cụ sẽ dùng ở mọi chương. Phần số học được nhắc lại ngắn gọn ở đây và mở rộng ở Chương 08.
 
-## Xác suất rời rạc
+## Bài toán mở đầu
+
+Mọi thuật toán mật mã — từ mã dịch chuyển modulo 26 đến AES trên trường hữu hạn và RSA với số nguyên 2048 bit — đều được xây trên hai trụ cột: xác suất rời rạc để đo lợi thế của kẻ tấn công, và số học modulo để tính toán chính xác trên tập hữu hạn. Nhưng ngay cả khi toán học đúng, cài đặt bằng Python thông thường vẫn có thể sập bẫy nếu dùng bộ sinh ngẫu nhiên `random` hoặc phép so sánh `==` không hằng thời gian.
+
+**Câu hỏi:** Những công cụ xác suất rời rạc, số học modulo và mô-đun Python chuẩn nào là hành trang tối thiểu để vừa chứng minh toán học vừa lập trình mật mã an toàn?
+
+## Trực giác và Khám phá
+
+Xác suất rời rạc cho ta ngôn ngữ phát biểu "xác suất thành công không đáng kể", còn số học modulo $\mathbb{Z}_n$ biến phép cộng, nhân và nghịch đảo thành những phép biến đổi đóng trên tập hữu hạn không bị tràn số. Khi chuyển sang Python, `secrets` thay cho `random`, `hmac.compare_digest` thay cho `==`, và `pow(a, e, n)` tính luỹ thừa modulo tức thì cho số hàng nghìn bit.
+
+## Định nghĩa và Kết quả chính
+
+### Xác suất rời rạc
 
 Trong mật mã, hầu hết xác suất là trên một tập hữu hạn chọn đều: khoá chọn đều trong $\{0,1\}^n$, bit $b$ chọn đều trong $\{0,1\}$. Với tập hữu hạn $\Omega$ chọn đều, $\Pr[E] = \lvert E \rvert / \lvert \Omega \rvert$.
 
@@ -41,7 +53,7 @@ Chặn hợp xuất hiện trong hầu hết chứng minh an toàn: "kẻ tấn 
 **Ví dụ 1.** Kẻ tấn công thử đoán khoá 128 bit $2^{40}$ lần. Gọi $E_i$ là biến cố lần thứ $i$ đoán đúng; $\Pr[E_i] = 2^{-128}$. Theo chặn hợp, xác suất thành công không quá $2^{40} \cdot 2^{-128} = 2^{-88}$.
 </div>
 
-### Nghịch lý ngày sinh
+#### Nghịch lý ngày sinh
 
 Chọn ngẫu nhiên $q$ phần tử độc lập, đều trong một tập $N$ phần tử. Xác suất có hai phần tử trùng nhau (một **va chạm**) lớn hơn nhiều so với trực giác.
 
@@ -66,7 +78,7 @@ Chặn dưới: xác suất không va chạm là $\prod_{i=1}^{q-1}\left(1 - \fr
 Hệ quả cho mật mã: hàm băm có đầu ra $n$ bit chỉ chống va chạm cỡ $2^{n/2}$ phép thử (Chương 07); khối 64 bit của 3DES bắt đầu lặp sau khoảng $2^{32}$ khối, tức khoảng 32 GB dữ liệu (tấn công Sweet32, 2016).
 </div>
 
-## Số học modulo
+### Số học modulo
 
 Với số nguyên $n \ge 2$, $\mathbb{Z}_n = \{0, 1, \dots, n-1\}$ với phép cộng và nhân lấy dư cho $n$. Viết $a \equiv b \pmod n$ nếu $n$ chia hết $a - b$.
 
@@ -102,7 +114,7 @@ nên $\gcd(240, 46) = 2$. Thế ngược: $2 = 6 - 4 = 6 - (10 - 6) = 2 \cdot 6 
 **Ví dụ 4 (Nghịch đảo dùng trong RSA).** Tìm $17^{-1} \bmod 3120$. Euclid mở rộng cho $17 \cdot (-367) + 3120 \cdot 2 = 1$, nên $17^{-1} \equiv -367 \equiv 2753 \pmod{3120}$. Kiểm tra: $17 \cdot 2753 = 46\,801 = 15 \cdot 3120 + 1$.
 </div>
 
-### Luỹ thừa nhanh
+#### Luỹ thừa nhanh
 
 Tính $a^e \bmod n$ bằng cách nhân $a$ với chính nó $e - 1$ lần là không khả thi khi $e$ có hàng trăm chữ số (RSA dùng $e$, $d$ cỡ 2048 bit). Thuật toán **bình phương và nhân** dùng biểu diễn nhị phân của $e$.
 
@@ -118,9 +130,11 @@ Tính $a^e \bmod n$ bằng cách nhân $a$ với chính nó $e - 1$ lần là kh
 **Ví dụ 5.** Tính $7^{13} \bmod 11$. Ta có $13 = 1101_2 = 8 + 4 + 1$. Bình phương liên tiếp: $7^1 \equiv 7$, $7^2 = 49 \equiv 5$, $7^4 \equiv 25 \equiv 3$, $7^8 \equiv 9$. Vậy $7^{13} \equiv 9 \cdot 3 \cdot 7 = 189 \equiv 2 \pmod{11}$.
 </div>
 
-## Python cho mật mã
+## Ví dụ minh hoạ và Tính toán
 
-### Byte, số nguyên và XOR
+### Python cho mật mã
+
+#### Byte, số nguyên và XOR
 
 Mật mã làm việc trên byte. Python có kiểu `bytes` (bất biến) và `bytearray` (sửa được).
 
@@ -137,7 +151,7 @@ def xor(a: bytes, b: bytes) -> bytes:
 print(xor(b"Hi", bytes([0x0F, 0xF0])).hex())   # '4799'
 ~~~
 
-### Số học modulo trong Python
+#### Số học modulo trong Python
 
 ~~~python
 from math import gcd
@@ -154,7 +168,7 @@ print(pow(17, -1, 3120))      # 2753  (Python 3.8+)
 print(pow(7, 13, 11))         # 2     luỹ thừa nhanh có sẵn
 ~~~
 
-### Ngẫu nhiên: `random` và `secrets`
+#### Ngẫu nhiên: `random` và `secrets`
 
 <div class="textbook-statement" markdown="1">
 **Quy tắc.** Mô-đun `random` của Python dùng bộ sinh Mersenne Twister: đủ tốt cho mô phỏng nhưng **đoán được** (từ 624 giá trị 32 bit liên tiếp có thể khôi phục toàn bộ trạng thái). Mọi khoá, nonce, mật khẩu, token phải sinh bằng `secrets` hoặc `os.urandom`, vốn lấy từ bộ sinh an toàn của hệ điều hành (Chương 03).
@@ -172,7 +186,7 @@ rng = random.Random(2026)          # chỉ cho mô phỏng có thể lặp lại
 
 Trong các lab, ta dùng `random.Random(seed)` để kết quả kiểm thử lặp lại được; đó là mô phỏng, không phải sinh khoá thật.
 
-### SymPy để kiểm tra
+#### SymPy để kiểm tra
 
 ~~~python
 import sympy as sp
@@ -184,11 +198,65 @@ print(sp.mod_inverse(17, 3120))          # 2753
 print(sp.Matrix([[3, 3], [2, 5]]).inv_mod(26))   # nghịch đảo ma trận modulo 26 (mã Hill)
 ~~~
 
-## Bài tập
+## Ứng dụng
+
+Ba kỹ thuật trong bài này xuất hiện trực tiếp trong mọi thư viện mật mã thực tế: `pow(a, -1, n)` dùng thuật toán Euclid mở rộng để tìm khoá giải mã RSA; `secrets.token_bytes(32)` gọi trực tiếp bộ sinh ngẫu nhiên an toàn của hệ điều hành (`getrandom`/`CSPRNG`) để tạo khoá phiên; và `hmac.compare_digest` ngăn tấn công đo thời gian (timing attack) khi kiểm tra thẻ MAC hoặc mã OTP trên máy chủ web.
+
+## Bài tập và mở rộng
+
+### Bậc 1: Tính toán cơ bản
+
+**Bài tập 1.** Tính bằng tay nghịch đảo modulo $7^{-1} \bmod 26$ và kiểm tra lại bằng phép nhân modulo $26$.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Ta có $7 \cdot 15 = 105 = 4 \cdot 26 + 1 \equiv 1 \pmod{26}$, vậy $7^{-1} \equiv 15 \pmod{26}$.
+
+</details>
+
+### Bậc 2: Hiểu khái niệm
+
+**Bài tập 2.** Cho biến cố $A$ xảy ra với xác suất $2^{-40}$ và biến cố $B$ xảy ra với xác suất $2^{-40}$. Sử dụng bất đẳng thức hợp (union bound), chặn trên xác suất $\Pr[A \cup B]$ mà không cần biết $A$ và $B$ có độc lập hay không.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Theo bất đẳng thức hợp, $\Pr[A \cup B] \le \Pr[A] + \Pr[B] = 2^{-40} + 2^{-40} = 2^{-39}$.
+
+</details>
+
+### Bậc 3: Phân tích và Chứng minh
+
+**Bài tập 3.** Chứng minh rằng $a \in \mathbb{Z}_n$ có nghịch đảo nhân modulo $n$ khi và chỉ khi $\gcd(a, n) = 1$.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Chiều thuận: nếu $ax \equiv 1 \pmod{n}$ thì tồn tại $y \in \mathbb{Z}$ sao cho $ax + ny = 1$; mọi ước chung của $a$ và $n$ đều chia hết $1$, suy ra $\gcd(a, n) = 1$. Chiều đảo: nếu $\gcd(a, n) = 1$, theo đẳng thức Bézout tồn tại $x, y \in \mathbb{Z}$ sao cho $ax + ny = 1$, tức $ax \equiv 1 \pmod{n}$.
+
+</details>
+
+### Bậc 4: So sánh và Tư duy phản biện
+
+**Bài tập 4.** Giải thích vì sao trong Python không bao giờ được dùng `random.randbytes(16)` để sinh khoá AES, và không được dùng `tag1 == tag2` để kiểm tra thẻ xác thực MAC.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+`random` dùng Mersenne Twister (tất định, khôi phục được trạng thái sau 624 đầu ra 32 bit), không an toàn mật mã; phải dùng `secrets.token_bytes(16)`. Phép so sánh `==` dừng ngay ở byte khác nhau đầu tiên nên rò rỉ vị trí byte khớp qua thời gian chạy; phải dùng `hmac.compare_digest(tag1, tag2)`.
+
+</details>
+
+### Bậc 5: Khám phá mở rộng
+
+**Bài tập 5.** Viết một đoạn mã Python ngắn sử dụng `timeit` để đo chênh lệch thời gian chạy của `pow(2, 10**6, 10**9 + 7)` so với `(2 ** (10**6)) % (10**9 + 7)`, và giải thích độ phức tạp thời gian của thuật toán bình phương và nhân (square-and-multiply).
+
+**Luyện tập thêm.**
 
 **Bài tập 1.** Dùng thuật toán Euclid mở rộng, tìm $15^{-1} \bmod 26$ và $11^{-1} \bmod 26$.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 $15 \cdot 7 = 105 = 4 \cdot 26 + 1$ nên $15^{-1} \equiv 7$. $11 \cdot 19 = 209 = 8 \cdot 26 + 1$ nên $11^{-1} \equiv 19$.
@@ -197,7 +265,7 @@ $15 \cdot 7 = 105 = 4 \cdot 26 + 1$ nên $15^{-1} \equiv 7$. $11 \cdot 19 = 209 
 
 **Bài tập 2.** Tính $3^{45} \bmod 7$ bằng bình phương và nhân, đếm số phép nhân.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 $45 = 101101_2 = 32 + 8 + 4 + 1$. $3^1 = 3$, $3^2 \equiv 2$, $3^4 \equiv 4$, $3^8 \equiv 2$, $3^{16} \equiv 4$, $3^{32} \equiv 2$ (5 phép bình phương). $3^{45} \equiv 2 \cdot 2 \cdot 4 \cdot 3 = 48 \equiv 6$ (3 phép nhân). Tổng 8 phép nhân, đúng bằng $2(\ell - 1) - 2$ với $\ell = 6$. Kiểm tra: `pow(3, 45, 7) == 6`.
@@ -206,7 +274,7 @@ $45 = 101101_2 = 32 + 8 + 4 + 1$. $3^1 = 3$, $3^2 \equiv 2$, $3^4 \equiv 4$, $3^
 
 **Bài tập 3.** Một hệ thống sinh ngẫu nhiên nonce 32 bit cho mỗi thông điệp. Sau khoảng bao nhiêu thông điệp thì xác suất có hai nonce trùng nhau vượt $1/2$?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 $q \approx 1{,}18 \sqrt{2^{32}} = 1{,}18 \cdot 65\,536 \approx 77\,000$ thông điệp. Đây là lý do nonce ngẫu nhiên phải đủ dài (AES-GCM với nonce ngẫu nhiên 96 bit chỉ nên mã hoá tối đa $2^{32}$ thông điệp với một khoá, theo NIST SP 800-38D).
@@ -215,7 +283,7 @@ $q \approx 1{,}18 \sqrt{2^{32}} = 1{,}18 \cdot 65\,536 \approx 77\,000$ thông �
 
 **Bài tập 4.** Chứng minh rằng $\lvert \mathbb{Z}_{26}^* \rvert = 12$ và liệt kê các phần tử.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 $a$ khả nghịch khi $\gcd(a, 26) = 1$, tức $a$ lẻ và khác 13: $1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25$, có 12 phần tử $= \varphi(26) = 26(1 - 1/2)(1 - 1/13)$.
@@ -224,7 +292,7 @@ $a$ khả nghịch khi $\gcd(a, 26) = 1$, tức $a$ lẻ và khác 13: $1, 3, 5,
 
 **Bài tập 5.** Chứng minh rằng XOR với một khoá đều, độc lập biến mọi bản rõ $m \in \{0,1\}^n$ thành một chuỗi đều trên $\{0,1\}^n$.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Với $c$ cố định, $m \oplus k = c$ khi và chỉ khi $k = m \oplus c$: đúng một khoá. Vậy $\Pr[m \oplus k = c] = 2^{-n}$ với mọi $c$. Đây là bước chính của chứng minh one-time pad ở Chương 02.
@@ -233,9 +301,13 @@ Với $c$ cố định, $m \oplus k = c$ khi và chỉ khi $k = m \oplus c$: đ�
 
 ## Tóm tắt
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - Chặn hợp và chặn ngày sinh là hai công cụ xác suất dùng nhiều nhất; va chạm xuất hiện sau khoảng $\sqrt{N}$ lần chọn.
 - $a$ khả nghịch modulo $n$ khi $\gcd(a, n) = 1$; Euclid mở rộng tìm nghịch đảo; bình phương và nhân tính luỹ thừa với $O(\log e)$ phép nhân.
 - Trong Python: `bytes`, `int.from_bytes`, `pow(a, e, n)`, `pow(a, -1, n)`; sinh khoá bằng `secrets`, không bằng `random`; kiểm tra bằng SymPy.
+
+</div>
 
 ## Tài liệu tham khảo
 

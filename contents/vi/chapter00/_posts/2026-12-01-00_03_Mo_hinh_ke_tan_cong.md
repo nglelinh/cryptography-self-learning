@@ -21,7 +21,19 @@ excerpt: "Bốn mức hiểu biết và quyền hạn của kẻ tấn công, t�
 
 </div>
 
-## Kẻ tấn công biết gì và làm được gì
+## Bài toán mở đầu
+
+Một hệ mã có thể trụ vững trước kẻ nghe lén thụ động nhưng lại sụp đổ chỉ sau một lần kẻ tấn công được chọn bản rõ hoặc gửi bản mã đã chỉnh sửa tới máy chủ để xem phản hồi. Nếu không quy định rõ kẻ tấn công được phép làm gì, mọi tuyên bố "hệ mã này an toàn" đều vô nghĩa.
+
+**Câu hỏi:** Bốn mô hình tấn công kinh điển COA, KPA, CPA và CCA phân tầng sức mạnh của kẻ tấn công như thế nào, và vì sao một hệ mã tất định không bao giờ đạt được an toàn CPA?
+
+## Trực giác và Khám phá
+
+Ta sắp xếp năng lực kẻ tấn công theo nấc thang tăng dần: từ chỉ thấy bản mã (COA), đến biết sẵn vài cặp bản rõ–bản mã (KPA), đến chủ động yêu cầu mã hoá bản rõ tuỳ chọn (CPA), và cao nhất là yêu cầu giải mã bản mã tuỳ chọn (CCA). Mỗi nấc thang loại bỏ thêm một lớp hệ mã yếu.
+
+## Định nghĩa và Kết quả chính
+
+### Kẻ tấn công biết gì và làm được gì
 
 Nguyên lý Kerckhoffs (Bài 00.02) cho kẻ tấn công biết thuật toán. Câu hỏi tiếp theo là kẻ tấn công được tiếp cận những dữ liệu nào. Một hệ mã có thể an toàn khi kẻ tấn công chỉ thấy bản mã nhưng sụp đổ khi kẻ tấn công biết một đoạn bản rõ. Vì vậy mọi tuyên bố "hệ mã này an toàn" phải nói kèm **trong mô hình tấn công nào**.
 
@@ -40,7 +52,9 @@ Mục tiêu của kẻ tấn công có thể là tìm khoá, khôi phục một 
 **Thứ bậc các mô hình.** COA $\subseteq$ KPA $\subseteq$ CPA $\subseteq$ CCA theo nghĩa: kẻ tấn công ở mức sau làm được mọi việc của kẻ tấn công ở mức trước. Do đó an toàn trước CCA kéo theo an toàn trước CPA, KPA, COA; ngược lại thì không.
 </div>
 
-## COA: phá mã dịch chuyển bằng vét cạn
+## Ví dụ minh hoạ và Tính toán
+
+### COA: phá mã dịch chuyển bằng vét cạn
 
 <div class="textbook-example" markdown="1">
 **Ví dụ 1.** Kẻ tấn công chặn được bản mã "WKLV LV D VHFUHW" của mã dịch chuyển. Chỉ có 26 khoá; thử từng khoá:
@@ -52,7 +66,7 @@ Mục tiêu của kẻ tấn công có thể là tìm khoá, khôi phục một 
 Chỉ $k = 3$ cho văn bản tiếng Anh có nghĩa. Điều kiện để COA thành công ở đây là kẻ tấn công *nhận ra* được bản rõ đúng, nhờ ngôn ngữ tự nhiên có nhiều dư thừa. Bài 02.05 sẽ đo lượng dư thừa này và cho biết cần bao nhiêu chữ cái bản mã thì bản rõ đúng là duy nhất.
 </div>
 
-## KPA: phá mã affine bằng hai cặp chữ cái
+### KPA: phá mã affine bằng hai cặp chữ cái
 
 Mã affine dùng khoá $(a, b)$ với $\gcd(a, 26) = 1$ và $c = (a m + b) \bmod 26$. Có 312 khoá nên vét cạn cũng dễ, nhưng KPA còn nhanh hơn: chỉ cần giải một hệ hai phương trình.
 
@@ -66,7 +80,7 @@ Nếu hiệu hai chữ cái bản rõ không khả nghịch modulo 26 (ví dụ 
 
 KPA trong thực tế rất phổ biến: thư thường mở đầu bằng lời chào cố định, gói tin mạng có tiêu đề đoán trước, tệp có phần đầu theo định dạng (PDF bắt đầu bằng "%PDF"). Ở Bletchley Park, những đoạn bản rõ đoán trước như vậy được gọi là *crib* và là đầu vào của máy Bombe phá Enigma (Bài 01.05).
 
-## CPA: mọi hệ mã tất định đều thua
+### CPA: mọi hệ mã tất định đều thua
 
 Thoạt nghe, CPA có vẻ quá mạnh: làm sao kẻ tấn công bắt nạn nhân mã hoá thông điệp do mình chọn? Thực tế việc này xảy ra thường xuyên: kẻ tấn công gửi email cho nạn nhân rồi nạn nhân lưu email đó vào hộp thư mã hoá; mã JavaScript trên một trang web độc hại khiến trình duyệt gửi các yêu cầu do kẻ tấn công chọn qua kết nối TLS (đây là cách tấn công BEAST năm 2011 làm việc, Bài 06.08).
 
@@ -88,7 +102,7 @@ Khi $b = 0$: vì $\mathsf{Enc}$ tất định, $c = c_0$, kẻ tấn công đoá
 
 Đây là lý do chế độ ECB của mã khối bị cấm dùng (Bài 06.01) và lý do mọi hệ AEAD hiện đại nhận thêm một nonce.
 
-## CCA: one-time pad thua ngay
+### CCA: one-time pad thua ngay
 
 One-time pad (Chương 02) đạt bí mật hoàn hảo trước COA. Trước CCA nó không còn an toàn chút nào.
 
@@ -104,7 +118,7 @@ Với số cụ thể: $m = 01001000$ (chữ "H"), $k = 10110110$. Khi đó $c^*
 **Ghi nhớ.** Muốn chống CCA, bên nhận phải từ chối mọi bản mã không do người gửi hợp lệ tạo ra, trước khi để lộ bất cứ điều gì về bản rõ. Cách chuẩn là mã hoá có xác thực (Chương 06).
 </div>
 
-## Thử bằng lab
+### Thử bằng lab
 
 Lab `labs/chapter00/lab00_games.py` có kẻ tấn công `cpa_replay_adversary` làm đúng chứng minh của Định lý 1:
 
@@ -115,11 +129,65 @@ print(estimate_advantage(otp_letters_scheme(5), cpa_replay_adversary(), cpa=True
 # (0.0, 1.0, 1.0): kẻ tấn công luôn đúng
 ~~~
 
-## Bài tập
+## Ứng dụng
+
+Trong thực tế mạng Internet, mô hình **CPA** xảy ra hằng ngày (ví dụ kẻ tấn công chèn chuỗi tuỳ chọn vào yêu cầu HTTP gửi qua kết nối TLS), còn **CCA** xuất hiện trong các tấn công *padding oracle* nhắm vào máy chủ web giải mã cookie hoặc gói tin mà không xác thực trước. Chính vì vậy các giao thức hiện đại yêu cầu chuẩn **AEAD** đạt đồng thời IND-CPA và toàn vẹn bản mã (IND-CCA).
+
+## Bài tập và mở rộng
+
+### Bậc 1: Tính toán cơ bản
+
+**Bài tập 1.** Xét mã affine $c \equiv a m + b \pmod{26}$ với $\gcd(a, 26) = 1$. Biết hai cặp bản rõ–bản mã $(m_1, c_1) = (0, 5)$ và $(m_2, c_2) = (1, 12)$. Tìm khoá $(a, b)$.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Từ $m_1 = 0$ suy ra $b \equiv 5 \pmod{26}$. Từ $m_2 = 1$ suy ra $a + 5 \equiv 12 \pmod{26} \Rightarrow a = 7$. Kiểm tra $\gcd(7, 26) = 1$, vậy khoá là $(a, b) = (7, 5)$.
+
+</details>
+
+### Bậc 2: Hiểu khái niệm
+
+**Bài tập 2.** Sắp xếp bốn mô hình COA, KPA, CPA, CCA theo chiều tăng dần của sức mạnh kẻ tấn công. Nếu một hệ mã an toàn trước CCA thì nó có tự động an toàn trước CPA và COA không?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Thứ tự tăng dần: $\text{COA} \le \text{KPA} \le \text{CPA} \le \text{CCA}$. Vì kẻ tấn công CCA có đầy đủ quyền hạn của CPA, KPA và COA, nên an toàn CCA kéo theo an toàn CPA, KPA và COA.
+
+</details>
+
+### Bậc 3: Phân tích và Chứng minh
+
+**Bài tập 3.** Chứng minh rằng mọi hệ mã đối xứng **tất định** đều không thể an toàn trước tấn công bản rõ chọn trước (CPA) khi kẻ tấn công có thể hỏi hàm tiên tri mã hoá trước khi nhận bản mã thử thách.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Kẻ tấn công chọn hai bản rõ phân biệt $m_0 \ne m_1$, gửi $m_0$ tới hàm tiên tri mã hoá để nhận $c_0 = \mathsf{Enc}_k(m_0)$. Khi nhận bản mã thử thách $c^* = \mathsf{Enc}_k(m_b)$, vì $\mathsf{Enc}_k$ tất định nên $c^* = c_0$ khi và chỉ khi $b = 0$. Kẻ tấn công đoán đúng $b$ với xác suất $1$.
+
+</details>
+
+### Bậc 4: So sánh và Tư duy phản biện
+
+**Bài tập 4.** Tại sao one-time pad đạt bí mật hoàn hảo trước kẻ nghe lén thụ động (COA) nhưng lại bị phá ngay lập tức trong mô hình CCA?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+OTP có tính dễ uốn (malleable): với bản mã thử thách $c^* = m_b \oplus k$, kẻ tấn công chỉ cần gửi bản mã đã lật bit đầu $c' = c^* \oplus 10\dots 0$ (khác $c^*$) tới hàm tiên tri giải mã để nhận $m' = m_b \oplus 10\dots 0$, từ đó khôi phục ngay $m_b = m' \oplus 10\dots 0$.
+
+</details>
+
+### Bậc 5: Khám phá mở rộng
+
+**Bài tập 5.** Tìm hiểu một lỗ hổng *padding oracle* nổi tiếng trong lịch sử (như POODLE trên SSL 3.0 hoặc Lucky 13 trên TLS CBC) và giải thích cách một bit phản hồi lỗi giải mã duy nhất tạo thành hàm tiên tri CCA cho kẻ tấn công.
+
+**Luyện tập thêm.**
 
 **Bài tập 1.** Gán mô hình tấn công phù hợp nhất: (a) chặn sóng vô tuyến của đối phương; (b) biết mọi email công ty đều kết thúc bằng cùng một chữ ký; (c) gửi tệp cho nạn nhân, biết nạn nhân sẽ lưu nó vào ổ đĩa mã hoá rồi đọc được ảnh ổ đĩa; (d) máy chủ trả lỗi "padding sai" khác với lỗi "MAC sai".
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 (a) COA; (b) KPA; (c) CPA; (d) CCA (một oracle giải mã một phần).
@@ -128,7 +196,7 @@ print(estimate_advantage(otp_letters_scheme(5), cpa_replay_adversary(), cpa=True
 
 **Bài tập 2.** Mã affine, biết bản rõ "HE" ứng với bản mã "XC" (đánh số A = 0). Tìm khoá.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 H = 7, E = 4, X = 23, C = 2. $7a + b \equiv 23$, $4a + b \equiv 2$, trừ: $3a \equiv 21$, $a \equiv 21 \cdot 9 = 189 \equiv 7$. $b \equiv 2 - 28 = -26 \equiv 0$. Khoá $(7, 0)$; $\gcd(7, 26) = 1$ nên hợp lệ.
@@ -137,7 +205,7 @@ H = 7, E = 4, X = 23, C = 2. $7a + b \equiv 23$, $4a + b \equiv 2$, trừ: $3a \
 
 **Bài tập 3.** Giả sử kẻ tấn công CPA không được hỏi oracle với chính $m_0$ hay $m_1$, chỉ được hỏi các bản rõ khác. Với mã dịch chuyển (mã hoá từng chữ cái độc lập), kẻ tấn công còn thắng chắc chắn không?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Còn. Chọn $m_0 = $ "AA", $m_1 = $ "BB", hỏi oracle "AB" và nhận về $c_A c_B$. Nếu bản mã thách đấu là $c_A c_A$ thì $b = 0$, nếu là $c_B c_B$ thì $b = 1$. Cấu trúc "từng chữ cái độc lập" cho phép lách ràng buộc này.
@@ -146,7 +214,7 @@ Còn. Chọn $m_0 = $ "AA", $m_1 = $ "BB", hỏi oracle "AB" và nhận về $c_
 
 **Bài tập 4.** Trong Ví dụ 3, nếu oracle giải mã chỉ trả "hợp lệ" khi bit cuối của bản rõ là 0 và "lỗi" khi bit cuối là 1, kẻ tấn công vẫn học được bit cuối của $m$ không? Học được các bit khác không?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Bit cuối thì được: hỏi với $c' = c^* \oplus 00000010$ (khác $c^*$); bit cuối của bản rõ không đổi, nên câu trả lời cho biết bit cuối của $m$. Các bit khác thì không: oracle chỉ nói về bit cuối, và lật bit khác của bản mã không làm đổi bit cuối. Kẻ tấn công cần một oracle phụ thuộc vào nhiều vị trí hơn, như padding oracle ở Bài 06.03.
@@ -155,10 +223,14 @@ Bit cuối thì được: hỏi với $c' = c^* \oplus 00000010$ (khác $c^*$); 
 
 ## Tóm tắt
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - Bốn mô hình: COA, KPA, CPA, CCA, xếp theo sức mạnh tăng dần của kẻ tấn công.
 - Mã dịch chuyển thua trước COA, mã affine thua trước KPA với hai cặp chữ cái.
 - Mọi hệ mã tất định thua trước CPA; mã hoá phải có ngẫu nhiên hoặc nonce.
 - One-time pad thua trước CCA vì dễ uốn; chống CCA cần mã hoá có xác thực.
+
+</div>
 
 ## Tài liệu tham khảo
 

@@ -21,7 +21,17 @@ excerpt: "Giấu tin che giấu chính sự tồn tại của thông điệp; c�
 
 </div>
 
-## Giấu tin khác mã hoá thế nào
+## Bài toán mở đầu
+
+Mã hoá giấu *nội dung* thông điệp, nhưng chính sự tồn tại của một khối dữ liệu ngẫu nhiên đã báo động cho người kiểm duyệt biết hai bên đang trao đổi bí mật. Giấu tin (steganography) đi theo hướng khác: nhúng thông điệp vào bên trong một bức ảnh hay đoạn văn hoàn toàn bình thường sao cho không ai nghi ngờ có tin ẩn.
+
+**Câu hỏi:** Kỹ thuật nhúng vào bit thấp nhất (LSB) giấu dữ liệu trong ảnh số như thế nào, và vì sao kiểm định thống kê khi bình phương ($\chi^2$) trên các cặp giá trị (PoV) lại vạch trần được ảnh đã bị giấu tin?
+
+## Trực giác và Khám phá
+
+Mắt người không phân biệt được hai mức sáng chênh nhau 1 đơn vị (ví dụ $214$ và $215$), nên thay đổi bit thấp nhất của điểm ảnh trông hoàn toàn vô hình. Nhưng về mặt thống kê, nhúng chuỗi bit ngẫu nhiên vào LSB buộc hai giá trị trong mỗi cặp $(2k, 2k+1)$ tiến dần về tần suất bằng nhau — một dấu hiệu cực kỳ bất thường so với ảnh tự nhiên.
+
+### Giấu tin khác mã hoá thế nào
 
 Mã hoá biến thông điệp thành bản mã không đọc được, nhưng ai cũng thấy rằng có một thông điệp bí mật. Trong nhiều tình huống, chính việc gửi bản mã đã gây nghi ngờ. **Giấu tin** (steganography, từ tiếng Hy Lạp "viết được che phủ") giấu thông điệp vào một vật mang trông bình thường, như ảnh, âm thanh hay văn bản, để người ngoài không biết có thông điệp.
 
@@ -38,7 +48,9 @@ Hệ giấu tin là **an toàn** nếu kẻ quan sát không phân biệt đư�
 
 Định nghĩa an toàn có cùng dạng trò chơi phân biệt như Bài 00.04, nhưng thứ cần phân biệt khác: không phải hai bản rõ, mà "có tin" với "không có tin". Nguyên lý Kerckhoffs vẫn áp dụng: phải giả sử kẻ quan sát biết phương pháp giấu, chỉ không biết khoá.
 
-## Giấu vào bit thấp nhất (LSB)
+## Định nghĩa và Kết quả chính
+
+### Giấu vào bit thấp nhất (LSB)
 
 Ảnh xám 8 bit là một dãy điểm ảnh, mỗi điểm có giá trị từ 0 đến 255. Bit thấp nhất (LSB) của mỗi điểm hầu như không ảnh hưởng tới mắt người: đổi 150 thành 151 không ai nhận ra.
 
@@ -58,7 +70,7 @@ $$
 **Ví dụ 1.** Giấu kín mọi điểm ảnh bằng các bit ngẫu nhiên. Mỗi LSB bị đổi với xác suất $1/2$, và mỗi lần đổi chỉ lệch 1, nên $\mathrm{MSE} \approx 0{,}5$ và $\mathrm{PSNR} \approx 10\log_{10}(65\,025 / 0{,}5) \approx 51{,}1$ dB. Trên ảnh tổng hợp $64 \times 64$ của lab, tỷ lệ điểm bị đổi là $48{,}9\%$ và PSNR đo được là $51{,}2$ dB. Ảnh nén JPEG chất lượng tốt thường có PSNR khoảng 35–45 dB so với ảnh gốc, nên sai lệch 51 dB là không nhìn thấy được.
 </div>
 
-## Phát hiện: tấn công khi bình phương trên cặp giá trị
+### Phát hiện: tấn công khi bình phương trên cặp giá trị
 
 Mắt không thấy, nhưng thống kê thì thấy. Giấu LSB chỉ di chuyển điểm ảnh **trong** cặp giá trị $\{2k, 2k+1\}$, không bao giờ ra ngoài cặp. Gọi $h_v$ là số điểm ảnh có giá trị $v$.
 
@@ -112,7 +124,9 @@ print(pair_chi_square(cover), pair_chi_square(full))  # (742.1..., 65) (36.6...,
 **Ghi nhớ.** (1) Luôn mã hoá trước khi giấu: tin chưa mã hoá có các bit không đều (văn bản ASCII luôn có bit cao bằng 0), dễ bị phát hiện và đọc ngay khi bị phát hiện. (2) Giấu LSB thay thế bị phát hiện bằng thống kê dù mắt thường không thấy. Các phương pháp tốt hơn, như cộng hoặc trừ 1 ngẫu nhiên (LSB matching) và giấu thích nghi vào vùng nhiều chi tiết, chống được tấn công cặp giá trị nhưng vẫn bị các bộ phân loại học máy phát hiện ở tỷ lệ giấu cao.
 </div>
 
-## Giấu tin trong văn bản
+## Ví dụ minh hoạ và Tính toán
+
+### Giấu tin trong văn bản
 
 Văn bản có ít "chỗ dư" hơn ảnh, nhưng vẫn có cách:
 
@@ -136,11 +150,65 @@ print(t == "Hen gap lai.", len(t), reveal(t))   # False 28 b'OK'
 
 Phát hiện rất đơn giản: tìm các ký tự độ rộng 0 trong văn bản. Đây là ví dụ cho thấy một phương pháp giấu chỉ an toàn khi kẻ quan sát không biết nó, tức vi phạm Kerckhoffs.
 
-## Bài tập
+## Ứng dụng
+
+Trong an toàn thông tin thực tế, giấu tin vừa được dùng để bảo vệ quyền riêng tư dưới sự kiểm duyệt, vừa bị mã độc lợi dụng làm kênh rò rỉ dữ liệu (covert channel) qua ảnh PNG/JPEG. Ngược lại, **phát hiện giấu tin (steganalysis)** dùng kiểm định $\chi^2$, RS-analysis và mạng nơ-ron tích chập (CNN) để rà soát tệp đa phương tiện trên cổng mạng doanh nghiệp.
+
+## Bài tập và mở rộng
+
+### Bậc 1: Tính toán cơ bản
+
+**Bài tập 1.** Một ảnh RGB không nén kích thước $512 \times 512$ điểm ảnh (mỗi điểm ảnh có 3 kênh R, G, B, mỗi kênh 8 bit). Nếu nhúng 1 bit vào LSB của mỗi kênh màu, dung lượng tối đa có thể giấu là bao nhiêu byte?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Tổng số kênh là $512 \times 512 \times 3 = 786{,}432$ bit, tương đương $786{,}432 / 8 = 98{,}304$ byte ($96\,\mathrm{KiB}$).
+
+</details>
+
+### Bậc 2: Hiểu khái niệm
+
+**Bài tập 2.** Tại sao giấu tin (steganography) đơn thuần không thay thế được mã hoá, và trong thực tế người ta thường kết hợp cả hai theo thứ tự nào?
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Giấu tin dựa vào việc che giấu sự tồn tại của thông điệp; nếu kẻ phân tích phát hiện ra phương pháp nhúng, toàn bộ bản rõ sẽ lộ ngay. Do đó thực hành chuẩn là **mã hoá trước rồi mới giấu tin**, để ngay cả khi bị phát hiện cũng không lộ nội dung.
+
+</details>
+
+### Bậc 3: Phân tích và Chứng minh
+
+**Bài tập 3.** Xét một cặp giá trị (Pair of Values) $(2k, 2k+1)$ có tần suất ban đầu trong ảnh gốc là $n_{2k}$ và $n_{2k+1}$. Giả sử ta thay thế LSB của toàn bộ các điểm ảnh trong cặp này bằng các bit ngẫu nhiên đều $0$ và $1$ (xác suất $1/2$). Tính kỳ vọng tần suất mới của $2k$ và $2k+1$, và giải thích ý nghĩa đối với thống kê $\chi^2$.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Tổng số điểm ảnh trong cặp $N_k = n_{2k} + n_{2k+1}$ không đổi vì thay đổi LSB chỉ chuyển đổi qua lại giữa $2k$ và $2k+1$. Kỳ vọng tần suất mới của cả $2k$ và $2k+1$ đều bằng $N_k / 2$. Sự cân bằng bất thường giữa $h_{2k}$ và $h_{2k+1}$ trên hàng loạt cặp $k$ làm giá trị thống kê $\chi^2$ nhỏ bất thường ($p$-value tiến gần $1$), tố cáo ảnh đã bị nhúng LSB.
+
+</details>
+
+### Bậc 4: So sánh và Tư duy phản biện
+
+**Bài tập 4.** Nếu một ảnh đã nhúng dữ liệu theo kiểu LSB trên ảnh BMP/PNG rồi bị nén lại sang định dạng JPEG (nén mất mát), điều gì sẽ xảy ra với thông điệp ẩn? Giải thích.
+
+<details markdown="1">
+<summary>Đáp án</summary>
+
+Thông điệp ẩn sẽ bị phá huỷ hoàn toàn: nén JPEG biến đổi ảnh sang miền tần số (DCT) và lượng tử hoá làm mất các thành phần tần số cao, kéo theo bit thấp nhất của các điểm ảnh sau khi giải nén không còn giống ban đầu.
+
+</details>
+
+### Bậc 5: Khám phá mở rộng
+
+**Bài tập 5.** Tìm hiểu sự khác biệt giữa **LSB replacement** (thay thế bit cuối, tạo ra bất đối xứng PoV bị $\chi^2$ phát hiện) và **LSB matching** (cộng hoặc trừ ngẫu nhiên $1$ khi bit không khớp) — vì sao LSB matching vượt qua được kiểm định $\chi^2$ cổ điển?
+
+**Luyện tập thêm.**
 
 **Bài tập 1.** Ảnh xám $1024 \times 768$ giấu được tối đa bao nhiêu byte bằng LSB? Nếu dùng 2 bit thấp nhất thì sao, và MSE khi giấu kín 2 bit với dữ liệu ngẫu nhiên là bao nhiêu?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 1 bit mỗi điểm: $1024 \cdot 768 / 8 = 98\,304$ byte. 2 bit: $196\,608$ byte. Với 2 bit, giá trị hai bit thấp mới đều trên $\{0,1,2,3\}$, độc lập với giá trị cũ; sai lệch $d$ nhận các giá trị $-3..3$ và trung bình của $d^2$ là $\frac{1}{16}\sum_{a,b \in \{0..3\}} (a-b)^2 = 2{,}5$. Vậy MSE $= 2{,}5$, PSNR $\approx 44{,}2$ dB.
@@ -149,7 +217,7 @@ Phát hiện rất đơn giản: tìm các ký tự độ rộng 0 trong văn b�
 
 **Bài tập 2.** Vì sao Định lý 1 cần giả thiết bit tin đều và độc lập? Điều gì xảy ra nếu tin là văn bản ASCII chưa mã hoá?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Nếu bit tin không đều, điểm ảnh của một cặp không chia đôi đều giữa $2k$ và $2k+1$. Với ASCII, cứ 8 bit thì bit đầu luôn là 0, nên 1/8 số điểm bị giấu luôn có LSB bằng 0: một dấu hiệu rất dễ thấy, và kẻ phát hiện đọc được tin luôn.
@@ -158,7 +226,7 @@ Nếu bit tin không đều, điểm ảnh của một cặp không chia đôi �
 
 **Bài tập 3.** Giấu LSB **matching**: nếu LSB khác bit tin thì cộng hoặc trừ 1 ngẫu nhiên (thay vì đặt lại LSB). Giải thích vì sao phương pháp này không còn chỉ di chuyển điểm ảnh trong cặp $\{2k, 2k+1\}$.
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Một điểm có giá trị $2k$ cần LSB bằng 1 có thể thành $2k + 1$ hoặc $2k - 1$; giá trị $2k - 1$ thuộc cặp $\{2k-2, 2k-1\}$. Histogram không còn bị kéo về trung bình từng cặp, nên tấn công cặp giá trị mất tác dụng (dù các phương pháp khác vẫn phát hiện được).
@@ -167,7 +235,7 @@ Một điểm có giá trị $2k$ cần LSB bằng 1 có thể thành $2k + 1$ h
 
 **Bài tập 4.** Trong bài toán người tù, vì sao An và Bình không thể chỉ mã hoá thư?
 
-<details>
+<details markdown="1">
 <summary>Đáp án</summary>
 
 Huy chặn mọi thư trông khả nghi; một bản mã nhìn là biết, nên thư bị chặn dù Huy không đọc được nội dung. Mục tiêu ở đây là che giấu sự tồn tại của liên lạc bí mật, không chỉ nội dung.
@@ -176,9 +244,13 @@ Huy chặn mọi thư trông khả nghi; một bản mã nhìn là biết, nên 
 
 ## Tóm tắt
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - Giấu tin che giấu sự tồn tại của thông điệp; an toàn nghĩa là không phân biệt được vật mang tin với vật mang bình thường.
 - Giấu LSB: 1 bit mỗi điểm ảnh, PSNR khoảng 51 dB khi giấu kín, không nhìn thấy được.
 - LSB thay thế làm các cặp $h_{2k}, h_{2k+1}$ tiến về bằng nhau; tấn công khi bình phương của Westfeld–Pfitzmann phát hiện điều đó. Luôn mã hoá trước khi giấu.
+
+</div>
 
 ## Tài liệu tham khảo
 

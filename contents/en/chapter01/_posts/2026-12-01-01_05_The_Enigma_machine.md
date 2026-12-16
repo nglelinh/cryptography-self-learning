@@ -21,7 +21,17 @@ excerpt: "Enigma is a product of permutations that changes after every key press
 
 </div>
 
-## Construction
+## Opening Problem
+
+During World War II, the German Enigma machine boasted over $10^{23}$ possible settings—vastly beyond manual brute force. Yet Polish mathematicians and Bletchley Park cryptanalysts decrypted thousands of Enigma messages every day.
+
+**Question:** How does Enigma's permutation model work, and which two mathematical flaws—the reflector's no-fixed-point rule and cycle-structure invariance under the plugboard—collapsed its massive key space?
+
+## Intuition and Exploration
+
+Each keypress steps the rotors to produce a fresh permutation, while the reflector makes encryption an involution so the same setup both encrypts and decrypts. That mechanical convenience forces every letter to *never encrypt to itself*, and conjugating by the plugboard preserves the exact cycle lengths of paired permutations.
+
+### Construction
 
 Enigma is an electromechanical rotor machine patented by Arthur Scherbius in 1918; the German military used several variants from the late 1920s to 1945. The army's Enigma I consists of:
 
@@ -31,7 +41,9 @@ Enigma is an electromechanical rotor machine patented by Arthur Scherbius in 191
 
 At each key press the rotors step **before** the current flows. When the right rotor passes its notch position, the middle rotor steps; when the middle rotor reaches its own notch, at the next key press both the middle and left rotors step (**double stepping**). With rotors I-II-III (notches Q, E, V), position ADU goes through ADV, AEW, BFX: the middle rotor steps twice in a row.
 
-## The permutation model
+## Formal Definitions and Main Results
+
+### The permutation model
 
 Let $S$ be the plugboard permutation, $U$ the reflector permutation, and $R_i$ the combined permutation of the three rotors (right to left) at position $i$ of the message. The current goes through the plugboard, the three rotors, the reflector, the three rotors backwards, and the plugboard. Composing permutations right to left, the encryption of letter $i$ is
 
@@ -59,7 +71,7 @@ Two properties of the parts: $S$ is an **involution** ($S^2 = \mathrm{id}$, sinc
 
 Theorem 1 is an operational convenience: the receiver only sets the machine like the sender and types the ciphertext. Theorem 2 is the price of that convenience, and as we will see, a major weakness.
 
-## Key space
+### Key space
 
 For Enigma I with 3 of 5 rotors and 10 plugboard cables:
 
@@ -71,7 +83,7 @@ For Enigma I with 3 of 5 rotors and 10 plugboard cables:
 
 The plugboard formula: choose the 20 plugged letters and arrange them into 10 unordered pairs, i.e. $26!/(6!\,10!\,2^{10})$. Multiplying gives about $1.59 \cdot 10^{20} \approx 2^{67}$ (ring settings not counted). With 1940s technology, searching that many possibilities was impossible. Those who broke Enigma did not search exhaustively; they split the problem into small pieces using the machine's structure.
 
-## First weakness: cribs and "no fixed point"
+### First weakness: cribs and "no fixed point"
 
 Military traffic has many predictable fragments: weather reports start with WETTERBERICHT, many messages end with HEIL HITLER, some messages only report "nothing special" (KEINE BESONDEREN EREIGNISSE). These fragments are cribs. To use a crib you must know its position in the ciphertext. Theorem 2 rules positions out: if placing the crib at some position makes one crib letter equal to the ciphertext letter right under it, that position is certainly wrong.
 
@@ -87,7 +99,7 @@ For a crib of length $\ell$ at a wrong position, treating ciphertext letters as 
 
 Once a crib is placed, the (plain letter, cipher letter) pairs at successive positions form a graph; the **loops** in this graph give constraints independent of the plugboard. The Bombe designed by Turing and Welchman tested these constraints for all rotor positions at once and stopped only at consistent configurations.
 
-## Second weakness: cycle structure
+### Second weakness: cycle structure
 
 From 1932 Marian Rejewski broke Enigma by exploiting a faulty operating procedure: until 1940 each message's own key (3 letters) was encrypted **twice** in a row at the start of the message. So letters 1 and 4 of every message of the day are images of the same letter under $E_1$ and $E_4$. From a few dozen messages Rejewski built the permutation $E_4 E_1$ (and likewise $E_5 E_2$, $E_6 E_3$). The key ingredient is the following theorem.
 
@@ -105,7 +117,9 @@ Application: $E_4 E_1 = S^{-1} (R_4^{-1} U R_4 R_1^{-1} U R_1) S$ is a conjugate
 **Lesson.** A $2^{67}$ key space did not save Enigma, because (1) the machine's structure leaked information (no fixed point, conjugation preserving cycles), and (2) the operating procedure produced predictable and repeated plaintext. This is also why modern security definitions give the adversary CPA power: in practice there is always predictable plaintext.
 </div>
 
-## Simulation in Python
+## Worked Examples and Computation
+
+### Simulation in Python
 
 The lab `labs/chapter01/lab01_enigma.py` implements Enigma I with the historical wirings of rotors I, II, III and reflector B, double stepping and plugboard.
 
@@ -121,11 +135,65 @@ print(plugboard_settings(10))               # 150738274937250
 
 The test suite `test_lab01_enigma.py` checks the test vector, double stepping, Theorem 1 and Theorem 2 on 2000 letters.
 
-## Exercises
+## Applications
+
+Enigma cemented two lasting principles of security engineering: (1) **never trade uniform randomness for involution convenience** (excluding fixed points immediately leaks structural bias at every position); and (2) **operational shortcuts** (repeating message keys twice, predictable weather reports creating cribs) can demolish even a 76-bit key space.
+
+## Exercises and Extensions
+
+### Tier 1: Computational
+
+**Exercise 1.** If an Enigma ciphertext contains `WETTER` and we suspect the crib `WETTER` in the plaintext, why is the direct alignment of `WETTER` under `WETTER` immediately ruled out?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Because Enigma's reflector guarantees no letter ever encrypts to itself ($E(x) \ne x$). Direct alignment collides every letter with itself, so it is impossible.
+
+</details>
+
+### Tier 2: Conceptual
+
+**Exercise 2.** An Enigma chooses 3 ordered rotors out of 5, each with 26 starting positions. Ignoring the plugboard and ring settings, how many rotor configurations exist?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Choosing and ordering 3 of 5 rotors gives $5 \times 4 \times 3 = 60$ orders. With $26^3$ starting positions, there are $60 \times 26^3 = 60 \times 17{,}576 = 1{,}054{,}560$ configurations.
+
+</details>
+
+### Tier 3: Analytical & Proofs
+
+**Exercise 3.** In $S_{26}$, suppose the encryption at position $i$ has the form $E_i = P \circ Q_i \circ P^{-1}$, where $P$ is the plugboard permutation and $Q_i$ is the rotor–reflector permutation. Prove that $E_1 \circ E_4$ has the exact same cycle structure as $Q_1 \circ Q_4$ regardless of $P$.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+We have $E_1 \circ E_4 = (P Q_1 P^{-1})(P Q_4 P^{-1}) = P (Q_1 Q_4) P^{-1}$. Conjugate permutations in $S_{26}$ always share the exact same disjoint cycle lengths, so the cycle structure of $E_1 \circ E_4$ is completely independent of the plugboard $P$.
+
+</details>
+
+### Tier 4: Comparative & Critical Thinking
+
+**Exercise 4.** The 10-pair plugboard contributed the lion's share of Enigma's key space (about $1.5 \times 10^{14}$ states). How did Marian Rejewski bypass the plugboard entirely when building his catalog of characteristics?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Because the plugboard acts by conjugation $P(\cdot)P^{-1}$, it leaves the cycle lengths of $E_1 E_4, E_2 E_5, E_3 E_6$ untouched. Rejewski decoupled finding the rotor settings (only $\sim 10^5$–$10^6$ states) from the $10^{14}$ plugboard settings.
+
+</details>
+
+### Tier 5: Exploratory
+
+**Exercise 5.** Study how Alan Turing and Gordon Welchman built a *menu* (crib cycle graph) for the Bombe, and explain why a 10–15 letter crib containing 2–3 closed loops eliminates almost all false rotor positions.
+
+**Additional Practice.**
 
 **Exercise 1.** The number of ways to plug $n$ cables is $26!/((26 - 2n)!\, n!\, 2^n)$. Compute it for $n = 11$ and $n = 13$. Why do 11 cables give the most possibilities?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $n = 11$: $205{,}552{,}193{,}096{,}250$; $n = 13$: $7{,}905{,}853{,}580{,}625$. The ratio of consecutive values is $\frac{(26-2n)(25-2n)}{2(n+1)}$, greater than 1 for $n \le 10$ and less than 1 for $n \ge 11$, so the maximum is at $n = 11$. The German military used 10 cables, close to the maximum.
@@ -134,7 +202,7 @@ $n = 11$: $205{,}552{,}193{,}096{,}250$; $n = 13$: $7{,}905{,}853{,}580{,}625$. 
 
 **Exercise 2.** Prove that every fixed-point-free self-inverse permutation of 26 letters is a product of 13 disjoint transpositions. How many such permutations are there?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $\pi^2 = \mathrm{id}$ so every cycle has length 1 or 2; no fixed point so every cycle has length 2, i.e. 13 transpositions. The number of ways to pair 26 letters into 13 pairs is $26!/(13!\, 2^{13}) = 25 \cdot 23 \cdots 3 \cdot 1 = 7{,}905{,}853{,}580{,}625$ (the same as plugging 13 cables).
@@ -143,7 +211,7 @@ $\pi^2 = \mathrm{id}$ so every cycle has length 1 or 2; no fixed point so every 
 
 **Exercise 3.** A ciphertext fragment is "QXWERT". Can the crib "WETTER" be at position 0 of this fragment?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 Compare position by position: Q/W, X/E, W/T, E/T, R/E, T/R: no coinciding letter, so it cannot be ruled out. (If the ciphertext were "QXWTRT", position 3 would have T/T and the crib would be ruled out.)
@@ -152,7 +220,7 @@ Compare position by position: Q/W, X/E, W/T, E/T, R/E, T/R: no coinciding letter
 
 **Exercise 4.** Let $\pi = (A\,B\,C)(D\,E)$ and $\sigma = (A\,D)$. Compute $\sigma \pi \sigma^{-1}$ and check Theorem 3.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 Replace each letter in the cycles of $\pi$ by its image under $\sigma$: $(D\,B\,C)(A\,E)$. The cycle structure is still one 3-cycle and one 2-cycle.
@@ -161,9 +229,13 @@ Replace each letter in the cycles of $\pi$ by its image under $\sigma$: $(D\,B\,
 
 ## Summary
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - Enigma encrypts letter $i$ with $E_i = S^{-1} R_i^{-1} U R_i S$; rotors step before each key press, with double stepping.
 - The reflector gives $E_i^2 = \mathrm{id}$ (convenient to operate) and $E_i(x) \ne x$ (a weakness for placing cribs).
 - The key space is about $2^{67}$, but conjugation preserving cycle structure lets the plugboard be ignored, and the operating procedure produced predictable plaintext.
+
+</div>
 
 ## References
 

@@ -20,7 +20,17 @@ excerpt: "Entropy measures the uncertainty of a random variable in bits; joint a
 
 </div>
 
-## Uncertainty measured in bits
+## Opening Problem
+
+Two 8-character passwords have the same length, yet one is drawn uniformly at random while the other comes from human habits (birthdates or dictionary words). Equal bit length never guarantees equal unpredictability.
+
+**Question:** How do we quantify the uncertainty of a key or random source in bits (Shannon entropy), and why does cryptography usually demand *min-entropy* $H_\infty$ rather than average entropy alone?
+
+## Intuition and Exploration
+
+Shannon entropy $H(X)$ measures the average number of yes/no questions needed to learn $X$, whereas min-entropy $H_\infty(X) = -\log_2 \max_x \Pr[X=x]$ measures the difficulty of the attacker's **single best guess**. If one outcome has probability $1/2$, Shannon entropy can still be huge while an attacker wins on the very first guess $50\%$ of the time.
+
+### Uncertainty measured in bits
 
 Chapter 01 showed that every classical cipher falls because the ciphertext retains information about the plaintext. To say precisely "how much information is retained", Shannon (1948) introduced a quantity: **entropy**.
 
@@ -45,7 +55,9 @@ with the convention $0 \log_2 0 = 0$. The unit is the bit.
 
 The third example shows the operational meaning: by Shannon's source coding theorem, $H(X)$ is the minimum average number of bits needed to encode values of $X$ without loss (averaged over many samples).
 
-## Bounds on entropy
+## Formal Definitions and Main Results
+
+### Bounds on entropy
 
 <div class="textbook-theorem" markdown="1">
 **Theorem 1.** For every $X$ with values in a finite $\mathcal{X}$:
@@ -67,7 +79,7 @@ Equality in Jensen holds when $1/p(x)$ is constant on the support, and the last 
 
 Consequence for cryptography: an $n$-bit key has at most $n$ bits of entropy, and reaches $n$ bits only when chosen uniformly. A 128-bit key derived from an 8-letter lowercase password has at most $8 \log_2 26 \approx 37.6$ bits of entropy.
 
-## Joint and conditional entropy, mutual information
+### Joint and conditional entropy, mutual information
 
 <div class="textbook-definition" markdown="1">
 **Definition 2.** Let $(X, Y)$ have joint distribution $p(x, y)$.
@@ -132,7 +144,7 @@ for keys, enc in [(list(range(26)), shift_word), (all_letter_keys(2), vigenere_o
 # 1.5 0.0
 ~~~
 
-## Min-entropy: the measure for guessers
+### Min-entropy: the measure for guessers
 
 Shannon entropy measures average uncertainty. An attacker guessing a key cares about the **best single guess**.
 
@@ -146,11 +158,77 @@ Always $H_\infty(X) \le H(X)$, with equality when $X$ is uniform. The gap can be
 **Example 4 (passwords).** 8 lowercase letters chosen uniformly: $8 \log_2 26 \approx 37.6$ bits. 4 words chosen uniformly from the 7776-word Diceware list: $4 \log_2 7776 \approx 51.7$ bits. These numbers hold only when the choice is truly random; passwords people make up have much lower min-entropy.
 </div>
 
-## Exercises
+## Worked Examples and Computation
+
+<div class="textbook-example" markdown="1">
+**Example 1 (Comparing $H(X)$ and $H_\infty(X)$ on a skewed source).** Suppose $X$ takes value $0$ with probability $1/2$, and is uniform over $2^{16}$ other values with probability $2^{-17}$ each. Then:
+
+$$
+H(X) = \frac{1}{2} \cdot 1 + 2^{16} \cdot 2^{-17} \cdot 17 = 0.5 + 8.5 = 9 \text{ bits},
+$$
+
+yet $H_\infty(X) = -\log_2(1/2) = 1$ bit! Guessing $X = 0$ succeeds $50\%$ of the time, proving that high Shannon entropy alone does not guarantee key security.
+</div>
+
+## Applications
+
+**NIST SP 800-90B** mandates **min-entropy** when certifying hardware noise sources (TRNGs) in CPUs, smart cards, and HSMs, determining how many raw noise bits must be harvested and conditioned by a randomness extractor to yield a truly uniform 128- or 256-bit key.
+
+## Exercises and Extensions
+
+### Tier 1: Computational
+
+**Exercise 1.** Compute both Shannon entropy $H(X)$ and min-entropy $H_\infty(X)$ for a random variable $X$ with distribution $(1/2, 1/4, 1/8, 1/8)$.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+$H(X) = \frac{1}{2}(1) + \frac{1}{4}(2) + \frac{1}{8}(3) + \frac{1}{8}(3) = 1.75$ bits. Min-entropy is $H_\infty(X) = -\log_2(1/2) = 1$ bit.
+
+</details>
+
+### Tier 2: Conceptual
+
+**Exercise 2.** What does mutual information $I(M; C) = H(M) - H(M \mid C) = 0$ signify for an encryption scheme with plaintext $M$ and ciphertext $C$?
+
+<details markdown="1">
+<summary>Solution</summary>
+
+$I(M; C) = 0$ means $H(M \mid C) = H(M)$: observing the ciphertext $C$ reveals zero information about $M$, i.e., $M$ and $C$ are statistically independent—the exact information-theoretic characterization of perfect secrecy.
+
+</details>
+
+### Tier 3: Analytical & Proofs
+
+**Exercise 3.** Prove that $H_\infty(X) \le H(X)$ for every discrete random variable $X$ on a finite alphabet.
+
+<details markdown="1">
+<summary>Solution</summary>
+
+Let $p_{\max} = \max_x p(x)$. For every $x$ with $p(x) > 0$, $p(x) \le p_{\max} \Rightarrow -\log_2 p(x) \ge -\log_2 p_{\max} = H_\infty(X)$. Multiplying by $p(x)$ and summing over $x$ yields $H(X) = \sum_x p(x)(-\log_2 p(x)) \ge H_\infty(X)$.
+
+</details>
+
+### Tier 4: Comparative & Critical Thinking
+
+**Exercise 4.** A user creates a passphrase by picking 4 independent uniform words from a 2048-word Diceware list. Compare its min-entropy with a uniform 8-character alphanumeric password (62 characters: `a-z, A-Z, 0-9`).
+
+<details markdown="1">
+<summary>Solution</summary>
+
+The 4-word Diceware passphrase has $2048^4 = 2^{44}$ possibilities ($H_\infty = 44$ bits), versus $62^8 \approx 2^{47.6}$ ($47.6$ bits) for 8 alphanumeric characters. Moving to 5 Diceware words ($55$ bits) is both easier to memorize and far stronger.
+
+</details>
+
+### Tier 5: Exploratory
+
+**Exercise 5.** Explain why data compression (ZIP/gzip) is governed by Shannon entropy $H(X)$ whereas cryptographic key generation is governed by min-entropy $H_\infty(X)$, connecting to Shannon's source coding theorem.
+
+**Additional Practice.**
 
 **Exercise 1.** Compute the entropy of the sum of two fair dice.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 The sum $s = 2..12$ has probabilities $1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1$ over 36. $H = \sum \frac{n_s}{36} \log_2 \frac{36}{n_s} \approx 3.274$ bits, less than the entropy of the pair $(d_1, d_2)$, $2 \log_2 6 \approx 5.170$ bits: adding loses information.
@@ -159,7 +237,7 @@ The sum $s = 2..12$ has probabilities $1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1$ over 36.
 
 **Exercise 2.** Prove $H(X, Y) \le H(X) + H(Y)$, with equality if and only if $X, Y$ are independent.
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 By Theorem 2, $H(X) + H(Y) - H(X, Y) = I(X; Y) \ge 0$, with equality if and only if they are independent.
@@ -168,7 +246,7 @@ By Theorem 2, $H(X) + H(Y) - H(X, Y) = I(X; Y) \ge 0$, with equality if and only
 
 **Exercise 3.** $X$ is a uniform bit, $K$ a uniform bit independent of $X$, $Y = X \oplus K$. Compute $H(Y)$, $H(X \mid Y)$, $I(X; Y)$. What if $K$ is 0 with probability $0.9$?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $Y$ is uniform so $H(Y) = 1$. For each $y$, $X = y \oplus K$ is uniform, so $H(X \mid Y) = 1$ and $I = 0$. If $\Pr[K = 0] = 0.9$: $Y$ is still uniform (because $X$ is), and given $Y = y$, $X$ equals $y$ with probability 0.9, so $H(X \mid Y) = h(0.9) \approx 0.469$ and $I \approx 0.531$ bits: a biased key leaks information.
@@ -177,7 +255,7 @@ $Y$ is uniform so $H(Y) = 1$. For each $y$, $X = y \oplus K$ is uniform, so $H(X
 
 **Exercise 4.** A faulty 128-bit key generator returns the all-zero key with probability $1/2$ and a uniform key otherwise. Compute $H$ and $H_\infty$ of the key. Which one reflects the danger?
 
-<details>
+<details markdown="1">
 <summary>Answer</summary>
 
 $\Pr[\text{key } 0] = 1/2 + 2^{-129}$, every other key $2^{-129}$. $H \approx \tfrac12 \cdot 1 + \tfrac12 \cdot 129 = 65$ bits, while $H_\infty \approx 1$ bit. The attacker tries key 0 first and wins half the time: min-entropy reflects the danger.
@@ -186,10 +264,14 @@ $\Pr[\text{key } 0] = 1/2 + 2^{-129}$, every other key $2^{-129}$. $H \approx \t
 
 ## Summary
 
+<div class="content-box summary-box textbook-block" markdown="1">
+
 - $H(X) = -\sum p \log_2 p$ measures average uncertainty; $0 \le H(X) \le \log_2 \lvert\mathcal{X}\rvert$, maximal when uniform.
 - $H(X, Y) = H(Y) + H(X \mid Y)$; knowing more never increases uncertainty; $I(X;Y) = 0$ if and only if independent.
 - The shift cipher on two letters leaks more than half the information about the message; the one-time pad leaks nothing.
 - When evaluating keys and passwords, use min-entropy.
+
+</div>
 
 ## References
 
