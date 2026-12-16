@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hash Functions, MAC &amp; Merkle Tree Lab</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+    --ok: #34d399; --bad: #f87171; --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px; font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab {
+    padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600;
+  }
+  .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .panel.active { display: block; }
+  input, button, select {
+    background: #0f172a; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 10px; font-size: 14px;
+  }
+  button { cursor: pointer; font-weight: 600; }
+  button.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .box { background: #0f172a; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .box h4 { margin: 0 0 8px 0; font-size: 14px; color: var(--muted); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  .status { padding: 10px; border-radius: 8px; font-size: 14px; margin-top: 8px; }
+  .status.ok { background: rgba(52, 211, 153, 0.12); border: 1px solid var(--ok); color: var(--ok); }
+  .status.bad { background: rgba(248, 113, 113, 0.12); border: 1px solid var(--bad); color: var(--bad); }
+  .status.warn { background: rgba(251, 191, 36, 0.12); border: 1px solid var(--warn); color: var(--warn); }
+  .tree-lvl { display: flex; justify-content: center; gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+  .node {
+    padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border);
+    background: #0f172a; font-family: ui-monospace, monospace; font-size: 12px; cursor: pointer;
+  }
+  .node.target { border-color: var(--accent); color: var(--accent); }
+  .node.sib { border-color: var(--warn); color: var(--warn); }
+  .node.root { border-color: var(--ok); color: var(--ok); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(0)">1. SHA-256 Avalanche &amp; Birthday Bound</button>
+    <button class="tab" onclick="switchTab(1)">2. Merkle Tree &amp; Inclusion Proof</button>
+  </div>
+
+  <div id="tab0" class="panel active">
+    <div class="box">
+      <h4>Avalanche Effect (SHA-256)</h4>
+      <div class="row">
+        <label>Input A: <input id="inA" value="Transfer $100 to Alice" size="30" oninput="updateHash()" /></label>
+      </div>
+      <div class="row">
+        <label>Input B: <input id="inB" value="Transfer $101 to Alice" size="30" oninput="updateHash()" /></label>
+      </div>
+      <div class="mono" id="hashA"></div>
+      <div class="mono" id="hashB"></div>
+      <div id="diffOut" class="status ok"></div>
+    </div>
+
+    <div class="box">
+      <h4>Birthday Collision Estimator: p &approx; 1 &minus; exp(&minus;q&sup2; / 2<sup>n+1</sup>)</h4>
+      <div class="row">
+        <label>Digest bits n: <input id="bBits" type="number" value="64" min="8" max="256" oninput="updateBday()" /></label>
+        <label>Queries log<sub>2</sub>(q): <input id="bLogQ" type="number" value="32" min="1" max="128" oninput="updateBday()" /></label>
+      </div>
+      <div id="bdayOut" class="status warn"></div>
+    </div>
+  </div>
+
+  <div id="tab1" class="panel">
+    <div class="box">
+      <h4>4-Leaf Domain-Separated Merkle Tree (0x00 || leaf, 0x01 || L || R)</h4>
+      <div class="row">
+        <input id="l0" value="tx_0: Alice->Bob 5" size="18" oninput="buildMerkle()" />
+        <input id="l1" value="tx_1: Bob->Carol 2" size="18" oninput="buildMerkle()" />
+        <input id="l2" value="tx_2: Dave->Eve 9" size="18" oninput="buildMerkle()" />
+        <input id="l3" value="tx_3: Eve->Alice 1" size="18" oninput="buildMerkle()" />
+      </div>
+      <div class="row">
+        <label>Prove leaf index:
+          <select id="leafSel" onchange="buildMerkle()">
+            <option value="0">Leaf 0</option>
+            <option value="1">Leaf 1</option>
+            <option value="2">Leaf 2</option>
+            <option value="3">Leaf 3</option>
+          </select>
+        </label>
+        <label>Test verification input: <input id="verifyInput" value="" size="22" placeholder="(defaults to selected leaf)" oninput="verifyCustom()" /></label>
+      </div>
+      <div id="treeViz"></div>
+      <div id="proofOut" class="status ok"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+function switchTab(idx) {
+  document.querySelectorAll('.tab').forEach((t, i) => t.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+async function sha256Bytes(bytes) {
+  const buf = await crypto.subtle.digest('SHA-256', bytes);
+  return new Uint8Array(buf);
+}
+
+function toHex(u8) {
+  return Array.from(u8).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function popcnt(x) {
+  let c = 0; while (x) { c += x & 1; x >>>= 1; } return c;
+}
+
+async function updateHash() {
+  const enc = new TextEncoder();
+  const a = await sha256Bytes(enc.encode(document.getElementById('inA').value));
+  const b = await sha256Bytes(enc.encode(document.getElementById('inB').value));
+  let diffBits = 0;
+  for (let i = 0; i < 32; i++) diffBits += popcnt(a[i] ^ b[i]);
+  document.getElementById('hashA').textContent = 'SHA-256(A): ' + toHex(a);
+  document.getElementById('hashB').textContent = 'SHA-256(B): ' + toHex(b);
+  document.getElementById('diffOut').textContent =
+    `Hamming distance: ${diffBits} / 256 bits (${(diffBits * 100 / 256).toFixed(1)}%) differ — ideal avalanche is ~50% (128 bits).`;
+}
+
+function updateBday() {
+  const n = parseFloat(document.getElementById('bBits').value || '64');
+  const logq = parseFloat(document.getElementById('bLogQ').value || '32');
+  const expo = 2 * logq - (n + 1);
+  let pStr;
+  if (expo > 6) pStr = '> 99.9999%';
+  else if (expo < -40) pStr = `< 2^(${expo.toFixed(1)}) (negligible)`;
+  else {
+    const lam = Math.pow(2, expo);
+    const p = 1 - Math.exp(-lam);
+    pStr = (p * 100).toFixed(4) + '%';
+  }
+  document.getElementById('bdayOut').textContent =
+    `With n = ${n} bits and q = 2^${logq} samples: collision probability ≈ ${pStr} (50% threshold is at n/2 = ${(n/2).toFixed(1)} bits).`;
+}
+
+let currentProof = [];
+let currentRoot = null;
+
+async function hashLeaf(str) {
+  const b = new TextEncoder().encode(str);
+  const out = new Uint8Array(1 + b.length);
+  out[0] = 0x00; out.set(b, 1);
+  return sha256Bytes(out);
+}
+
+async function hashNode(l, r) {
+  const out = new Uint8Array(1 + 32 + 32);
+  out[0] = 0x01; out.set(l, 1); out.set(r, 33);
+  return sha256Bytes(out);
+}
+
+async function buildMerkle() {
+  const vals = [0,1,2,3].map(i => document.getElementById('l' + i).value);
+  const leaves = await Promise.all(vals.map(hashLeaf));
+  const n01 = await hashNode(leaves[0], leaves[1]);
+  const n23 = await hashNode(leaves[2], leaves[3]);
+  const root = await hashNode(n01, n23);
+  currentRoot = root;
+
+  const idx = parseInt(document.getElementById('leafSel').value, 10);
+  const sib0 = idx ^ 1;
+  const sib1 = idx < 2 ? 1 : 0; // 0 means n01, 1 means n23
+  currentProof = [
+    { side: idx % 2 === 0 ? 'R' : 'L', hash: leaves[sib0] },
+    { side: idx < 2 ? 'R' : 'L', hash: sib1 === 0 ? n01 : n23 }
+  ];
+
+  const short = u8 => toHex(u8).slice(0, 10) + '...';
+  document.getElementById('treeViz').innerHTML = `
+    <div class="tree-lvl"><span class="node root">Root: ${short(root)}</span></div>
+    <div class="tree-lvl">
+      <span class="node ${idx < 2 ? 'target' : 'sib'}">H(0,1): ${short(n01)}</span>
+      <span class="node ${idx >= 2 ? 'target' : 'sib'}">H(2,3): ${short(n23)}</span>
+    </div>
+    <div class="tree-lvl">
+      ${leaves.map((h, i) => `<span class="node ${i === idx ? 'target' : (i === sib0 ? 'sib' : '')}">L${i}: ${short(h)}</span>`).join('')}
+    </div>
+  `;
+  verifyCustom();
+}
+
+async function verifyCustom() {
+  if (!currentRoot) return;
+  const idx = parseInt(document.getElementById('leafSel').value, 10);
+  const custom = document.getElementById('verifyInput').value;
+  const candidate = custom !== '' ? custom : document.getElementById('l' + idx).value;
+  let cur = await hashLeaf(candidate);
+  for (const step of currentProof) {
+    cur = step.side === 'R' ? await hashNode(cur, step.hash) : await hashNode(step.hash, cur);
+  }
+  const ok = toHex(cur) === toHex(currentRoot);
+  const el = document.getElementById('proofOut');
+  el.className = ok ? 'status ok' : 'status bad';
+  el.textContent = (ok ? 'VALID' : 'INVALID') +
+    ` inclusion proof for "${candidate}" using ${currentProof.length} sibling hashes (blue = target path, yellow = proof siblings).`;
+}
+
+updateHash();
+updateBday();
+buildMerkle();
+</script>
+</body>
+</html>
