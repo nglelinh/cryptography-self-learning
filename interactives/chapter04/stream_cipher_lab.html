@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minh hoạ: LFSR, Berlekamp–Massey và ChaCha20 Quarter-Round</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --panel: #f7f8fa;
+    --border: #d8dee4;
+    --ink: #1f2328;
+    --muted: #59636e;
+    --accent: #1f4e79;
+    --accent-soft: #eaf2f8;
+    --ok: #1a7f37;
+    --warn: #b45309;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: var(--sans); color: var(--ink); background: var(--bg);
+    line-height: 1.5; font-size: 14px;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  .tab {
+    border: 1px solid var(--border); background: var(--panel); color: var(--ink);
+    padding: 7px 14px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px;
+  }
+  .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px; margin-bottom: 12px;
+  }
+  .card h3 { margin: 0 0 8px 0; font-size: 15px; color: var(--accent); }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+  label { font-weight: 600; font-size: 13px; }
+  input[type="text"], select, input[type="number"] {
+    font-family: var(--mono); font-size: 13px; padding: 6px 8px;
+    border: 1px solid var(--border); border-radius: 5px; background: #fff;
+  }
+  button.btn {
+    background: var(--accent); color: #fff; border: none; border-radius: 5px;
+    padding: 7px 14px; cursor: pointer; font-weight: 600; font-size: 13px;
+  }
+  button.btn.secondary { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+  .mono-box {
+    font-family: var(--mono); font-size: 13px; background: #fff;
+    border: 1px solid var(--border); border-radius: 6px; padding: 10px;
+    word-break: break-all; line-height: 1.6;
+  }
+  .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .word-card { background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
+  .word-card .lbl { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .word-card .val { font-family: var(--mono); font-size: 15px; font-weight: 700; margin-top: 4px; color: var(--accent); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; background: var(--accent-soft); color: var(--accent);
+  }
+  .badge.ok { background: #dafbe1; color: var(--ok); }
+  .hidden { display: none; }
+  .muted { color: var(--muted); font-size: 12.5px; }
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab active" data-tab="lfsr">1. LFSR &amp; Berlekamp–Massey</button>
+  <button class="tab" data-tab="chacha">2. ChaCha20 Quarter-Round &amp; Khuếch tán</button>
+</div>
+
+<div id="tab-lfsr">
+  <div class="card">
+    <h3>Thanh ghi dịch phản hồi tuyến tính trên GF(2)</h3>
+    <div class="row">
+      <label for="polyPreset">Đa thức kết nối:</label>
+      <select id="polyPreset">
+        <option value="3,4|1001">1 + D³ + D⁴ (nguyên thuỷ, chu kỳ 15)</option>
+        <option value="1,4|1011">1 + D + D⁴ (nguyên thuỷ, chu kỳ 15)</option>
+        <option value="2,4|1001">1 + D² + D⁴ (không nguyên thuỷ)</option>
+        <option value="2,5|10101">1 + D² + D⁵ (nguyên thuỷ, chu kỳ 31)</option>
+      </select>
+      <label for="initBits">Trạng thái đầu:</label>
+      <input id="initBits" type="text" value="1001" size="10">
+      <label for="numBits">Số bit sinh:</label>
+      <input id="numBits" type="number" value="32" min="8" max="128" style="width:72px">
+      <button class="btn" id="runLfsr">Sinh &amp; Khôi phục</button>
+    </div>
+    <p class="muted">Thuật toán Berlekamp–Massey chỉ cần đọc 2L bit đầu tiên để khôi phục đúng đa thức phản hồi và dự đoán chính xác toàn bộ phần còn lại.</p>
+  </div>
+
+  <div class="card">
+    <h3>Kết quả dòng bit &amp; Khôi phục Berlekamp–Massey</h3>
+    <div class="row">
+      <span class="badge" id="lfsrPeriod">Chu kỳ: —</span>
+      <span class="badge ok" id="bmResult">Độ phức tạp tuyến tính L = —</span>
+      <span class="badge" id="bmPoly">Đa thức khôi phục: —</span>
+    </div>
+    <div style="margin-bottom:8px;"><strong>Dòng bit thật:</strong></div>
+    <div class="mono-box" id="outTrue"></div>
+    <div style="margin:10px 0 8px;"><strong>Dự đoán từ 2L bit đầu (Berlekamp–Massey):</strong></div>
+    <div class="mono-box" id="outPred"></div>
+  </div>
+</div>
+
+<div id="tab-chacha" class="hidden">
+  <div class="card">
+    <h3>Vòng phần tư ChaCha20 (ARX: Cộng mod 2³², XOR, Xoay bit)</h3>
+    <div class="row">
+      <label>a:</label><input id="qa" type="text" value="11111111" size="10">
+      <label>b:</label><input id="qb" type="text" value="01020304" size="10">
+      <label>c:</label><input id="qc" type="text" value="9b8d6f43" size="10">
+      <label>d:</label><input id="qd" type="text" value="01234567" size="10">
+      <button class="btn" id="runQr">Tính Quarter-Round</button>
+      <button class="btn secondary" id="flipBit">Lật 1 bit của a</button>
+      <button class="btn secondary" id="resetQr">Vector RFC 8439</button>
+    </div>
+    <p class="muted">Mặc định là vector thử chuẩn RFC 8439 mục 2.1.1. Bấm "Lật 1 bit của a" để đo hiệu ứng thác đổ (số bit đổi trong 128 bit đầu ra).</p>
+  </div>
+
+  <div class="card">
+    <h3>Đầu ra 4 từ 32 bit</h3>
+    <div class="grid4">
+      <div class="word-card"><div class="lbl">a'</div><div class="val" id="oa">—</div></div>
+      <div class="word-card"><div class="lbl">b'</div><div class="val" id="ob">—</div></div>
+      <div class="word-card"><div class="lbl">c'</div><div class="val" id="oc">—</div></div>
+      <div class="word-card"><div class="lbl">d'</div><div class="val" id="od">—</div></div>
+    </div>
+    <div style="margin-top:12px;" id="diffSummary" class="muted"></div>
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const t = btn.dataset.tab;
+    document.getElementById('tab-lfsr').classList.toggle('hidden', t !== 'lfsr');
+    document.getElementById('tab-chacha').classList.toggle('hidden', t !== 'chacha');
+  });
+});
+
+function lfsrGenerate(taps, init, n) {
+  const out = init.slice();
+  while (out.length < n) {
+    let nxt = 0;
+    for (const j of taps) nxt ^= out[out.length - j];
+    out.push(nxt);
+  }
+  return out.slice(0, n);
+}
+
+function lfsrPeriod(taps, init) {
+  let state = init.slice();
+  const start = state.join('');
+  for (let step = 1; step <= 4096; step++) {
+    let nxt = 0;
+    for (const j of taps) nxt ^= state[state.length - j];
+    state = state.slice(1).concat([nxt]);
+    if (state.join('') === start) return step;
+  }
+  return -1;
+}
+
+function berlekampMassey(bits) {
+  const n = bits.length;
+  let C = new Array(n + 1).fill(0); C[0] = 1;
+  let B = new Array(n + 1).fill(0); B[0] = 1;
+  let L = 0, m = -1;
+  for (let N = 0; N < n; N++) {
+    let d = bits[N];
+    for (let i = 1; i <= L; i++) d ^= (C[i] & bits[N - i]);
+    if (d === 1) {
+      const T = C.slice();
+      const shift = N - m;
+      for (let i = 0; i <= n - shift; i++) {
+        if (B[i]) C[i + shift] ^= 1;
+      }
+      if (2 * L <= N) { L = N + 1 - L; m = N; B = T; }
+    }
+  }
+  return { L, C: C.slice(0, L + 1) };
+}
+
+function polyStr(C) {
+  const terms = ['1'];
+  for (let i = 1; i < C.length; i++) {
+    if (C[i]) terms.push(i === 1 ? 'D' : 'D^' + i);
+  }
+  return terms.join(' + ');
+}
+
+function runLfsrUI() {
+  const preset = document.getElementById('polyPreset').value.split('|');
+  const taps = preset[0].split(',').map(Number);
+  const rawInit = document.getElementById('initBits').value.replace(/[^01]/g, '');
+  const deg = Math.max(...taps);
+  let init = rawInit.split('').map(Number);
+  while (init.length < deg) init.push(1);
+  init = init.slice(0, deg);
+  if (init.every(b => b === 0)) init[0] = 1;
+  document.getElementById('initBits').value = init.join('');
+
+  const n = Math.max(2 * deg, Math.min(128, Number(document.getElementById('numBits').value) || 32));
+  const bits = lfsrGenerate(taps, init, n);
+  const per = lfsrPeriod(taps, init);
+  const bm = berlekampMassey(bits.slice(0, 2 * deg));
+  const recTaps = [];
+  for (let j = 1; j <= bm.L; j++) if (bm.C[j]) recTaps.push(j);
+  const pred = recTaps.length ? lfsrGenerate(recTaps, bits.slice(0, bm.L), n) : bits.slice();
+  const match = bits.every((b, idx) => b === pred[idx]);
+
+  document.getElementById('lfsrPeriod').textContent = 'Chu kỳ: ' + per;
+  document.getElementById('bmResult').textContent = 'Độ phức tạp tuyến tính L = ' + bm.L + (match ? ' (Khớp 100%)' : '');
+  document.getElementById('bmPoly').textContent = 'C(D) = ' + polyStr(bm.C);
+  document.getElementById('outTrue').textContent = bits.join('');
+  document.getElementById('outPred').textContent = pred.join('');
+}
+
+document.getElementById('polyPreset').addEventListener('change', () => {
+  const preset = document.getElementById('polyPreset').value.split('|');
+  document.getElementById('initBits').value = preset[1];
+  runLfsrUI();
+});
+document.getElementById('runLfsr').addEventListener('click', runLfsrUI);
+
+function rotl32(x, n) { return ((x << n) | (x >>> (32 - n))) >>> 0; }
+function quarterRound(a, b, c, d) {
+  a = (a + b) >>> 0; d = rotl32((d ^ a) >>> 0, 16);
+  c = (c + d) >>> 0; b = rotl32((b ^ c) >>> 0, 12);
+  a = (a + b) >>> 0; d = rotl32((d ^ a) >>> 0, 8);
+  c = (c + d) >>> 0; b = rotl32((b ^ c) >>> 0, 7);
+  return [a, b, c, d];
+}
+function hex8(x) { return (x >>> 0).toString(16).padStart(8, '0'); }
+function popcount32(x) {
+  let c = 0; x >>>= 0;
+  while (x) { c += x & 1; x >>>= 1; }
+  return c;
+}
+
+let baselineQr = null;
+function runQrUI(compareBase) {
+  const a = parseInt(document.getElementById('qa').value, 16) >>> 0;
+  const b = parseInt(document.getElementById('qb').value, 16) >>> 0;
+  const c = parseInt(document.getElementById('qc').value, 16) >>> 0;
+  const d = parseInt(document.getElementById('qd').value, 16) >>> 0;
+  const out = quarterRound(a, b, c, d);
+  document.getElementById('oa').textContent = '0x' + hex8(out[0]);
+  document.getElementById('ob').textContent = '0x' + hex8(out[1]);
+  document.getElementById('oc').textContent = '0x' + hex8(out[2]);
+  document.getElementById('od').textContent = '0x' + hex8(out[3]);
+  if (!compareBase || !baselineQr) {
+    baselineQr = out;
+    document.getElementById('diffSummary').textContent = 'Đã lưu mốc so sánh. Hãy bấm "Lật 1 bit của a" để đo hiệu ứng khuếch tán.';
+  } else {
+    let diff = 0;
+    for (let i = 0; i < 4; i++) diff += popcount32((out[i] ^ baselineQr[i]) >>> 0);
+    document.getElementById('diffSummary').textContent =
+      `Thay đổi 1 bit ở a làm đổi ${diff} / 128 bit đầu ra (${(diff * 100 / 128).toFixed(1)}%) chỉ sau 1 vòng phần tư.`;
+  }
+}
+
+document.getElementById('runQr').addEventListener('click', () => runQrUI(false));
+document.getElementById('flipBit').addEventListener('click', () => {
+  const a = (parseInt(document.getElementById('qa').value, 16) ^ 1) >>> 0;
+  document.getElementById('qa').value = hex8(a);
+  runQrUI(true);
+});
+document.getElementById('resetQr').addEventListener('click', () => {
+  document.getElementById('qa').value = '11111111';
+  document.getElementById('qb').value = '01020304';
+  document.getElementById('qc').value = '9b8d6f43';
+  document.getElementById('qd').value = '01234567';
+  runQrUI(false);
+});
+
+runLfsrUI();
+runQrUI(false);
+</script>
+</body>
+</html>
