@@ -1,0 +1,17 @@
+{
+  "reel": "ch00_tro_choi_an_toan",
+  "voice": "Hải Đăng",
+  "durations": {
+    "s01_hook": 13.943,
+    "s02_game_setup": 12.348,
+    "s03_coin_flip": 12.763,
+    "s04_baseline": 12.743,
+    "s05_formula": 15.48,
+    "s06_caesar_fail": 13.908,
+    "s07_otp_win": 14.815,
+    "s08_partial_leak": 16.652,
+    "s09_any_property": 15.084,
+    "s10_two_worlds": 13.753,
+    "s11_outro": 11.77
+  }
+}

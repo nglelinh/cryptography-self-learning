@@ -1,0 +1,17 @@
+{
+  "reel": "ch00_mo_hinh_tan_cong",
+  "voice": "Hải Đăng",
+  "durations": {
+    "s01_hook": 13.614,
+    "s02_ladder": 14.425,
+    "s03_coa": 13.725,
+    "s04_kpa": 15.509,
+    "s05_cpa_intro": 14.167,
+    "s06_cpa_attack": 17.62,
+    "s07_cpa_fix": 13.995,
+    "s08_cca_intro": 14.851,
+    "s09_cca_otp": 16.972,
+    "s10_hierarchy": 12.613,
+    "s11_outro": 10.952
+  }
+}

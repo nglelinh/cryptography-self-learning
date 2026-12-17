@@ -45,3 +45,5 @@ Lời dẫn cho pipeline nằm ở `vo/narration.py`. `vo/commit_reel.sh` chặn
 |---|---|---|---|
 | `ch00_bon_muc_tieu_an_toan.py` | `BonMucTieuAnToanReel` | `ch00_bon_muc_tieu_an_toan.mp4` | `00_01_Mat_ma_hoc_la_gi.md` (3m10s) |
 | `ch00_kerckhoffs_va_vet_can.py` | `KerckhoffsVaVetCanReel` | `ch00_kerckhoffs_va_vet_can.mp4` | `00_02_Mo_hinh_mat_ma_va_nguyen_ly_Kerckhoffs.md` (3m05s) |
+| `ch00_mo_hinh_tan_cong.py` | `MoHinhTanCongReel` | `ch00_mo_hinh_tan_cong.mp4` | `00_03_Mo_hinh_ke_tan_cong.md` (3m12s) |
+| `ch00_tro_choi_an_toan.py` | `TroChoiAnToanReel` | `ch00_tro_choi_an_toan.mp4` | `00_04_Tro_choi_an_toan.md` (3m09s) |
