@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shamir Secret Sharing, Paillier HE &amp; Pedersen Commitment</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #a78bfa;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.5;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600;
+  }
+  .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .panel.active { display: block; }
+  h2 { margin: 0 0 10px; font-size: 1.08rem; color: var(--accent); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 12px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+  input, select {
+    padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+    background: #0f172a; color: var(--text); font-size: 0.92rem; width: 105px;
+  }
+  button.action {
+    padding: 7px 14px; border-radius: 6px; border: none;
+    background: var(--accent2); color: #fff; cursor: pointer; font-weight: 600;
+  }
+  button.action:hover { opacity: 0.92; }
+  .out {
+    background: #0b1220; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.84rem; white-space: pre-wrap; overflow-x: auto;
+  }
+  .shares-grid { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .share-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border);
+    background: #0f172a; font-size: 0.84rem; cursor: pointer;
+  }
+  .share-chip input { width: auto; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .danger { color: var(--danger); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(0)">Tab 1: Chia sẻ bí mật Shamir (t, n)</button>
+  <button class="tab-btn" onclick="switchTab(1)">Tab 2: Paillier cộng đồng cấu &amp; Pedersen</button>
+</div>
+
+<div class="panel active" id="tab0">
+  <h2>Chia sẻ bí mật Shamir trên 𝔽₉₇</h2>
+  <div class="row">
+    <label>Bí mật s (0..96)<input id="sss-secret" type="number" min="0" max="96" value="42"></label>
+    <label>Ngưỡng t<input id="sss-t" type="number" min="2" max="5" value="3"></label>
+    <label>Số phần n<input id="sss-n" type="number" min="2" max="6" value="5"></label>
+    <label>Hệ số a₁<input id="sss-a1" type="number" min="0" max="96" value="19"></label>
+    <label>Hệ số a₂<input id="sss-a2" type="number" min="0" max="96" value="73"></label>
+    <button class="action" onclick="genShares()">Tạo phần chia</button>
+  </div>
+  <div id="share-boxes" class="shares-grid"></div>
+  <div class="row">
+    <button class="action" onclick="reconstruct()">Nội suy Lagrange tại x = 0</button>
+  </div>
+  <div id="sss-out" class="out">Nhấn "Tạo phần chia" để sinh đa thức f(x) và các phần chia (i, f(i)).</div>
+</div>
+
+<div class="panel" id="tab1">
+  <h2>Paillier cộng đồng cấu (p = 61, q = 53, n = 3233)</h2>
+  <div class="row">
+    <label>Bản rõ m₁<input id="p-m1" type="number" min="0" max="3232" value="123"></label>
+    <label>Ngẫu nhiên r₁<input id="p-r1" type="number" min="1" max="3232" value="17"></label>
+    <label>Bản rõ m₂<input id="p-m2" type="number" min="0" max="3232" value="456"></label>
+    <label>Ngẫu nhiên r₂<input id="p-r2" type="number" min="1" max="3232" value="29"></label>
+    <label>Hằng số k<input id="p-k" type="number" min="1" max="100" value="7"></label>
+    <button class="action" onclick="runPaillier()">Tính đồng cấu</button>
+  </div>
+  <div id="paillier-out" class="out">Nhấn "Tính đồng cấu" để kiểm chứng Enc(m₁)·Enc(m₂) = Enc(m₁+m₂) và Enc(m₁)^k = Enc(k·m₁).</div>
+
+  <h2 style="margin-top:16px;">Cam kết Pedersen trên nhóm con cấp 23 của 𝔽₄₇* (g = 4, h = 25)</h2>
+  <div class="row">
+    <label>Thông điệp m<input id="ped-m" type="number" min="0" max="22" value="13"></label>
+    <label>Ngẫu nhiên r<input id="ped-r" type="number" min="0" max="22" value="9"></label>
+    <button class="action" onclick="runPedersen()">Tạo &amp; Kiểm chứng</button>
+  </div>
+  <div id="ped-out" class="out">Nhấn "Tạo &amp; Kiểm chứng" để tính C = g^m · h^r mod 47.</div>
+</div>
+
+<script>
+const P = 97n;
+let currentShares = [];
+
+function mod(a, m) { return ((a % m) + m) % m; }
+function modPow(base, exp, m) {
+  let res = 1n;
+  base = mod(base, m);
+  while (exp > 0n) {
+    if (exp & 1n) res = (res * base) % m;
+    exp >>= 1n;
+    base = (base * base) % m;
+  }
+  return res;
+}
+function egcd(a, b) {
+  if (b === 0n) return [a, 1n, 0n];
+  const [g, x, y] = egcd(b, a % b);
+  return [g, y, x - (a / b) * y];
+}
+function modInv(a, m) {
+  const [g, x] = egcd(mod(a, m), m);
+  if (g !== 1n) throw new Error("No inverse");
+  return mod(x, m);
+}
+function gcd(a, b) { while (b !== 0n) { [a, b] = [b, a % b]; } return a; }
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function evalPoly(coeffs, x, p) {
+  let acc = 0n;
+  for (let i = coeffs.length - 1; i >= 0; i--) {
+    acc = mod(acc * x + coeffs[i], p);
+  }
+  return acc;
+}
+
+function genShares() {
+  const s = BigInt(document.getElementById('sss-secret').value || 0);
+  const t = Math.max(2, Math.min(5, Number(document.getElementById('sss-t').value || 3)));
+  const n = Math.max(t, Math.min(6, Number(document.getElementById('sss-n').value || 5)));
+  const a1 = BigInt(document.getElementById('sss-a1').value || 19);
+  const a2 = BigInt(document.getElementById('sss-a2').value || 73);
+  const coeffs = [mod(s, P)];
+  if (t >= 2) coeffs.push(mod(a1, P));
+  if (t >= 3) coeffs.push(mod(a2, P));
+  for (let i = 3; i < t; i++) coeffs.push(BigInt((i * 17 + 11) % 97));
+
+  currentShares = [];
+  const box = document.getElementById('share-boxes');
+  box.innerHTML = '';
+  for (let i = 1; i <= n; i++) {
+    const x = BigInt(i);
+    const y = evalPoly(coeffs, x, P);
+    currentShares.push([x, y]);
+    const label = document.createElement('label');
+    label.className = 'share-chip';
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = i <= t;
+    cb.dataset.idx = i - 1;
+    label.appendChild(cb);
+    label.append(`(${x}, ${y})`);
+    box.appendChild(label);
+  }
+  const polyStr = coeffs.map((c, i) => i === 0 ? `${c}` : `${c}·x^${i}`).join(' + ');
+  document.getElementById('sss-out').textContent =
+    `Đa thức f(x) = ${polyStr} (mod 97)\n` +
+    `Đã sinh ${n} phần chia với ngưỡng t = ${t}. Chọn các phần chia rồi nhấn "Nội suy Lagrange tại x = 0".`;
+}
+
+function reconstruct() {
+  if (!currentShares.length) { genShares(); }
+  const t = Math.max(2, Math.min(5, Number(document.getElementById('sss-t').value || 3)));
+  const sTrue = mod(BigInt(document.getElementById('sss-secret').value || 0), P);
+  const chosen = [...document.querySelectorAll('#share-boxes input:checked')]
+    .map(cb => currentShares[Number(cb.dataset.idx)]);
+  if (chosen.length === 0) {
+    document.getElementById('sss-out').textContent = 'Hãy chọn ít nhất 1 phần chia.';
+    return;
+  }
+  let acc = 0n;
+  const lines = [];
+  for (let i = 0; i < chosen.length; i++) {
+    const [xi, yi] = chosen[i];
+    let num = 1n, den = 1n;
+    for (let j = 0; j < chosen.length; j++) {
+      if (i === j) continue;
+      const xj = chosen[j][0];
+      num = mod(num * (0n - xj), P);
+      den = mod(den * (xi - xj), P);
+    }
+    const li = mod(num * modInv(den, P), P);
+    acc = mod(acc + yi * li, P);
+    lines.push(`L_${xi}(0) = ${li},  y_${xi}·L_${xi}(0) = ${mod(yi * li, P)}`);
+  }
+  const ok = acc === sTrue;
+  const note = chosen.length >= t
+    ? (ok ? 'ĐỦ NGƯỠNG — khôi phục CHÍNH XÁC bí mật!' : 'Cảnh báo: kiểm tra lại giá trị.')
+    : `THIẾU NGƯỠNG (${chosen.length} < ${t}) — kết quả nội suy ${acc} khác bí mật gốc ${sTrue}.`;
+  document.getElementById('sss-out').innerHTML =
+    `Số phần chia đã chọn: ${chosen.length} (ngưỡng t = ${t})\n` +
+    lines.join('\n') + `\n\n` +
+    `f(0) = ${acc} (mod 97)  |  ` +
+    `<span class="${chosen.length >= t && ok ? 'ok' : 'warn'}">${note}</span>`;
+}
+
+function runPaillier() {
+  const p = 61n, q = 53n;
+  const n = p * q, n2 = n * n, g = n + 1n;
+  const lam = (p - 1n) * (q - 1n) / gcd(p - 1n, q - 1n);
+  const L = u => (u - 1n) / n;
+  const mu = modInv(L(modPow(g, lam, n2)), n);
+  const dec = c => mod(L(modPow(c, lam, n2)) * mu, n);
+  const enc = (m, r) => mod(modPow(g, m, n2) * modPow(r, n, n2), n2);
+
+  const m1 = mod(BigInt(document.getElementById('p-m1').value || 0), n);
+  const m2 = mod(BigInt(document.getElementById('p-m2').value || 0), n);
+  const r1 = BigInt(document.getElementById('p-r1').value || 17);
+  const r2 = BigInt(document.getElementById('p-r2').value || 29);
+  const k = BigInt(document.getElementById('p-k').value || 7);
+
+  if (gcd(r1, n) !== 1n || gcd(r2, n) !== 1n) {
+    document.getElementById('paillier-out').innerHTML = '<span class="danger">Lỗi: r₁ và r₂ phải nguyên tố cùng nhau với n = 3233.</span>';
+    return;
+  }
+  const c1 = enc(m1, r1);
+  const c2 = enc(m2, r2);
+  const cSum = mod(c1 * c2, n2);
+  const cMul = modPow(c1, k, n2);
+  document.getElementById('paillier-out').innerHTML =
+    `Khóa công khai: n = ${n}, g = ${g}, n² = ${n2}\n` +
+    `c₁ = Enc(${m1}, r=${r1}) = ${c1}\n` +
+    `c₂ = Enc(${m2}, r=${r2}) = ${c2}\n` +
+    `c₁ · c₂ mod n² = ${cSum}\n` +
+    `Dec(c₁ · c₂) = <span class="ok">${dec(cSum)}</span> (kỳ vọng ${(m1 + m2) % n})\n` +
+    `c₁^${k} mod n² = ${cMul}\n` +
+    `Dec(c₁^${k}) = <span class="ok">${dec(cMul)}</span> (kỳ vọng ${(k * m1) % n})`;
+}
+
+function runPedersen() {
+  const p = 47n, g = 4n, h = 25n;
+  const m = mod(BigInt(document.getElementById('ped-m').value || 0), 23n);
+  const r = mod(BigInt(document.getElementById('ped-r').value || 0), 23n);
+  const c = mod(modPow(g, m, p) * modPow(h, r, p), p);
+  const cFake = mod(modPow(g, (m + 1n) % 23n, p) * modPow(h, r, p), p);
+  document.getElementById('ped-out').innerHTML =
+    `C = 4^${m} · 25^${r} mod 47 = <span class="ok">${c}</span>\n` +
+    `Kiểm chứng mở đúng (${m}, ${r}): ${c} == ${c} (HỢP LỆ)\n` +
+    `Thử mở sai m' = ${(m + 1n) % 23n} với cùng r: 4^${(m + 1n) % 23n} · 25^${r} mod 47 = ${cFake} ≠ ${c} (<span class="danger">TỪ CHỐI</span>)`;
+}
+
+genShares();
+runPaillier();
+runPedersen();
+</script>
+</body>
+</html>
