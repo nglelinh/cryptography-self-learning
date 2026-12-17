@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LWE, LLL 2D &amp; Đánh giá an toàn Hậu lượng tử</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #a78bfa;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --danger: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.5;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600;
+  }
+  .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .panel.active { display: block; }
+  h2 { margin: 0 0 10px; font-size: 1.08rem; color: var(--accent); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 12px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--muted); }
+  input, select {
+    padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+    background: #0f172a; color: var(--text); font-size: 0.92rem; width: 105px;
+  }
+  button.action {
+    padding: 7px 14px; border-radius: 6px; border: none;
+    background: var(--accent2); color: #fff; cursor: pointer; font-weight: 600;
+  }
+  button.action:hover { opacity: 0.92; }
+  .out {
+    background: #0b1220; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.84rem; white-space: pre-wrap; overflow-x: auto;
+  }
+  .ok { color: var(--ok); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .danger { color: var(--danger); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(0)">Tab 1: Regev LWE &amp; Giới hạn nhiễu</button>
+  <button class="tab-btn" onclick="switchTab(1)">Tab 2: Rút gọn cơ sở LLL 2D &amp; Grover</button>
+</div>
+
+<div class="panel active" id="tab0">
+  <h2>Mã hoá 1 bit kiểu Regev LWE trên ℤ₉₇ (s = [3, 1, 2])</h2>
+  <div class="row">
+    <label>Bit bản rõ m<select id="lwe-bit"><option value="0">0</option><option value="1" selected>1</option></select></label>
+    <label>Nhiễu e₀<input id="lwe-e0" type="number" min="-30" max="30" value="1"></label>
+    <label>Nhiễu e₂<input id="lwe-e2" type="number" min="-30" max="30" value="2"></label>
+    <button class="action" onclick="runLWE()">Mã hoá &amp; Giải mã</button>
+  </div>
+  <div id="lwe-out" class="out">Thử tăng |e₀ + e₂| vượt quá q/4 ≈ 24 để thấy nhiễu làm hỏng phép giải mã!</div>
+</div>
+
+<div class="panel" id="tab1">
+  <h2>Rút gọn cơ sở lưới 2D (Gauss–Lagrange / LLL)</h2>
+  <div class="row">
+    <label>b₁.x<input id="l-x1" type="number" value="201"></label>
+    <label>b₁.y<input id="l-y1" type="number" value="37"></label>
+    <label>b₂.x<input id="l-x2" type="number" value="1648"></label>
+    <label>b₂.y<input id="l-y2" type="number" value="297"></label>
+    <button class="action" onclick="runLLL()">Rút gọn LLL</button>
+  </div>
+  <div id="lll-out" class="out">Nhấn "Rút gọn LLL" để xem cặp vectơ ngắn hơn với cùng định thức lưới.</div>
+
+  <h2 style="margin-top:16px;">Tác động của thuật toán Grover lên khoá đối xứng</h2>
+  <div class="row">
+    <label>Độ dài khoá (bit)<select id="g-bits" onchange="runGrover()"><option value="128">128 (AES-128)</option><option value="192">192 (AES-192)</option><option value="256" selected>256 (AES-256)</option></select></label>
+  </div>
+  <div id="grover-out" class="out"></div>
+</div>
+
+<script>
+const mod = (a, m) => ((a % m) + m) % m;
+const center = (a, m) => { const x = mod(a, m); return x > Math.floor(m / 2) ? x - m : x; };
+
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function runLWE() {
+  const q = 97;
+  const A = [[12, 34, 56], [78, 90, 11], [23, 45, 67], [89, 10, 22]];
+  const s = [3, 1, 2];
+  const e0 = Number(document.getElementById('lwe-e0').value || 0);
+  const e2 = Number(document.getElementById('lwe-e2').value || 0);
+  const e = [e0, -1, e2, 0];
+  const dot = (u, v) => mod(u.reduce((acc, x, i) => acc + x * v[i], 0), q);
+  const b = A.map((row, i) => mod(dot(row, s) + e[i], q));
+
+  const m = Number(document.getElementById('lwe-bit').value);
+  // Sum rows 0 and 2
+  const u = [0, 1, 2].map(j => mod(A[0][j] + A[2][j], q));
+  let v = mod(b[0] + b[2] + (m === 1 ? Math.floor(q / 2) : 0), q);
+
+  const diff = center(v - dot(u, s), q);
+  const dec = Math.abs(diff) > Math.floor(q / 4) ? 1 : 0;
+  const ok = dec === m;
+
+  document.getElementById('lwe-out').innerHTML =
+    `Bản mã: u = [${u.join(', ')}], v = ${v} (mod 97)\n` +
+    `Tổng nhiễu thực tế: e₀ + e₂ = ${e0 + e2}  (ngưỡng chịu lỗi |e| ≤ ${Math.floor(q / 4)})\n` +
+    `v - ⟨u, s⟩ (căn giữa) = ${diff}\n` +
+    `Bit giải mã = <span class="${ok ? 'ok' : 'danger'}">${dec}</span>  ` +
+    `(${ok ? 'CHÍNH XÁC!' : 'LỖI GIẢI MÃ do nhiễu vượt ngưỡng!'})`;
+}
+
+function runLLL() {
+  let v1 = [Number(document.getElementById('l-x1').value), Number(document.getElementById('l-y1').value)];
+  let v2 = [Number(document.getElementById('l-x2').value), Number(document.getElementById('l-y2').value)];
+  const norm2 = v => v[0] * v[0] + v[1] * v[1];
+  const det0 = Math.abs(v1[0] * v2[1] - v1[1] * v2[0]);
+  const log = [];
+  for (let step = 0; step < 50; step++) {
+    if (norm2(v2) < norm2(v1)) { [v1, v2] = [v2, v1]; }
+    const n1 = norm2(v1);
+    if (n1 === 0) break;
+    const mu = Math.round((v1[0] * v2[0] + v1[1] * v2[1]) / n1);
+    if (mu === 0) break;
+    v2 = [v2[0] - mu * v1[0], v2[1] - mu * v1[1]];
+    log.push(`Bước ${step + 1} (μ=${mu}): v₁=(${v1[0]}, ${v1[1]}), v₂=(${v2[0]}, ${v2[1]})`);
+  }
+  const det1 = Math.abs(v1[0] * v2[1] - v1[1] * v2[0]);
+  document.getElementById('lll-out').innerHTML =
+    log.join('\n') + (log.length ? '\n\n' : '') +
+    `Kết quả rút gọn: <span class="ok">v₁=(${v1[0]}, ${v1[1]})</span> (‖v₁‖≈${Math.sqrt(norm2(v1)).toFixed(2)}), ` +
+    `<span class="ok">v₂=(${v2[0]}, ${v2[1]})</span> (‖v₂‖≈${Math.sqrt(norm2(v2)).toFixed(2)})\n` +
+    `Định thức ban đầu: ${det0}  |  Định thức sau rút gọn: ${det1} (bảo toàn 100%)`;
+}
+
+function runGrover() {
+  const k = Number(document.getElementById('g-bits').value);
+  const qk = Math.floor(k / 2);
+  document.getElementById('grover-out').innerHTML =
+    `AES-${k}: an toàn cổ điển ≈ 2^${k} phép thử  |  Grover lượng tử ≈ <span class="ok">2^${qk}</span> truy vấn.\n` +
+    (k === 128
+      ? '<span class="warn">Lưu ý: 64-bit hậu lượng tử là quá thấp; khuyến nghị AES-256 cho bảo mật dài hạn.</span>'
+      : '<span class="ok">Đạt ≥ 96–128 bit an toàn ngay cả trước tấn công Grover lý tưởng.</span>');
+}
+
+runLWE();
+runLLL();
+runGrover();
+</script>
+</body>
+</html>
