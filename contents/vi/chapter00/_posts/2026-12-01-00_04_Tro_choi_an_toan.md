@@ -33,6 +33,8 @@ Mật mã học hiện đại đòi hỏi điều mạnh hơn: kẻ tấn công 
 
 Thay vì liệt kê vô hạn kiểu tấn công, mật mã hiện đại đảo ngược câu hỏi: kẻ tấn công tự chọn hai thông điệp $m_0, m_1$ cùng độ dài, người thách đố tung đồng xu bí mật $b \in \{0, 1\}$ rồi gửi bản mã của $m_b$. Nếu kẻ tấn công không đoán $b$ tốt hơn đáng kể so với tung đồng xu ($1/2$), hệ mã không hề lộ bất kỳ tính chất nào của bản rõ.
 
+{% include reel.html src="ch00_tro_choi_an_toan.mp4" caption="Trò chơi an toàn (thí nghiệm nghe lén), cách đo lợi thế so với tung đồng xu 1/2, ví dụ mã dịch chuyển (Adv = 1) vs one-time pad (Adv = 0) và bắt lỗi rò rỉ nhỏ (3 phút 09 giây, có giọng đọc Việt)." %}
+
 ## Định nghĩa và Kết quả chính
 
 ### Thí nghiệm nghe lén

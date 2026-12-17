@@ -31,6 +31,8 @@ Một hệ mã có thể trụ vững trước kẻ nghe lén thụ động như
 
 Ta sắp xếp năng lực kẻ tấn công theo nấc thang tăng dần: từ chỉ thấy bản mã (COA), đến biết sẵn vài cặp bản rõ–bản mã (KPA), đến chủ động yêu cầu mã hoá bản rõ tuỳ chọn (CPA), và cao nhất là yêu cầu giải mã bản mã tuỳ chọn (CCA). Mỗi nấc thang loại bỏ thêm một lớp hệ mã yếu.
 
+{% include reel.html src="ch00_mo_hinh_tan_cong.mp4" caption="Bốn mô hình kẻ tấn công (COA, KPA, CPA, CCA), vì sao mọi hệ mã tất định đều thua trước CPA và vì sao one-time pad dễ uốn trước CCA (3 phút 12 giây, có giọng đọc Việt)." %}
+
 ## Định nghĩa và Kết quả chính
 
 ### Kẻ tấn công biết gì và làm được gì
