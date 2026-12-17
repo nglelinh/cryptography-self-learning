@@ -31,6 +31,10 @@ Nhiều công ty phần mềm từng tin rằng nếu giấu kín mã nguồn th
 
 Bí mật thuật toán rất khó thay đổi, khó kiểm định và dễ bị rò rỉ vĩnh viễn; ngược lại, khoá mật mã chỉ là một chuỗi bit ngắn có thể thay mới trong vài mili-giây. Để một hệ mã vừa đúng đắn vừa chống được thử sai, ta tách rạch ròi ba thuật toán $(\mathsf{Gen}, \mathsf{Enc}, \mathsf{Dec})$ và đòi hỏi không gian khoá đủ lớn để vét cạn là bất khả thi.
 
+### Video ngắn: Nguyên lý Kerckhoffs và không gian khoá
+
+{% include reel.html src="ch00_kerckhoffs_va_vet_can.mp4" caption="Mô hình hệ mã đối xứng (Gen, Enc, Dec), nguyên lý Kerckhoffs, thang đo vét cạn khoá và phản ví dụ mã thay thế đơn bảng (3 phút 05 giây)." %}
+
 ### Nguyên lý Kerckhoffs
 
 Năm 1883, Auguste Kerckhoffs công bố bài *La cryptographie militaire* với sáu yêu cầu cho một hệ mã quân sự. Yêu cầu thứ hai trở thành nguyên tắc chung của mật mã học hiện đại.
