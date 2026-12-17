@@ -1,0 +1,16 @@
+{
+  "reel": "ch00_kerckhoffs_va_vet_can",
+  "voice": "Hải Đăng",
+  "durations": {
+    "s01_hook": 14.375,
+    "s02_model": 19.377,
+    "s02b_correctness": 14.455,
+    "s03_kerckhoffs": 15.874,
+    "s04_history": 14.961,
+    "s04b_open_review": 15.313,
+    "s05_keyspace": 19.096,
+    "s06_counterexample": 17.43,
+    "s06b_freq_visual": 13.047,
+    "s07_summary": 14.535
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "duration": 184.513,
+  "cues": [
+    [
+      "s01_hook",
+      4.2
+    ],
+    [
+      "s02_model",
+      21.225
+    ],
+    [
+      "s02b_correctness",
+      42.152
+    ],
+    [
+      "s03_kerckhoffs",
+      59.357
+    ],
+    [
+      "s04_history",
+      76.781
+    ],
+    [
+      "s04b_open_review",
+      93.292
+    ],
+    [
+      "s05_keyspace",
+      111.255
+    ],
+    [
+      "s06_counterexample",
+      133.001
+    ],
+    [
+      "s06b_freq_visual",
+      151.981
+    ],
+    [
+      "s07_summary",
+      167.778
+    ]
+  ]
+}

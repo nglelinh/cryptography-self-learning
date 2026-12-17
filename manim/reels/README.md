@@ -43,4 +43,5 @@ Lời dẫn cho pipeline nằm ở `vo/narration.py`. `vo/commit_reel.sh` chặn
 ## Danh sách reel
 | File | Scene | Video | Bài |
 |---|---|---|---|
-| _(chưa có)_ | | | Phase 1 trở đi: 2 reel mỗi chương, xem PLAN.md mục 5 |
+| `ch00_bon_muc_tieu_an_toan.py` | `BonMucTieuAnToanReel` | `ch00_bon_muc_tieu_an_toan.mp4` | `00_01_Mat_ma_hoc_la_gi.md` (3m10s) |
+| `ch00_kerckhoffs_va_vet_can.py` | `KerckhoffsVaVetCanReel` | `ch00_kerckhoffs_va_vet_can.mp4` | `00_02_Mo_hinh_mat_ma_va_nguyen_ly_Kerckhoffs.md` (3m05s) |

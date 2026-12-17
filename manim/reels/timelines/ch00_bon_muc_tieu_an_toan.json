@@ -1,0 +1,17 @@
+{
+  "reel": "ch00_bon_muc_tieu_an_toan",
+  "voice": "Hải Đăng",
+  "durations": {
+    "s01_hook": 13.592,
+    "s02_conf": 12.389,
+    "s02b_conf_detail": 14.627,
+    "s03_malleable": 14.253,
+    "s03b_xor_math": 16.865,
+    "s04_mac": 15.8,
+    "s04b_aead": 16.009,
+    "s05_nonrep_fail": 17.276,
+    "s06_sig": 15.108,
+    "s07_map": 17.11,
+    "s08_outro": 11.913
+  }
+}
