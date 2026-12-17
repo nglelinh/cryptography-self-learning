@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TLS 1.3 Key Schedule &amp; Signal Double Ratchet</title>
+<style>
+  :root {
+    --bg: #0f172a; --card: #1e293b; --border: #334155;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8;
+    --ok: #34d399; --warn: #fbbf24; --danger: #f87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+  }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); cursor: pointer; font-weight: 600;
+  }
+  .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .panel.active { display: block; }
+  h2 { margin: 0 0 10px; font-size: 1.08rem; color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 4px; }
+  input {
+    width: 100%; padding: 7px 10px; border-radius: 6px;
+    border: 1px solid var(--border); background: #0f172a; color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9rem;
+  }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  button.action {
+    padding: 8px 14px; border-radius: 7px; border: none;
+    background: var(--accent); color: #0f172a; font-weight: 700; cursor: pointer;
+  }
+  button.secondary {
+    padding: 8px 12px; border-radius: 7px; border: 1px solid var(--border);
+    background: #0f172a; color: var(--text); cursor: pointer; font-size: 0.85rem;
+  }
+  .out {
+    background: #0b1220; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.84rem; white-space: pre-wrap; overflow-x: auto; margin-top: 10px;
+  }
+  .ok { color: var(--ok); font-weight: 700; }
+  .warn { color: var(--warn); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab(0)">Tab 1: Lịch khoá HKDF của TLS 1.3</button>
+  <button class="tab-btn" onclick="switchTab(1)">Tab 2: Mô phỏng Double Ratchet (Signal)</button>
+</div>
+
+<div id="tab0" class="panel active">
+  <h2>TLS 1.3 Key Schedule (HKDF-SHA256)</h2>
+  <div class="grid">
+    <div><label>Khoá chia sẻ ECDHE (dạng chuỗi)</label><input id="t_dhe" type="text" value="x25519-shared-secret-demo"></div>
+    <div><label>Transcript Hello (ClientHello||ServerHello)</label><input id="t_hello" type="text" value="CH||SH:tls13:x25519"></div>
+    <div><label>Phần còn lại (Cert||Verify||Fin)</label><input id="t_fin" type="text" value="CERT||CV||FIN"></div>
+  </div>
+  <div class="btn-row">
+    <button class="action" onclick="runTls()">Dẫn xuất lịch khoá TLS 1.3</button>
+  </div>
+  <div id="out_tls" class="out"></div>
+</div>
+
+<div id="tab1" class="panel">
+  <h2>Double Ratchet: Chuỗi băm đối xứng &amp; DH Ratchet (Tự chữa lành)</h2>
+  <div class="btn-row">
+    <button class="action" onclick="ratchetReset()">Khởi tạo phiên X3DH mới</button>
+    <button class="secondary" onclick="ratchetMsg()">Bước 1: Gửi tin nhắn (Symmetric Ratchet)</button>
+    <button class="secondary" onclick="ratchetDh()">Bước 2: Đổi khoá DH (DH Ratchet)</button>
+  </div>
+  <div id="out_ratchet" class="out"></div>
+</div>
+
+<script>
+function switchTab(idx) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === idx));
+}
+
+function toHex(buf) {
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function hmacSha256(keyBytes, msgBytes) {
+  const key = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', key, msgBytes));
+}
+
+async function sha256(bytes) {
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+}
+
+async function expandLabel(secret, label, ctxBytes, len) {
+  const enc = new TextEncoder();
+  const full = enc.encode('tls13 ' + label);
+  const info = new Uint8Array(2 + 1 + full.length + 1 + ctxBytes.length + 1);
+  info[0] = (len >> 8) & 0xff; info[1] = len & 0xff;
+  info[2] = full.length; info.set(full, 3);
+  info[3 + full.length] = ctxBytes.length; info.set(ctxBytes, 4 + full.length);
+  info[info.length - 1] = 1;
+  const out = await hmacSha256(secret, info);
+  return out.slice(0, len);
+}
+
+async function deriveSecret(secret, label, transcriptBytes) {
+  const h = await sha256(transcriptBytes);
+  return expandLabel(secret, label, h, 32);
+}
+
+async function runTls() {
+  const enc = new TextEncoder();
+  const zero = new Uint8Array(32);
+  const dhe = await sha256(enc.encode(document.getElementById('t_dhe').value));
+  const helloBytes = enc.encode(document.getElementById('t_hello').value);
+  const fullBytes = enc.encode(document.getElementById('t_hello').value + '||' + document.getElementById('t_fin').value);
+
+  const early = await hmacSha256(zero, zero);
+  const dHs = await deriveSecret(early, 'derived', new Uint8Array(0));
+  const hs = await hmacSha256(dHs, dhe);
+  const cHs = await deriveSecret(hs, 'c hs traffic', helloBytes);
+  const sHs = await deriveSecret(hs, 's hs traffic', helloBytes);
+
+  const dMaster = await deriveSecret(hs, 'derived', new Uint8Array(0));
+  const master = await hmacSha256(dMaster, zero);
+  const cAp = await deriveSecret(master, 'c ap traffic', fullBytes);
+  const sAp = await deriveSecret(master, 's ap traffic', fullBytes);
+  const cKey = await expandLabel(cAp, 'key', new Uint8Array(0), 16);
+  const cIv = await expandLabel(cAp, 'iv', new Uint8Array(0), 12);
+
+  document.getElementById('out_tls').innerHTML =
+    `[1] Early Secret:     ${toHex(early).slice(0, 32)}...\n` +
+    `[2] Handshake Secret: ${toHex(hs).slice(0, 32)}...\n` +
+    `    c_hs_traffic:     ${toHex(cHs).slice(0, 32)}...\n` +
+    `    s_hs_traffic:     ${toHex(sHs).slice(0, 32)}...\n` +
+    `[3] Master Secret:    ${toHex(master).slice(0, 32)}...\n` +
+    `    c_ap_traffic:     ${toHex(cAp).slice(0, 32)}...\n` +
+    `    s_ap_traffic:     ${toHex(sAp).slice(0, 32)}...\n` +
+    `    Client App Key:   <span class="ok">${toHex(cKey)}</span> (128-bit)\n` +
+    `    Client App IV:    <span class="warn">${toHex(cIv)}</span> (96-bit)`;
+}
+
+let state = { rk: null, ck: null, step: 0, dhEpoch: 1, log: [] };
+
+async function ratchetReset() {
+  const enc = new TextEncoder();
+  state.rk = await sha256(enc.encode('x3dh-root-key-initial'));
+  state.ck = await sha256(enc.encode('initial-chain-key'));
+  state.step = 0;
+  state.dhEpoch = 1;
+  state.log = [
+    `[Epoch ${state.dhEpoch}] Khởi tạo từ X3DH:`,
+    `  Root Key (RK):  ${toHex(state.rk).slice(0, 24)}...`,
+    `  Chain Key (CK): ${toHex(state.ck).slice(0, 24)}...`
+  ];
+  renderRatchet();
+}
+
+async function ratchetMsg() {
+  if (!state.ck) await ratchetReset();
+  state.step += 1;
+  const mk = await hmacSha256(state.ck, new Uint8Array([0x01]));
+  const nextCk = await hmacSha256(state.ck, new Uint8Array([0x02]));
+  state.ck = nextCk;
+  state.log.push(`  [Msg #${state.step}] MK = ${toHex(mk).slice(0, 20)}...  (CK mới = ${toHex(nextCk).slice(0, 16)}...)`);
+  renderRatchet();
+}
+
+async function ratchetDh() {
+  if (!state.rk) await ratchetReset();
+  state.dhEpoch += 1;
+  const dhOut = crypto.getRandomValues(new Uint8Array(32));
+  const prk = await hmacSha256(state.rk, dhOut);
+  state.rk = await hmacSha256(prk, new TextEncoder().encode('RK'));
+  state.ck = await hmacSha256(prk, new TextEncoder().encode('CK'));
+  state.log.push(`\n[Epoch ${state.dhEpoch}] DH Ratchet (khoá DH mới -> tự chữa lành PCS!):`);
+  state.log.push(`  Root Key mới:  ${toHex(state.rk).slice(0, 24)}...`);
+  state.log.push(`  Chain Key mới: ${toHex(state.ck).slice(0, 24)}...`);
+  renderRatchet();
+}
+
+function renderRatchet() {
+  document.getElementById('out_ratchet').textContent = state.log.join('\n');
+}
+
+runTls();
+ratchetReset();
+</script>
+</body>
+</html>
