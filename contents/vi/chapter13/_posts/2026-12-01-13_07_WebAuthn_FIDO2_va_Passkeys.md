@@ -106,7 +106,7 @@ So sánh **Device-bound Passkey (YubiKey)** và **Synced Passkey (iCloud / Googl
 <details markdown="1">
 <summary>Đáp án</summary>
 
-**Device-bound** chống được cả kịch bản tài khoản đám mây bị hack (khoá không bao giờ rời chip vật lý), nhưng người dùng phải mua ít nhất $2$ khoá dự phòng phòng mất. **Synced Passkey** tiện lợi hơn khi đổi/mất điện thoại nhưng dựa thêm vào độ an toàn của tài khoản đám mây đồng bộ (dù dữ liệu đồng bộ vẫn được mã hoá đầu cuối).
+**Device-bound** chống được cả trường hợp tài khoản đám mây bị hack (khoá không bao giờ rời chip vật lý), nhưng người dùng phải mua ít nhất $2$ khoá dự phòng phòng mất. **Synced Passkey** tiện lợi hơn khi đổi/mất điện thoại nhưng dựa thêm vào độ an toàn của tài khoản đám mây đồng bộ (dù dữ liệu đồng bộ vẫn được mã hoá đầu cuối).
 
 </details>
 

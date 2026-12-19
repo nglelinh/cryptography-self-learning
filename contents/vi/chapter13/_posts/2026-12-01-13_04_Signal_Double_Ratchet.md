@@ -47,7 +47,7 @@ Hãy hình dung một chiếc **bánh cóc (ratchet)** chỉ quay được một
 
 **Bảo mật hai chiều thời gian của Double Ratchet:**
 
-| Kịch bản kẻ tấn công | Cơ chế phòng vệ | Đạt được nhờ |
+| Trường hợp kẻ tấn công | Cơ chế phòng vệ | Đạt được nhờ |
 | :--- | :--- | :--- |
 | Lộ khoá hiện tại, muốn đọc **tin nhắn quá khứ** | **Forward Secrecy** | Xoá `MK`/`CK` cũ (cả 2 ratchet) |
 | Lộ khoá hiện tại, muốn đọc **tin nhắn tương lai** | **Post-Compromise Security (PCS)** | **DH Ratchet** tạo khoá DH mới ở lượt tiếp theo |

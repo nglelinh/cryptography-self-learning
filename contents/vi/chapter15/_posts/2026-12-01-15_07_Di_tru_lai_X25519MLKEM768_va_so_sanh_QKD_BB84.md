@@ -77,7 +77,7 @@ Chứng minh vì sao trong `X25519MLKEM768`, ta ghép nối $K_{\mathrm{cl}} \| 
 
 <details markdown="1">
 <summary>Gợi ý / Lời giải</summary>
-Với KDF mạnh (như HKDF-Extract/PRF), đầu ra không thể phân biệt với ngẫu nhiên chừng nào **ít nhất một** trong hai đầu vào còn entropy cao — bảo đảm an toàn trước cả kịch bản phá lưới lẫn kịch bản lượng tử.
+Với KDF mạnh (như HKDF-Extract/PRF), đầu ra không thể phân biệt với ngẫu nhiên chừng nào **ít nhất một** trong hai đầu vào còn entropy cao — bảo đảm an toàn trước cả trường hợp phá lưới lẫn trường hợp lượng tử.
 </details>
 
 ### Bậc 3: Phân tích
@@ -104,7 +104,7 @@ Tìm hiểu thiết kế **hybrid KEM combiner** chuẩn RFC 9180 / IETF: cần 
 
 **Luyện tập thêm.**
 
-1. Nêu một kịch bản thực tế hiếm hoi mà **QKD** phát huy giá trị cao (ví dụ đường trục quang điểm-tới-điểm cự ly ngắn giữa hai trung tâm dữ liệu tài chính).
+1. Nêu một trường hợp thực tế hiếm hoi mà **QKD** phát huy giá trị cao (ví dụ đường trục quang điểm-tới-điểm cự ly ngắn giữa hai trung tâm dữ liệu tài chính).
 2. Vì sao các gói `ClientHello` TLS 1.3 khi bật `X25519MLKEM768` có thể vượt quá $1500$ byte và gây lỗi ở một số firewall cũ?
 
 ## Tóm tắt

@@ -98,7 +98,7 @@ Bản mã tổng có nhiễu $e_1 + e_2$ với $|e_1 + e_2| \le 20 \ll \Delta/2 
 
 ### Bậc 5: Khám phá mở rộng
 
-So sánh **leveled FHE** và **TFHE (gate bootstrapping)**: trong kịch bản nào ta nên chọn TFHE thay vì CKKS?
+So sánh **leveled FHE** và **TFHE (gate bootstrapping)**: trong trường hợp nào ta nên chọn TFHE thay vì CKKS?
 
 **Luyện tập thêm.**
 

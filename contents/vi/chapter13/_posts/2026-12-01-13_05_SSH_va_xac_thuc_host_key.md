@@ -79,7 +79,7 @@ So sánh rủi ro của mô hình **TOFU (`known_hosts`)** so với **Web PKI** 
 <details markdown="1">
 <summary>Đáp án</summary>
 
-TOFU dễ bị tấn công ở đúng lần kết nối đầu tiên (nếu người dùng nhấn `yes` mù quáng không kiểm tra vân tay SHA-256 trên console nhà cung cấp đám mây). Tuy nhiên sau lần đầu, nếu kẻ tấn công không đánh cắp được `known_hosts`, TOFU lại an toàn hơn Web PKI trước kịch bản một CA lạ bị hack.
+TOFU dễ bị tấn công ở đúng lần kết nối đầu tiên (nếu người dùng nhấn `yes` mù quáng không kiểm tra vân tay SHA-256 trên console nhà cung cấp đám mây). Tuy nhiên sau lần đầu, nếu kẻ tấn công không đánh cắp được `known_hosts`, TOFU lại an toàn hơn Web PKI trước trường hợp một CA lạ bị hack.
 
 </details>
 

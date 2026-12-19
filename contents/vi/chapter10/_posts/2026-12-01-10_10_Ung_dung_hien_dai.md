@@ -119,7 +119,7 @@ Nên chọn **Ed25519**: khoá công khai chỉ $32$ byte và chữ ký chỉ $6
 
 ### Bậc 5: Khám phá mở rộng
 
-Tìm hiểu chuẩn **Hybrid PQC** (kết hợp X25519 + ML-KEM trong TLS 1.3 và chữ ký kép trong X.509) để bảo vệ chứng chỉ RSA trước kịch bản "Harvest Now, Decrypt Later".
+Tìm hiểu chuẩn **Hybrid PQC** (kết hợp X25519 + ML-KEM trong TLS 1.3 và chữ ký kép trong X.509) để bảo vệ chứng chỉ RSA trước trường hợp "Harvest Now, Decrypt Later".
 
 **Luyện tập thêm.** Viết hàm `rsa_kem_encaps(n, e)` và `rsa_kem_decaps(n, d, c)` ngắn gọn bằng Python kết hợp `hashlib.sha256` để sinh khoá $32$-byte.
 

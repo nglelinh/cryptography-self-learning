@@ -108,7 +108,7 @@ So sánh **ML-DSA (FIPS 204)** với **FN-DSA (Falcon, FIPS 206 tương lai)**: 
 **Luyện tập thêm.**
 
 1. Vì sao trong ML-DSA, $q = 8\,380\,417$ được chọn để $q - 1$ chia hết cho $512$?
-2. Kể tên 1 kịch bản nên chọn **ML-DSA** thay vì **SLH-DSA**.
+2. Kể tên 1 trường hợp nên chọn **ML-DSA** thay vì **SLH-DSA**.
 
 ## Tóm tắt
 

@@ -167,7 +167,7 @@ Với rút gọn chặt (mất mát $1$), chỉ cần nguyên thuỷ nền mạn
 
 ### Bậc 5: Khám phá mở rộng
 
-**Bài tập 5.** Tìm hiểu vì sao trong thiết kế các chữ ký số và giao thức trao đổi khoá hiện đại (như Ed25519 và TLS 1.3), các nhà mật mã học đặc biệt tìm kiếm **chứng minh rút gọn chặt (tight security proofs)** cho kịch bản đa người dùng (multi-user security).
+**Bài tập 5.** Tìm hiểu vì sao trong thiết kế các chữ ký số và giao thức trao đổi khoá hiện đại (như Ed25519 và TLS 1.3), các nhà mật mã học đặc biệt tìm kiếm **chứng minh rút gọn chặt (tight security proofs)** cho trường hợp đa người dùng (multi-user security).
 
 **Luyện tập thêm.**
 

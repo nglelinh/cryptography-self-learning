@@ -118,7 +118,7 @@ Một CSPRNG an toàn mật mã (ChaCha20) sau khi đã được gieo hạt gi�
 
 ### Bậc 3: Phân tích và Chứng minh
 
-**Bài tập 3.** Phân tích kịch bản nguy hiểm khi khôi phục một ảnh chụp máy ảo (VM snapshot) hoặc nhân bản (clone) một máy ảo đang chạy sang hai máy chủ A và B: điều gì xảy ra với trạng thái CSPRNG trong RAM của hai máy nếu không có cơ chế `VMGENID`?
+**Bài tập 3.** Phân tích trường hợp nguy hiểm khi khôi phục một ảnh chụp máy ảo (VM snapshot) hoặc nhân bản (clone) một máy ảo đang chạy sang hai máy chủ A và B: điều gì xảy ra với trạng thái CSPRNG trong RAM của hai máy nếu không có cơ chế `VMGENID`?
 
 <details markdown="1">
 <summary>Đáp án</summary>

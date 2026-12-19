@@ -94,7 +94,7 @@ Kẻ tấn công có thể chọn $a$ trước, tính $e = H(a)$, chọn $z$ b�
 
 ### Bậc 4: Lập trình / Thực hành
 
-Sử dụng các hàm `sigma_prove_dlog`, `sigma_verify_dlog` và `sigma_extract_witness` trong `labs/chapter14/lab14_shamir_pedersen.py` để kiểm nghiệm kịch bản dùng lại $k$ và trích xuất $x$.
+Sử dụng các hàm `sigma_prove_dlog`, `sigma_verify_dlog` và `sigma_extract_witness` trong `labs/chapter14/lab14_shamir_pedersen.py` để kiểm nghiệm trường hợp dùng lại $k$ và trích xuất $x$.
 
 <details markdown="1">
 <summary>Gợi ý / Lời giải</summary>
