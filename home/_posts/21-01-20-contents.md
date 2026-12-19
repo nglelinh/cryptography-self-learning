@@ -5,7 +5,7 @@ chapter: home
 order: 2
 ---
 
-# Tổng quan các chương
+## Tổng quan các chương
 
 Khoá học gồm **9 phần, 16 chương** (Chương 00 đến 15), khoảng 95 bài lõi và 48 bài cuối chương. Một học kỳ dùng Chương 00 đến 12; Chương 13 đến 15 là phần mở rộng tự học.
 

@@ -5,7 +5,7 @@ chapter: home
 order: 3
 ---
 
-# Tài liệu tham khảo
+## Tài liệu tham khảo
 
 ## Giáo trình chính
 
