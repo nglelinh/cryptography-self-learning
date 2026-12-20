@@ -113,3 +113,8 @@ Custom plugins run in the Actions build (`.github/workflows/cloudflare-pages.yml
 - Python labs in `labs/chapterCC/` (Cryptopals style, toy parameters, SymPy-checked); `pytest labs/` runs in CI.
 - No personal information, no GitHub links on the site; no "Bắt buộc"/"Tuỳ chọn" badges, no chapter-progress or bilingual-status UI.
 - LaTeX: `$...$` in raw HTML blocks, `$$...$$` in markdown paragraphs and tables; `tools/check_latex.py` must report 0 errors.
+
+## University Exams / Đề thi các trường
+
+Xem `.cursor/rules/university-exams-rule.mdc`. Khi tìm thấy đề thi đại học phù hợp với môn học, thu thập ảnh đề gốc và đăng vào mục **Đề thi** (`Exam Problems`) của khóa học: ảnh đề gốc dạng lưới 2×2, bảng đáp án nhanh kèm bài học tham chiếu, lời giải ngắn gom theo chủ đề có link bài học, song ngữ Việt – Anh.
+Nếu đề mới gặp khi duyệt Facebook, gửi giảng viên duyệt trước. Rà soát độ phủ bài học và đề xuất mục cần bổ sung; kiểm tra tính toán, LaTeX và link trước khi đăng.
