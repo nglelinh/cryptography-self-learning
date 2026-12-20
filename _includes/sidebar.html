@@ -36,6 +36,7 @@
       {% assign chapters_cache = site.data.chapter_sidebar_html[current_lang] %}
       {% if page_chapter_key == "" and chapters_cache %}{{ chapters_cache }}{% else %}{% include sidebar-chapters.html %}{% endif %}
     </div>
+  {% include mezon-clan.html %}
   </nav>
 
   <div class="sidebar-item">
