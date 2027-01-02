@@ -17,7 +17,7 @@ window.EXPLORE_SCENES = {};
     K.block(svg, "lock-crypto", 66, 212, 104, 92, { label: "AES Block", targetId: "symmetric-hash", go: go });
     K.block(svg, "hash-table", 188, 212, 104, 92, { label: "SHA-256", targetId: "symmetric-hash", go: go });
     K.block(svg, "automata-fsm", 94, 344, 170, 108, { label: "Key Schedule", targetId: "symmetric-hash", go: go });
-    K.mathPill(svg, 179, 498, 224, "SubBytes \u2192 ShiftRows \u2192 MixColumns", { accent: "#10b981" });
+    K.mathPill(svg, 67, 498, 224, "SubBytes \u2192 ShiftRows \u2192 MixColumns", { accent: "#10b981" });
     const c2 = K.card(svg, 343, 102, 274, 466, {
       accent: "#2563eb",
       badge: L === "en" ? "PILLAR 2 \u00b7 ASYMMETRIC" : "TR\u1ee4 C\u1ed8T 2 \u00b7 B\u1ea4T \u0110\u1ed0I X\u1ee8NG",
@@ -29,7 +29,7 @@ window.EXPLORE_SCENES = {};
     K.block(svg, "key-pair", 367, 212, 104, 92, { label: "Key Pair", targetId: "public-key", go: go });
     K.block(svg, "complex-plane", 489, 212, 104, 92, { label: "Group / EC", targetId: "public-key", go: go });
     K.block(svg, "lock-crypto", 395, 344, 170, 108, { label: "Encrypt/Sign", targetId: "public-key", go: go });
-    K.mathPill(svg, 480, 498, 224, "e\u00b7d \u2261 1 (mod \u03c6(n))", { accent: "#2563eb" });
+    K.mathPill(svg, 368, 498, 224, "e\u00b7d \u2261 1 (mod \u03c6(n))", { accent: "#2563eb" });
     const c3 = K.card(svg, 644, 102, 274, 466, {
       accent: "#7c3aed",
       badge: L === "en" ? "PILLAR 3 \u00b7 PROTOCOLS" : "TR\u1ee4 C\u1ed8T 3 \u00b7 GIAO TH\u1ee8C",
@@ -41,7 +41,7 @@ window.EXPLORE_SCENES = {};
     K.block(svg, "message-queue", 668, 212, 104, 92, { label: "TLS Frame", targetId: "protocols", go: go });
     K.block(svg, "api-gateway", 790, 212, 104, 92, { label: "PKI / CA", targetId: "protocols", go: go });
     K.block(svg, "cloud-network", 696, 344, 170, 108, { label: "Secure Web", targetId: "protocols", go: go });
-    K.mathPill(svg, 781, 498, 224, "1-RTT Handshake (TLS 1.3)", { accent: "#7c3aed" });
+    K.mathPill(svg, 669, 498, 224, "1-RTT Handshake (TLS 1.3)", { accent: "#7c3aed" });
     K.connector(svg, [[316, 330], [343, 330]], { arrow: true, flow: true, color: "#10b981" });
     K.connector(svg, [[617, 330], [644, 330]], { arrow: true, flow: true, color: "#2563eb" });
     const steps = [
@@ -95,7 +95,7 @@ window.EXPLORE_SCENES = {};
       formula: "S[i,j] \u2190 SBox(S[i,j])"
     });
     K.block(svg, "hash-table", 102, 256, 140, 118, { label: "S-Box" });
-    K.mathPill(svg, 172, 428, 208, "GF(2^8) inverse", { accent: "#10b981" });
+    K.mathPill(svg, 68, 420, 208, "GF(2^8) inverse", { accent: "#10b981" });
     const s2 = K.card(svg, 356, 134, 248, 360, {
       accent: "#2563eb",
       badge: "STEP 02",
@@ -104,7 +104,7 @@ window.EXPLORE_SCENES = {};
       formula: "c(x) = {03}x^3+...+{02}"
     });
     K.block(svg, "matrix-grid", 410, 256, 140, 118, { label: "Mix Matrix" });
-    K.mathPill(svg, 480, 428, 208, "4\u00d74 over GF(2^8)", { accent: "#2563eb" });
+    K.mathPill(svg, 376, 420, 208, "4\u00d74 over GF(2^8)", { accent: "#2563eb" });
     const s3 = K.card(svg, 664, 134, 248, 360, {
       accent: "#7c3aed",
       badge: "STEP 03",
@@ -113,10 +113,10 @@ window.EXPLORE_SCENES = {};
       formula: "S \u2190 S \u2295 K_r"
     });
     K.block(svg, "lock-crypto", 718, 256, 140, 118, { label: "Round Key" });
-    K.mathPill(svg, 788, 428, 208, "SHA-256: 64 rounds", { accent: "#7c3aed" });
+    K.mathPill(svg, 684, 420, 208, "SHA-256: 64 rounds", { accent: "#7c3aed" });
     K.connector(svg, [[296, 314], [356, 314]], { arrow: true, flow: true, color: "#10b981" });
     K.connector(svg, [[604, 314], [664, 314]], { arrow: true, flow: true, color: "#2563eb" });
-    K.mathPill(svg, 480, 540, 560, "Avalanche: 1 bit input \u2192 ~50% output bits flip", { accent: "#10b981" });
+    K.mathPill(svg, 200, 540, 560, "Avalanche: 1 bit input \u2192 ~50% output bits flip", { accent: "#10b981" });
     const steps = [
       {
             "ch": "01",
@@ -168,7 +168,7 @@ window.EXPLORE_SCENES = {};
       formula: "sk \u2192 pk = sk\u00b7G"
     });
     K.block(svg, "key-pair", 102, 256, 140, 118, { label: "sk / pk" });
-    K.mathPill(svg, 172, 428, 208, "p, q prime or Curve25519", { accent: "#10b981" });
+    K.mathPill(svg, 68, 420, 208, "p, q prime or Curve25519", { accent: "#10b981" });
     const s2 = K.card(svg, 356, 134, 248, 360, {
       accent: "#2563eb",
       badge: "STEP 02",
@@ -177,7 +177,7 @@ window.EXPLORE_SCENES = {};
       formula: "K = a\u00b7(b\u00b7G)"
     });
     K.block(svg, "graph-network", 410, 256, 140, 118, { label: "Key Exchange" });
-    K.mathPill(svg, 480, 428, 208, "Shared secret K", { accent: "#2563eb" });
+    K.mathPill(svg, 376, 420, 208, "Shared secret K", { accent: "#2563eb" });
     const s3 = K.card(svg, 664, 134, 248, 360, {
       accent: "#7c3aed",
       badge: "STEP 03",
@@ -186,10 +186,10 @@ window.EXPLORE_SCENES = {};
       formula: "Verify(pk, m, \u03c3)"
     });
     K.block(svg, "lock-crypto", 718, 256, 140, 118, { label: "Signature" });
-    K.mathPill(svg, 788, 428, 208, "Non-repudiation", { accent: "#7c3aed" });
+    K.mathPill(svg, 684, 420, 208, "Non-repudiation", { accent: "#7c3aed" });
     K.connector(svg, [[296, 314], [356, 314]], { arrow: true, flow: true, color: "#10b981" });
     K.connector(svg, [[604, 314], [664, 314]], { arrow: true, flow: true, color: "#2563eb" });
-    K.mathPill(svg, 480, 540, 560, "ECDHE Forward Secrecy: P = a\u00b7(b\u00b7G) = b\u00b7(a\u00b7G)", { accent: "#2563eb" });
+    K.mathPill(svg, 200, 540, 560, "ECDHE Forward Secrecy: P = a\u00b7(b\u00b7G) = b\u00b7(a\u00b7G)", { accent: "#2563eb" });
     const steps = [
       {
             "ch": "02",
@@ -241,7 +241,7 @@ window.EXPLORE_SCENES = {};
       formula: "Root \u2192 Inter \u2192 Leaf"
     });
     K.block(svg, "api-gateway", 102, 256, 140, 118, { label: "CA Chain" });
-    K.mathPill(svg, 172, 428, 208, "PKI trust anchor", { accent: "#10b981" });
+    K.mathPill(svg, 68, 420, 208, "PKI trust anchor", { accent: "#10b981" });
     const s2 = K.card(svg, 356, 134, 248, 360, {
       accent: "#2563eb",
       badge: "STEP 02",
@@ -250,7 +250,7 @@ window.EXPLORE_SCENES = {};
       formula: "HKDF(ECDHE, H)"
     });
     K.block(svg, "key-pair", 410, 256, 140, 118, { label: "HKDF" });
-    K.mathPill(svg, 480, 428, 208, "Per-session keys", { accent: "#2563eb" });
+    K.mathPill(svg, 376, 420, 208, "Per-session keys", { accent: "#2563eb" });
     const s3 = K.card(svg, 664, 134, 248, 360, {
       accent: "#7c3aed",
       badge: "STEP 03",
@@ -259,10 +259,10 @@ window.EXPLORE_SCENES = {};
       formula: "(c, tag) = AEAD(m)"
     });
     K.block(svg, "message-queue", 718, 256, 140, 118, { label: "TLS Record" });
-    K.mathPill(svg, 788, 428, 208, "AES-GCM / Poly1305", { accent: "#7c3aed" });
+    K.mathPill(svg, 684, 420, 208, "AES-GCM / Poly1305", { accent: "#7c3aed" });
     K.connector(svg, [[296, 314], [356, 314]], { arrow: true, flow: true, color: "#10b981" });
     K.connector(svg, [[604, 314], [664, 314]], { arrow: true, flow: true, color: "#2563eb" });
-    K.mathPill(svg, 480, 540, 560, "HTTPS = HTTP over TLS 1.3 (ECDHE + AES-GCM)", { accent: "#7c3aed" });
+    K.mathPill(svg, 200, 540, 560, "HTTPS = HTTP over TLS 1.3 (ECDHE + AES-GCM)", { accent: "#7c3aed" });
     const steps = [
       {
             "ch": "03",
