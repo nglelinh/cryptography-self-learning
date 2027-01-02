@@ -26,7 +26,7 @@
   </div>
 
   <nav class="sidebar-nav" aria-label="{% t chapters %}">
-    <a class="sidebar-nav-item{% if page.title == 'Home' %} active{% endif %}" href="{{ '/' | absolute_url }}">
+    <a class="sidebar-nav-item{% if page.title == 'Home' %} active{% endif %}" href="{% if current_lang == \'en\' %}{{ \'/en/\' | relative_url }}{% else %}{{ \'/\' | relative_url }}{% endif %}">
       <span class="sidebar-nav-label">{% t home %}</span>
     </a>
     <a class="sidebar-nav-item{% if page.url contains '/explore/' %} active{% endif %}" href="{{ '/explore/' | relative_url }}{% if current_lang == 'en' %}?lang=en{% endif %}">
