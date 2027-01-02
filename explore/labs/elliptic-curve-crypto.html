@@ -1,388 +1,287 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mật mã Đường cong Elliptic (ECC)</title>
-    <script data-mj-inline="1">
-window.MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']],
-    displayMath: [['$$', '$$'], ['\\[', '\\]']]
-  }
-};
-</script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: linear-gradient(135deg, #1e1e2e 0%, #2d1b69 50%, #11047a 100%);
-            color: #ffffff;
-            min-height: 100vh;
-            font-size: 16px;
-            line-height: 1.6;
-        }
-        
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 30px;
-            backdrop-filter: blur(10px);
-        }
-        
-        h1 {
-            text-align: center;
-            color: #a855f7;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        }
-        
-        .demo-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 25px;
-            margin: 30px 0;
-        }
-        
-        .curve-canvas {
-            background: rgba(0, 0, 0, 0.3);
-            border: 2px solid #a855f7;
-            border-radius: 10px;
-            margin: 20px 0;
-        }
-        
-        .control-panel {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 20px;
-            border-radius: 10px;
-            border: 1px solid rgba(168, 85, 247, 0.3);
-        }
-        
-        .control-group {
-            margin: 15px 0;
-        }
-        
-        .control-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #a855f7;
-        }
-        
-        .control-group input, .control-group select {
-            width: 100%;
-            padding: 10px;
-            font-size: 14px;
-            border: 1px solid #6b46c1;
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            box-sizing: border-box;
-        }
-        
-        .btn {
-            background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-            margin: 5px;
-        }
-        
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-        
-        .result-panel {
-            background: rgba(168, 85, 247, 0.1);
-            border: 1px solid #a855f7;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 15px 0;
-        }
-        
-        .math-display {
-            background: rgba(0, 0, 0, 0.2);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 10px 0;
-            font-family: 'Courier New', monospace;
-            border-left: 3px solid #a855f7;
-        }
-        
-        .point-display {
-            background: rgba(168, 85, 247, 0.2);
-            padding: 10px;
-            border-radius: 5px;
-            margin: 5px 0;
-            font-family: 'Courier New', monospace;
-        }
-        
-        @media (max-width: 768px) {
-            .demo-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mật mã đường cong Elliptic (ECC) · Khám phá Mật mã học</title>
   <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
-<body>
-    <div class="container">
-        <h1>📈 Elliptic Curve Cryptography</h1>
+<body class="explore-lab-2pane" data-theme-key="crypto-explore-theme">
 
-<section class="pedagogical-pack" lang="vi" style="max-width:1360px;margin:18px auto 24px;">
-  <div class="theory-box">
-    <h3>Câu chuyện mở đầu: Khóa ECC 256-bit an toàn ngang ngửa khóa RSA 3072-bit — nhỏ gọn hơn 12 lần!</h3>
-    <p>Thay vì nhân lũy thừa trên số nguyên, Mật mã Đường cong Elliptic (ECC) định nghĩa phép 'cộng điểm' hình học trên đường cong $y^2 = x^3 + ax + b \pmod p$. Đây là nền tảng của giao thức TLS 1.3, Bitcoin và Ethereum.</p>
-  </div>
-  <div class="concept-box">
-    <strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="rsa_encryption_demo.html">Mã hóa RSA</a> → <strong>Trọng tâm: Đường cong Elliptic, phép cộng điểm & ECDH/ECDSA</strong> → Mở rộng: <a href="aes_encryption.html">Mã hóa đối xứng AES</a>
-  </div>
-  <div class="example-box">
-    <h3>✏️ Ví dụ tính tay: Phép nhân vô hướng $Q = k \cdot G$</h3>
-    <p>1. Tính $Q = 100 \cdot G$ chỉ mất $\approx \log_2(100) \approx 7$ phép nhân đôi điểm (Double-and-Add).<br>2. Biết $G$ và $Q$, việc tìm lại số nguyên $k$ (ECDLP) hiện không có thuật toán cổ điển hiệu quả nào!</p>
-  </div>
-</section>
-
-        <div style="text-align: center; color: #c4b5fd; font-size: 1.2em; margin-bottom: 30px;">
-            Interactive exploration of ECC: stronger security with smaller keys
-        </div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>🔧 Curve Parameters</h3>
-                
-                <div class="control-group">
-                    <label>Curve Type:</label>
-                    <select id="curveType" onchange="updateCurve()">
-                        <option value="secp256k1">secp256k1 (Bitcoin)</option>
-                        <option value="p256">P-256 (NIST)</option>
-                        <option value="custom">Custom (y² = x³ + ax + b)</option>
-                    </select>
-                </div>
-                
-                <div id="customParams" style="display:none;">
-                    <div class="control-group">
-                        <label>Parameter a:</label>
-                        <input type="number" id="paramA" value="-3" step="0.1">
-                    </div>
-                    
-                    <div class="control-group">
-                        <label>Parameter b:</label>
-                        <input type="number" id="paramB" value="5" step="0.1">
-                    </div>
-                    
-                    <div class="control-group">
-                        <label>Modulus p (0 for real curve):</label>
-                        <input type="number" id="modulus" value="0" min="0">
-                    </div>
-                </div>
-                
-                <button class="btn" onclick="updateCurve()">🔄 Update Curve</button>
-                
-                <div class="result-panel">
-                    <h4>📊 Curve Info:</h4>
-                    <div id="curveInfo">Select a curve to see details</div>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>🎯 Point Operations</h3>
-                
-                <div class="control-group">
-                    <label>Point P coordinates:</label>
-                    <input type="text" id="pointPX" placeholder="X coordinate" value="1">
-                    <input type="text" id="pointPY" placeholder="Y coordinate" value="2.236" style="margin-top: 5px;">
-                    <button class="btn" onclick="findPointOnCurve()">🎲 Random Point</button>
-                </div>
-                
-                <div class="control-group">
-                    <label>Point Q coordinates:</label>
-                    <input type="text" id="pointQX" placeholder="X coordinate" value="2">
-                    <input type="text" id="pointQY" placeholder="Y coordinate" value="2.236" style="margin-top: 5px;">
-                </div>
-                
-                <button class="btn" onclick="addPoints()">➕ P + Q</button>
-                <button class="btn" onclick="doublePoint()">✖️ 2P</button>
-                <button class="btn" onclick="scalarMultiply()">🔢 kP</button>
-                
-                <div class="control-group">
-                    <label>Scalar k for multiplication:</label>
-                    <input type="number" id="scalar" value="3" min="1" max="20">
-                </div>
-                
-                <div class="result-panel">
-                    <h4>🧮 Operation Results:</h4>
-                    <div id="operationResults">Perform operations to see results</div>
-                </div>
-            </div>
-        </div>
-        
-        <canvas id="curveCanvas" class="curve-canvas" width="800" height="600"></canvas>
-<div class="wk-drag-hint">✋ Kéo trực tiếp điểm P (cam) và Q (xanh ngọc) trượt dọc đường cong y² = x³ + ax + b để xem cát tuyến và P + Q</div>
-                <div id="wk-ecc-presets"></div>
-                <div id="wk-ecc-challenge"></div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>🔐 ECC Key Generation</h3>
-                
-                <div class="control-group">
-                    <label>Private Key (random number):</label>
-                    <input type="number" id="privateKey" value="12345" min="1" max="100000">
-                    <button class="btn" onclick="generateRandomPrivateKey()">🎲 Random</button>
-                </div>
-                
-                <button class="btn" onclick="generateKeyPair()">🔑 Generate Key Pair</button>
-                
-                <div class="result-panel">
-                    <h4>🔑 Generated Keys:</h4>
-                    <div id="keyResults">Generate keys to see results</div>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>🛡️ Security Analysis</h3>
-                
-                <div class="math-display">
-                    <h4>📊 ECC vs RSA Key Sizes:</h4>
-                    <p><strong>160-bit ECC ≈ 1024-bit RSA</strong></p>
-                    <p><strong>256-bit ECC ≈ 3072-bit RSA</strong></p>
-                    <p><strong>384-bit ECC ≈ 7680-bit RSA</strong></p>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>⚡ Performance Benefits:</h4>
-                    <div id="performanceAnalysis">
-                        <p>• <strong>Smaller keys:</strong> Faster computation</p>
-                        <p>• <strong>Less bandwidth:</strong> Better for mobile</p>
-                        <p>• <strong>Lower power:</strong> IoT devices</p>
-                        <p>• <strong>Same security:</strong> Discrete log problem</p>
-                    </div>
-                </div>
-                
-                <button class="btn" onclick="showSecurityComparison()">📈 Security Comparison</button>
-            </div>
-        </div>
-        
-        <div class="control-panel" style="margin-top: 20px;">
-            <h3>🎓 Advanced Mathematical Foundation</h3>
-            <div class="math-display">
-                <h4>📐 Elliptic Curve Equation (Weierstrass Form):</h4>
-                <p><strong>General form:</strong> $y^2 = x^3 + ax + b$ (mod $p$)</p>
-                <p><strong>Discriminant:</strong> $\Delta = -16(4a^3 + 27b^2) \neq 0$ (non-singular)</p>
-                <p><strong>Curve order:</strong> $\#E(\mathbb{F}_p) = p + 1 - t$ (Hasse bound: $|t| \leq 2\sqrt{p}$)</p>
-                
-                <h4>⚡ Point Addition Formulas:</h4>
-                <p><strong>Point Addition (P + Q = R):</strong></p>
-                <p>If $P = (x_1, y_1)$ and $Q = (x_2, y_2)$ with $P \neq Q$:</p>
-                <p>$\lambda = \frac{y_2 - y_1}{x_2 - x_1} \bmod p$</p>
-                <p>$x_3 = \lambda^2 - x_1 - x_2 \bmod p$</p>
-                <p>$y_3 = \lambda(x_1 - x_3) - y_1 \bmod p$</p>
-                
-                <p><strong>Point Doubling (P + P = 2P):</strong></p>
-                <p>If $P = (x_1, y_1)$ and $y_1 \neq 0$:</p>
-                <p>$\lambda = \frac{3x_1^2 + a}{2y_1} \bmod p$</p>
-                <p>$x_3 = \lambda^2 - 2x_1 \bmod p$</p>
-                <p>$y_3 = \lambda(x_1 - x_3) - y_1 \bmod p$</p>
-                
-                <h4>🔢 Scalar Multiplication:</h4>
-                <p><strong>Double-and-Add Algorithm:</strong> $kP = \sum_{i=0}^{n-1} k_i \cdot 2^i P$</p>
-                <p><strong>Montgomery Ladder:</strong> More efficient for large scalars</p>
-                <p><strong>NAF (Non-Adjacent Form):</strong> Reduces Hamming weight</p>
-                
-                <h4>🧮 Finite Field Arithmetic:</h4>
-                <p><strong>Modular Inverse:</strong> $a^{-1} \bmod p$ using Extended Euclidean Algorithm</p>
-                <p>$\gcd(a, p) = 1 \Rightarrow \exists x, y: ax + py = 1$</p>
-                <p><strong>Fermat's Little Theorem:</strong> $a^{p-1} \equiv 1 \pmod p$ for prime $p$</p>
-                <p><strong>Quadratic Residue:</strong> $y^2 \equiv x \pmod p$ (Legendre symbol)</p>
-                
-                <h4>🔐 Cryptographic Operations:</h4>
-                <p><strong>ECDLP (Elliptic Curve Discrete Log Problem):</strong></p>
-                <p>Given $P$ and $Q = kP$, find $k$ (computationally hard)</p>
-                <p><strong>Best Known Attack:</strong> Pollard's rho ($O(\sqrt{n})$ operations)</p>
-                <p><strong>Security Level:</strong> $n$-bit curve ≈ $n/2$-bit security</p>
-                
-                <h4>📊 Complexity Analysis:</h4>
-                <p><strong>Point Addition:</strong> $O(\log p)$ (modular arithmetic)</p>
-                <p><strong>Scalar Multiplication:</strong> $O(\log k \cdot \log p)$ </p>
-                <p><strong>Key Generation:</strong> $O(\log n)$ where $n$ is curve order</p>
-                
-                <h4>🎯 Group Theory Properties:</h4>
-                <p><strong>Abelian Group:</strong> $(E(\mathbb{F}_p), +)$ with identity $\mathcal{O}$ (point at infinity)</p>
-                <p><strong>Closure:</strong> $P + Q \in E(\mathbb{F}_p)$ for all $P, Q \in E(\mathbb{F}_p)$</p>
-                <p><strong>Associativity:</strong> $(P + Q) + R = P + (Q + R)$</p>
-                <p><strong>Identity:</strong> $P + \mathcal{O} = P$</p>
-                <p><strong>Inverse:</strong> $P + (-P) = \mathcal{O}$ where $-P = (x_P, -y_P)$</p>
-                
-                <h4>⚡ Optimization Techniques:</h4>
-                <p><strong>Projective Coordinates:</strong> Avoid modular division</p>
-                <p>$(X : Y : Z)$ where $(x, y) = (X/Z, Y/Z)$</p>
-                <p><strong>Jacobian Coordinates:</strong> $(X : Y : Z)$ with $(x, y) = (X/Z^2, Y/Z^3)$</p>
-                <p><strong>López-Dahab Coordinates:</strong> Efficient for binary fields</p>
-                
-                <h4>🛡️ Side-Channel Resistance:</h4>
-                <p><strong>Timing Attacks:</strong> Constant-time implementations</p>
-                <p><strong>Power Analysis:</strong> Randomized projective coordinates</p>
-                <p><strong>Fault Attacks:</strong> Point validation and redundancy</p>
-            </div>
-            
-            <div class="result-panel">
-                <h4>🔬 Advanced Curve Properties:</h4>
-                <p>• <strong>j-Invariant:</strong> $j = 1728 \cdot \frac{4a^3}{4a^3 + 27b^2}$ (curve classification)</p>
-                <p>• <strong>Endomorphism Ring:</strong> $\text{End}(E)$ determines curve structure</p>
-                <p>• <strong>Torsion Points:</strong> Points of finite order in $E(\mathbb{F}_p)$</p>
-                <p>• <strong>Weil Pairing:</strong> Bilinear map for advanced protocols</p>
-                <p>• <strong>Isogeny:</strong> Rational maps between elliptic curves</p>
-            </div>
-            
-            <div class="result-panel">
-                <h4>🌍 Standardized Curves & Applications:</h4>
-                <p>• <strong>secp256k1:</strong> $y^2 = x^3 + 7$ (Bitcoin, Ethereum)</p>
-                <p>• <strong>P-256 (secp256r1):</strong> NIST standard for TLS/SSL</p>
-                <p>• <strong>Curve25519:</strong> Montgomery curve for high performance</p>
-                <p>• <strong>Ed25519:</strong> Edwards curve for fast signatures</p>
-                <p>• <strong>BLS12-381:</strong> Pairing-friendly for zero-knowledge proofs</p>
-                <p>• <strong>Security Levels:</strong> 256-bit curve ≈ 128-bit symmetric security</p>
-            </div>
-            
-            <div class="math-display">
-                <h4>🧪 Interactive Mathematical Explorer</h4>
-                <div class="control-group">
-                    <label>Mathematical Operation:</label>
-                    <select id="mathOperation" onchange="updateMathDemo()">
-                        <option value="point-addition">Point Addition Calculation</option>
-                        <option value="scalar-mult">Scalar Multiplication</option>
-                        <option value="discriminant">Discriminant & Validity</option>
-                        <option value="order-estimation">Curve Order Estimation</option>
-                        <option value="modular-inverse">Modular Inverse Calculation</option>
-                        <option value="quadratic-residue">Quadratic Residue Test</option>
-                    </select>
-                </div>
-                
-                <div id="mathDemoContent">
-                    <!-- Dynamic mathematical content will be inserted here -->
-                </div>
-                
-                <button class="btn" onclick="executeMathOperation()" style="width: 100%;">🧮 Calculate</button>
-                
-                <div id="mathResults" style="margin-top: 15px;">
-                    <!-- Mathematical results will be displayed here -->
-                </div>
-            </div>
-        </div>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand">
+        <span class="brand-dot"></span>
+        <span>Mật mã đường cong Elliptic (ECC)</span>
+      </span>
+      <nav class="breadcrumb" aria-label="Vị trí">
+        <span>/</span>
+        <span class="crumb-current">Interactive Lab</span>
+      </nav>
     </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
 
-    <script>
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. Đường cong & Đồ thị</button>
+    <button type="button" class="chip" role="tab" data-step-target="2"><span class="chip-dot blue"></span> 2. Cộng & Nhân điểm</button>
+    <button type="button" class="chip" role="tab" data-step-target="3"><span class="chip-dot"></span> 3. Sinh khóa ECC</button>
+    <button type="button" class="chip" role="tab" data-step-target="4"><span class="chip-dot warn"></span> 4. Bảo mật & So sánh</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/4</span>
+        <span id="lab-step-summary">Điều chỉnh tham số a, b của đường cong y² = x³ + ax + b và quan sát hình học trực quan.</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Điều chỉnh tham số a, b của đường cong y² = x³ + ax + b và quan sát hình học trực quan.">
+<div class="lab-card"><h3>📈 Đồ thị đường cong Elliptic</h3><div class="canvas-container"><canvas class="curve-canvas" height="600" id="curveCanvas" width="800"></canvas></div></div><div class="control-panel">
+<h3>🔧 Curve Parameters</h3>
+<div class="control-group">
+<label>Curve Type:</label>
+<select id="curveType" onchange="updateCurve()">
+<option value="secp256k1">secp256k1 (Bitcoin)</option>
+<option value="p256">P-256 (NIST)</option>
+<option value="custom">Custom (y² = x³ + ax + b)</option>
+</select>
+</div>
+<div id="customParams" style="display:none;">
+<div class="control-group">
+<label>Parameter a:</label>
+<input id="paramA" step="0.1" type="number" value="-3"/>
+</div>
+<div class="control-group">
+<label>Parameter b:</label>
+<input id="paramB" step="0.1" type="number" value="5"/>
+</div>
+<div class="control-group">
+<label>Modulus p (0 for real curve):</label>
+<input id="modulus" min="0" type="number" value="0"/>
+</div>
+</div>
+<button class="btn" onclick="updateCurve()">🔄 Update Curve</button>
+<div class="result-panel">
+<h4>📊 Curve Info:</h4>
+<div id="curveInfo">Select a curve to see details</div>
+</div>
+</div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="2" data-step-summary="Thực hành phép cộng hai điểm P + Q, nhân đôi 2P và phép nhân vô hướng kP trên đường cong.">
+<div class="control-panel">
+<h3>🎯 Point Operations</h3>
+<div class="control-group">
+<label>Point P coordinates:</label>
+<input id="pointPX" placeholder="X coordinate" type="text" value="1"/>
+<input id="pointPY" placeholder="Y coordinate" style="margin-top: 5px;" type="text" value="2.236"/>
+<button class="btn" onclick="findPointOnCurve()">🎲 Random Point</button>
+</div>
+<div class="control-group">
+<label>Point Q coordinates:</label>
+<input id="pointQX" placeholder="X coordinate" type="text" value="2"/>
+<input id="pointQY" placeholder="Y coordinate" style="margin-top: 5px;" type="text" value="2.236"/>
+</div>
+<button class="btn" onclick="addPoints()">➕ P + Q</button>
+<button class="btn" onclick="doublePoint()">✖️ 2P</button>
+<button class="btn" onclick="scalarMultiply()">🔢 kP</button>
+<div class="control-group">
+<label>Scalar k for multiplication:</label>
+<input id="scalar" max="20" min="1" type="number" value="3"/>
+</div>
+<div class="result-panel">
+<h4>🧮 Operation Results:</h4>
+<div id="operationResults">Perform operations to see results</div>
+</div>
+</div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="3" data-step-summary="Sinh cặp khóa bí mật d và khóa công khai Q = dG, mô phỏng trao đổi khóa ECDH.">
+<div class="control-panel">
+<h3>🔐 ECC Key Generation</h3>
+<div class="control-group">
+<label>Private Key (random number):</label>
+<input id="privateKey" max="100000" min="1" type="number" value="12345"/>
+<button class="btn" onclick="generateRandomPrivateKey()">🎲 Random</button>
+</div>
+<button class="btn" onclick="generateKeyPair()">🔑 Generate Key Pair</button>
+<div class="result-panel">
+<h4>🔑 Generated Keys:</h4>
+<div id="keyResults">Generate keys to see results</div>
+</div>
+</div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="4" data-step-summary="So sánh độ mạnh khóa ECC so với RSA và xem các đường cong chuẩn công nghiệp.">
+<div class="control-panel">
+<h3>🛡️ Security Analysis</h3>
+<div class="math-display">
+<h4>📊 ECC vs RSA Key Sizes:</h4>
+<p><strong>160-bit ECC ≈ 1024-bit RSA</strong></p>
+<p><strong>256-bit ECC ≈ 3072-bit RSA</strong></p>
+<p><strong>384-bit ECC ≈ 7680-bit RSA</strong></p>
+</div>
+<div class="result-panel">
+<h4>⚡ Performance Benefits:</h4>
+<div id="performanceAnalysis">
+<p>• <strong>Smaller keys:</strong> Faster computation</p>
+<p>• <strong>Less bandwidth:</strong> Better for mobile</p>
+<p>• <strong>Lower power:</strong> IoT devices</p>
+<p>• <strong>Same security:</strong> Discrete log problem</p>
+</div>
+</div>
+<button class="btn" onclick="showSecurityComparison()">📈 Security Comparison</button>
+</div>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 4 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
+
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 4 · Trực quan hình học</span>
+        <h1 class="info-title">Mật mã đường cong Elliptic (ECC)</h1>
+        <p class="info-lead">ECC đạt cùng độ an toàn với RSA 3072-bit nhưng chỉ cần khóa 256-bit — nhanh hơn, gọn hơn và tiết kiệm băng thông vượt trội.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Khóa ECC 256-bit an toàn ngang ngửa khóa RSA 3072-bit — nhỏ gọn hơn 12 lần!</h2>
+<p>Thay vì nhân lũy thừa trên số nguyên, Mật mã Đường cong Elliptic (ECC) định nghĩa phép 'cộng điểm' hình học trên đường cong $y^2 = x^3 + ax + b \pmod p$. Đây là nền tảng của giao thức TLS 1.3, Bitcoin và Ethereum.</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: Phép nhân vô hướng $Q = k \cdot G$</h2>
+<p>1. Tính $Q = 100 \cdot G$ chỉ mất $\approx \log_2(100) \approx 7$ phép nhân đôi điểm (Double-and-Add).<br/>2. Biết $G$ và $Q$, việc tìm lại số nguyên $k$ (ECDLP) hiện không có thuật toán cổ điển hiệu quả nào!</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="rsa_encryption_demo.html">Mã hóa RSA</a> → <strong>Trọng tâm: Đường cong Elliptic, phép cộng điểm &amp; ECDH/ECDSA</strong> → Mở rộng: <a href="aes_encryption.html">Mã hóa đối xứng AES</a>
+</div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=NF1pwjL9-DE" target="_blank" rel="noopener noreferrer">↗ Elliptic Curves - Computerphile</a></li><li><a href="https://www.youtube.com/watch?v=Vrx7SNnYHfI" target="_blank" rel="noopener noreferrer">↗ Point addition on elliptic curve</a></li></ul></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="2">
+        <span class="level-tag">Bước 2 / 4 · Luật nhóm hình học</span>
+        <h1 class="info-title">Phép toán nhóm trên đường cong Elliptic</h1>
+        <p class="info-lead">Kẻ đường thẳng qua $P$ và $Q$ cắt đường cong tại điểm thứ ba $R$, rồi lấy đối xứng qua trục hoành ta được $P + Q = -R$.</p>
+<div class="info-sec"><div class="control-panel" style="margin-top: 20px;">
+<h3>🎓 Advanced Mathematical Foundation</h3>
+<div class="math-display">
+<h4>📐 Elliptic Curve Equation (Weierstrass Form):</h4>
+<p><strong>General form:</strong> $y^2 = x^3 + ax + b$ (mod $p$)</p>
+<p><strong>Discriminant:</strong> $\Delta = -16(4a^3 + 27b^2) \neq 0$ (non-singular)</p>
+<p><strong>Curve order:</strong> $\#E(\mathbb{F}_p) = p + 1 - t$ (Hasse bound: $|t| \leq 2\sqrt{p}$)</p>
+<h4>⚡ Point Addition Formulas:</h4>
+<p><strong>Point Addition (P + Q = R):</strong></p>
+<p>If $P = (x_1, y_1)$ and $Q = (x_2, y_2)$ with $P \neq Q$:</p>
+<p>$\lambda = \frac{y_2 - y_1}{x_2 - x_1} \bmod p$</p>
+<p>$x_3 = \lambda^2 - x_1 - x_2 \bmod p$</p>
+<p>$y_3 = \lambda(x_1 - x_3) - y_1 \bmod p$</p>
+<p><strong>Point Doubling (P + P = 2P):</strong></p>
+<p>If $P = (x_1, y_1)$ and $y_1 \neq 0$:</p>
+<p>$\lambda = \frac{3x_1^2 + a}{2y_1} \bmod p$</p>
+<p>$x_3 = \lambda^2 - 2x_1 \bmod p$</p>
+<p>$y_3 = \lambda(x_1 - x_3) - y_1 \bmod p$</p>
+<h4>🔢 Scalar Multiplication:</h4>
+<p><strong>Double-and-Add Algorithm:</strong> $kP = \sum_{i=0}^{n-1} k_i \cdot 2^i P$</p>
+<p><strong>Montgomery Ladder:</strong> More efficient for large scalars</p>
+<p><strong>NAF (Non-Adjacent Form):</strong> Reduces Hamming weight</p>
+<h4>🧮 Finite Field Arithmetic:</h4>
+<p><strong>Modular Inverse:</strong> $a^{-1} \bmod p$ using Extended Euclidean Algorithm</p>
+<p>$\gcd(a, p) = 1 \Rightarrow \exists x, y: ax + py = 1$</p>
+<p><strong>Fermat's Little Theorem:</strong> $a^{p-1} \equiv 1 \pmod p$ for prime $p$</p>
+<p><strong>Quadratic Residue:</strong> $y^2 \equiv x \pmod p$ (Legendre symbol)</p>
+<h4>🔐 Cryptographic Operations:</h4>
+<p><strong>ECDLP (Elliptic Curve Discrete Log Problem):</strong></p>
+<p>Given $P$ and $Q = kP$, find $k$ (computationally hard)</p>
+<p><strong>Best Known Attack:</strong> Pollard's rho ($O(\sqrt{n})$ operations)</p>
+<p><strong>Security Level:</strong> $n$-bit curve ≈ $n/2$-bit security</p>
+<h4>📊 Complexity Analysis:</h4>
+<p><strong>Point Addition:</strong> $O(\log p)$ (modular arithmetic)</p>
+<p><strong>Scalar Multiplication:</strong> $O(\log k \cdot \log p)$ </p>
+<p><strong>Key Generation:</strong> $O(\log n)$ where $n$ is curve order</p>
+<h4>🎯 Group Theory Properties:</h4>
+<p><strong>Abelian Group:</strong> $(E(\mathbb{F}_p), +)$ with identity $\mathcal{O}$ (point at infinity)</p>
+<p><strong>Closure:</strong> $P + Q \in E(\mathbb{F}_p)$ for all $P, Q \in E(\mathbb{F}_p)$</p>
+<p><strong>Associativity:</strong> $(P + Q) + R = P + (Q + R)$</p>
+<p><strong>Identity:</strong> $P + \mathcal{O} = P$</p>
+<p><strong>Inverse:</strong> $P + (-P) = \mathcal{O}$ where $-P = (x_P, -y_P)$</p>
+<h4>⚡ Optimization Techniques:</h4>
+<p><strong>Projective Coordinates:</strong> Avoid modular division</p>
+<p>$(X : Y : Z)$ where $(x, y) = (X/Z, Y/Z)$</p>
+<p><strong>Jacobian Coordinates:</strong> $(X : Y : Z)$ with $(x, y) = (X/Z^2, Y/Z^3)$</p>
+<p><strong>López-Dahab Coordinates:</strong> Efficient for binary fields</p>
+<h4>🛡️ Side-Channel Resistance:</h4>
+<p><strong>Timing Attacks:</strong> Constant-time implementations</p>
+<p><strong>Power Analysis:</strong> Randomized projective coordinates</p>
+<p><strong>Fault Attacks:</strong> Point validation and redundancy</p>
+</div>
+<div class="result-panel">
+<h4>🔬 Advanced Curve Properties:</h4>
+<p>• <strong>j-Invariant:</strong> $j = 1728 \cdot \frac{4a^3}{4a^3 + 27b^2}$ (curve classification)</p>
+<p>• <strong>Endomorphism Ring:</strong> $\text{End}(E)$ determines curve structure</p>
+<p>• <strong>Torsion Points:</strong> Points of finite order in $E(\mathbb{F}_p)$</p>
+<p>• <strong>Weil Pairing:</strong> Bilinear map for advanced protocols</p>
+<p>• <strong>Isogeny:</strong> Rational maps between elliptic curves</p>
+</div>
+<div class="result-panel">
+<h4>🌍 Standardized Curves &amp; Applications:</h4>
+<p>• <strong>secp256k1:</strong> $y^2 = x^3 + 7$ (Bitcoin, Ethereum)</p>
+<p>• <strong>P-256 (secp256r1):</strong> NIST standard for TLS/SSL</p>
+<p>• <strong>Curve25519:</strong> Montgomery curve for high performance</p>
+<p>• <strong>Ed25519:</strong> Edwards curve for fast signatures</p>
+<p>• <strong>BLS12-381:</strong> Pairing-friendly for zero-knowledge proofs</p>
+<p>• <strong>Security Levels:</strong> 256-bit curve ≈ 128-bit symmetric security</p>
+</div>
+<div class="math-display">
+<h4>🧪 Interactive Mathematical Explorer</h4>
+<div class="control-group">
+<label>Mathematical Operation:</label>
+<select id="mathOperation" onchange="updateMathDemo()">
+<option value="point-addition">Point Addition Calculation</option>
+<option value="scalar-mult">Scalar Multiplication</option>
+<option value="discriminant">Discriminant &amp; Validity</option>
+<option value="order-estimation">Curve Order Estimation</option>
+<option value="modular-inverse">Modular Inverse Calculation</option>
+<option value="quadratic-residue">Quadratic Residue Test</option>
+</select>
+</div>
+<div id="mathDemoContent">
+<!-- Dynamic mathematical content will be inserted here -->
+</div>
+<button class="btn" onclick="executeMathOperation()" style="width: 100%;">🧮 Calculate</button>
+<div id="mathResults" style="margin-top: 15px;">
+<!-- Mathematical results will be displayed here -->
+</div>
+</div>
+</div></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="3">
+        <span class="level-tag">Bước 3 / 4 · Bài toán ECDLP</span>
+        <h1 class="info-title">Tính một chiều của phép nhân vô hướng</h1>
+        <p class="info-lead">Tính $Q = d \cdot G$ chỉ mất $O(\log d)$ phép cộng bằng phương pháp Double-and-Add, nhưng tìm ngược $d$ từ $(G, Q)$ là bài toán ECDLP cực khó.</p>
+<ul class="ex-list"><li><strong>Khóa bí mật:</strong> Số nguyên ngẫu nhiên $d \in [1, n-1]$.</li><li><strong>Khóa công khai:</strong> Điểm $Q = dG$ trên đường cong hữu hạn $E(\mathbb{F}_p)$.</li></ul>
+      </div>
+      <div class="lab-info-panel" data-lab-info="4">
+        <span class="level-tag">Bước 4 / 4 · Thực tiễn công nghiệp</span>
+        <h1 class="info-title">Các đường cong chuẩn hiện đại</h1>
+        <p class="info-lead">Hầu hết kết nối HTTPS, SSH và ví tiền điện tử ngày nay đều dựa trên ECC.</p>
+<ul class="ex-list"><li><strong>Curve25519 / Ed25519:</strong> Nhanh, an toàn trước tấn công kênh kề, chuẩn mặc định của TLS 1.3 và SSH.</li><li><strong>secp256k1:</strong> Đường cong Koblitz dùng trong Bitcoin và Ethereum.</li><li><strong>NIST P-256:</strong> Phổ biến trong chứng chỉ X.509 và phần cứng TPM/Secure Enclave.</li></ul>
+      </div>
+    </aside>
+  </main>
+
+<script>
+
         let currentCurve = { a: -3, b: 5, p: 0 }; // Default curve
         let canvas, ctx;
         let basePoint = { x: 1, y: 2.236 };
@@ -1112,190 +1011,8 @@ window.MathJax = {
         
         // Initialize the math demo
         updateMathDemo();
-    </script>
-
-<section class="video-tham-khao" aria-label="Video tham khảo">
-  <style>
-    .video-tham-khao {
-      margin: 40px auto 24px;
-      max-width: 1100px;
-      padding: 22px 26px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.38);
-      color: #fff;
-      line-height: 1.6;
-      font-size: 16px;
-    }
-    .video-tham-khao h2 { margin: 0 0 12px; font-size: 1.5rem; }
-    .video-tham-khao ul { margin: 0; padding-left: 1.2rem; }
-    .video-tham-khao li { margin: 0.55rem 0; }
-    .video-tham-khao a { color: #9cdcfe; }
-  </style>
-  <h2>Video tham khảo</h2>
-  <ul>
-    <li><a href="https://www.youtube.com/watch?v=NF1pwjL9-DE" target="_blank" rel="noopener noreferrer">Elliptic Curves - Computerphile</a> — Computerphile, English. <strong>xem trước</strong>. Watch Computerphile's elliptic-curve introduction before the curve canvas.</li>
-    <li><a href="https://www.youtube.com/watch?v=Vrx7SNnYHfI" target="_blank" rel="noopener noreferrer">Point addition on elliptic curve</a> — Trustica, English. Point addition is the group law the demo is drawing on the curve.</li>
-  </ul>
-</section>
-<script data-wk-upgrade="wave1a">
-(function () {
-  if (!window.WiredKit) return;
-  var canvas = document.getElementById("curveCanvas");
-  if (!canvas) return;
-  var scale = 50;
-
-  function toPx(x, y) {
-    return { x: canvas.width / 2 + x * scale, y: canvas.height / 2 - y * scale };
-  }
-  function toMath(px, py) {
-    return { x: (px - canvas.width / 2) / scale, y: (canvas.height / 2 - py) / scale };
-  }
-  function getAB() {
-    var a = parseFloat((document.getElementById("paramA") || {}).value);
-    var b = parseFloat((document.getElementById("paramB") || {}).value);
-    return { a: isNaN(a) ? -2 : a, b: isNaN(b) ? 2 : b };
-  }
-  function snapToCurve(x, desiredY) {
-    var ab = getAB();
-    var cx = Math.max(-5, Math.min(5, x));
-    var rhs = cx * cx * cx + ab.a * cx + ab.b;
-    if (rhs < 0) {
-      // search rightwards for nearest valid x on curve
-      for (var step = 0.05; step <= 6; step += 0.05) {
-        var tx = cx + step;
-        var r = tx * tx * tx + ab.a * tx + ab.b;
-        if (r >= 0) { cx = tx; rhs = r; break; }
-      }
-    }
-    var y = Math.sqrt(Math.max(0, rhs));
-    return { x: Math.round(cx * 100) / 100, y: Math.round((desiredY < 0 ? -y : y) * 100) / 100 };
-  }
-
-  var pPt = snapToCurve(-1.2, 1.8);
-  var qPt = snapToCurve(1.4, 1.5);
-
-  function sumPQ() {
-    var ab = getAB();
-    var dx = qPt.x - pPt.x;
-    var m;
-    if (Math.abs(dx) < 0.08) {
-      if (Math.abs(pPt.y) < 0.05) return null;
-      m = (3 * pPt.x * pPt.x + ab.a) / (2 * pPt.y);
-    } else {
-      m = (qPt.y - pPt.y) / dx;
-    }
-    var xr = m * m - pPt.x - qPt.x;
-    var yr = -(pPt.y + m * (xr - pPt.x));
-    return { x: xr, y: yr, m: m };
-  }
-
-  var challenge = WiredKit.createChallenge(document.getElementById("wk-ecc-challenge"), {
-    id: "elliptic_curve_crypto",
-    challenges: [
-      {
-        title: "Chạm giới hạn phép nhân đôi điểm 2P",
-        prompt: "Kéo điểm P trượt dọc đường cong lại sát điểm Q (|x_P − x_Q| < 0.25 và cùng nhánh y) để cát tuyến hội tụ thành tiếp tuyến.",
-        hint: "Kéo chấm cam P tiến sát chấm xanh Q trên cùng nửa trên hoặc nửa dưới của đường cong.",
-        insight: "Trong ECC, phép nhân đôi 2P chính là giới hạn của phép cộng P + Q khi Q → P: đường cát tuyến trở thành tiếp tuyến.",
-        check: function () {
-          var ok = Math.abs(pPt.x - qPt.x) < 0.25 && (pPt.y * qPt.y >= 0);
-          return { passed: ok, progress: "|x_P − x_Q| = " + Math.abs(pPt.x - qPt.x).toFixed(2) };
-        }
-      },
-      {
-        title: "Tìm cặp điểm đối nhau (P + Q = O)",
-        prompt: "Kéo P và Q sao cho có cùng hoành độ (|x_P − x_Q| < 0.2) nhưng nằm ở hai nhánh đối xứng nhau qua trục Ox (y_P · y_Q < 0).",
-        hint: "Giữ Q ở nhánh trên rồi kéo P xuống ngay bên dưới Q ở nhánh âm.",
-        insight: "Đường thẳng nối P và −P thẳng đứng nên không cắt đường cong tại điểm hữu hạn thứ 3 — tổng của chúng là điểm ở vô cực O (phần tử đơn vị).",
-        check: function () {
-          var ok = Math.abs(pPt.x - qPt.x) < 0.2 && (pPt.y * qPt.y < -0.1);
-          return { passed: ok, progress: "Δx=" + Math.abs(pPt.x - qPt.x).toFixed(2) + ", y_P·y_Q=" + (pPt.y * qPt.y).toFixed(2) };
-        }
-      }
-    ]
-  });
-
-  var dragCtrl = null;
-  function drawOverlay() {
-    var ctx = canvas.getContext("2d");
-    var P = toPx(pPt.x, pPt.y);
-    var Q = toPx(qPt.x, qPt.y);
-    var R = sumPQ();
-    ctx.save();
-    if (R && isFinite(R.x) && isFinite(R.y) && Math.abs(R.x) < 12 && Math.abs(R.y) < 12) {
-      var Rneg = toPx(R.x, -R.y);
-      var Rpx = toPx(R.x, R.y);
-      // Secant/tangent line
-      ctx.strokeStyle = "rgba(192, 101, 45, 0.72)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(P.x - (Q.x - P.x) * 2, P.y - (Q.y - P.y) * 2);
-      ctx.lineTo(Rneg.x + (Rneg.x - P.x) * 0.5, Rneg.y + (Rneg.y - P.y) * 0.5);
-      ctx.stroke();
-      // Vertical reflection dashed line
-      ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = "#18213d";
-      ctx.beginPath();
-      ctx.moveTo(Rneg.x, Rneg.y);
-      ctx.lineTo(Rpx.x, Rpx.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      WiredKit.drawHandle(ctx, Rpx.x, Rpx.y, { color: "#18213d", radius: 7, label: "P+Q(" + R.x.toFixed(1) + "," + R.y.toFixed(1) + ")" });
-    }
-    var act = dragCtrl ? dragCtrl.getActiveId() : null;
-    WiredKit.drawHandle(ctx, P.x, P.y, { color: "#c0652d", active: act === "P", label: "P(" + pPt.x.toFixed(1) + "," + pPt.y.toFixed(1) + ")" });
-    WiredKit.drawHandle(ctx, Q.x, Q.y, { color: "#1aa3a1", active: act === "Q", label: "Q(" + qPt.x.toFixed(1) + "," + qPt.y.toFixed(1) + ")" });
-    ctx.restore();
-    if (challenge) challenge.evaluate();
-  }
-
-  if (typeof drawCurve === "function") {
-    var origDrawCurve = drawCurve;
-    drawCurve = function () {
-      origDrawCurve();
-      drawOverlay();
-    };
-  }
-
-  function setAB(a, b) {
-    var elA = document.getElementById("paramA");
-    var elB = document.getElementById("paramB");
-    if (elA) elA.value = a;
-    if (elB) elB.value = b;
-    pPt = snapToCurve(pPt.x, pPt.y);
-    qPt = snapToCurve(qPt.x, qPt.y);
-    if (typeof updateCurve === "function") updateCurve();
-  }
-
-  WiredKit.createPresets(document.getElementById("wk-ecc-presets"), [
-    { label: "Đường cong chuẩn (a=-2, b=2)", apply: function () { setAB(-2, 2); } },
-    { label: "Hai thành phần (a=-3, b=1)", apply: function () { setAB(-3, 1); } },
-    { label: "Gần kỳ dị (a=-3, b=2)", apply: function () { setAB(-3, 2); } }
-  ]);
-
-  dragCtrl = WiredKit.makeDraggable(canvas, {
-    getHandles: function () {
-      return [
-        { id: "P", x: toPx(pPt.x, pPt.y).x, y: toPx(pPt.x, pPt.y).y },
-        { id: "Q", x: toPx(qPt.x, qPt.y).x, y: toPx(qPt.x, qPt.y).y }
-      ];
-    },
-    onDrag: function (h, pos) {
-      var m = toMath(pos.x, pos.y);
-      var snapped = snapToCurve(m.x, m.y);
-      if (h.id === "P") pPt = snapped;
-      else qPt = snapped;
-      if (typeof drawCurve === "function") drawCurve();
-      if (window.WiredSound) { var _r = sumPQ(); if (_r && isFinite(_r.x)) WiredSound.sonify(_r.x, -4, 4, { minGapMs: 95 }); }
-    }
-  });
-
-  setTimeout(function () { if (typeof drawCurve === "function") drawCurve(); }, 180);
-})();
+    
 </script>
-<script src="./js/sound-kit.js" data-site-nav="sound"></script>
-<script src="./js/surface3d-kit.js" data-site-nav="3d"></script>
-<script src="./js/interactive-kit.js" data-site-nav="kit"></script>
-<script src="lab-shell.js"></script>
+  <script src="lab-shell.js"></script>
 </body>
 </html>

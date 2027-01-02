@@ -1,380 +1,274 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hàm băm mật mã & SHA</title>
-    <script data-mj-inline="1">
-window.MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']],
-    displayMath: [['$$', '$$'], ['\\[', '\\]']]
-  }
-};
-</script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
-            color: #ffffff;
-            min-height: 100vh;
-            font-size: 16px;
-            line-height: 1.6;
-        }
-        
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 30px;
-            backdrop-filter: blur(10px);
-        }
-        
-        h1 {
-            text-align: center;
-            color: #38bdf8;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        }
-        
-        .demo-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 25px;
-            margin: 30px 0;
-        }
-        
-        .control-panel {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 20px;
-            border-radius: 10px;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-        }
-        
-        .control-group {
-            margin: 15px 0;
-        }
-        
-        .control-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #38bdf8;
-        }
-        
-        .control-group input, .control-group textarea, .control-group select {
-            width: 100%;
-            padding: 10px;
-            font-size: 14px;
-            border: 1px solid #0ea5e9;
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            box-sizing: border-box;
-        }
-        
-        .control-group textarea {
-            min-height: 80px;
-            font-family: 'Courier New', monospace;
-            resize: vertical;
-        }
-        
-        .btn {
-            background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-            margin: 5px;
-        }
-        
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-        
-        .btn-danger {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-        }
-        
-        .result-panel {
-            background: rgba(56, 189, 248, 0.1);
-            border: 1px solid #38bdf8;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 15px 0;
-        }
-        
-        .hash-display {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 10px 0;
-            font-family: 'Courier New', monospace;
-            border-left: 3px solid #38bdf8;
-            word-break: break-all;
-        }
-        
-        .avalanche-demo {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin: 15px 0;
-        }
-        
-        .hash-comparison {
-            background: rgba(0, 0, 0, 0.2);
-            padding: 10px;
-            border-radius: 5px;
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
-        }
-        
-        .different-bit {
-            background: #ef4444;
-            color: white;
-            padding: 1px 2px;
-            border-radius: 2px;
-        }
-        
-        .performance-chart {
-            background: rgba(0, 0, 0, 0.2);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-        }
-        
-        .progress-bar {
-            width: 100%;
-            height: 20px;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 10px;
-            overflow: hidden;
-            margin: 10px 0;
-        }
-        
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #38bdf8, #0ea5e9);
-            transition: width 0.3s ease;
-        }
-        
-        @media (max-width: 768px) {
-            .demo-grid {
-                grid-template-columns: 1fr;
-            }
-            .avalanche-demo {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hàm băm mật mã · Khám phá Mật mã học</title>
   <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
-<body>
-    <div class="container">
-        <h1>🧮 Hash Functions & SHA</h1>
+<body class="explore-lab-2pane" data-theme-key="crypto-explore-theme">
 
-<section class="pedagogical-pack" lang="vi" style="max-width:1360px;margin:18px auto 24px;">
-  <div class="theory-box">
-    <h3>Câu chuyện mở đầu: Dấu vân tay số — chỉ đổi một dấu phẩy trong hợp đồng 100 trang, mã băm biến dạng hoàn toàn!</h3>
-    <p>Hàm băm mật mã (SHA-256) nén dữ liệu bất kỳ thành chuỗi bit cố định thỏa 3 tính chất sắt đá: một chiều (preimage resistance), kháng đụng độ (collision resistance) và <strong>hiệu ứng tuyết lở</strong> (sửa 1 bit đổi ~50% bit đầu ra).</p>
-  </div>
-  <div class="concept-box">
-    <strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="aes_encryption.html">Mã hóa AES</a> → <strong>Trọng tâm: Hàm băm mật mã (SHA-256) & Hiệu ứng Tuyết lở</strong> → Mở rộng: <a href="digital_signatures.html">Chữ ký số</a>
-  </div>
-  <div class="example-box">
-    <h3>✏️ Ví dụ tính tay: Nghịch lý sinh nhật & độ khó tìm đụng độ (Collision)</h3>
-    <p>1. Với hàm băm $n = 256$ bit, không gian đầu ra là $2^{256}$.<br>2. Theo nghịch lý sinh nhật, cần xấp xỉ $2^{n/2} = 2^{128} \approx 3{,}4 \times 10^{38}$ phép thử để có 50% cơ hội gặp đụng độ — bất khả thi về mặt vật lý!</p>
-  </div>
-</section>
-
-        <div style="text-align: center; color: #bae6fd; font-size: 1.2em; margin-bottom: 30px;">
-            Cryptographic hash functions: the foundation of digital integrity and blockchain technology
-        </div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>🔧 Hash Function Demo</h3>
-                
-                <div class="control-group">
-                    <label>Hash Algorithm:</label>
-                    <select id="hashAlgorithm" onchange="updateHash()">
-                        <option value="sha256">SHA-256</option>
-                        <option value="sha1">SHA-1 (deprecated)</option>
-                        <option value="md5">MD5 (broken)</option>
-                        <option value="simple">Simple Hash (demo)</option>
-                    </select>
-                </div>
-                
-                <div class="control-group">
-                    <label>Input Message:</label>
-                    <textarea id="inputMessage" oninput="updateHash()" placeholder="Enter your message here...">Hello, World!</textarea>
-                </div>
-                
-                <button class="btn" onclick="generateRandomMessage()">🎲 Random Message</button>
-                <button class="btn" onclick="clearMessage()">🗑️ Clear</button>
-                
-                <div class="result-panel">
-                    <h4>📊 Hash Output:</h4>
-                    <div id="hashOutput" class="hash-display">Enter a message to see hash</div>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>📈 Hash Properties:</h4>
-                    <div id="hashProperties">
-                        <p>• <strong>Length:</strong> <span id="hashLength">-</span> bits</p>
-                        <p>• <strong>Hex Length:</strong> <span id="hexLength">-</span> characters</p>
-                        <p>• <strong>Security:</strong> <span id="securityLevel">-</span></p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>⚡ Avalanche Effect Demo</h3>
-                
-                <div class="control-group">
-                    <label>Original Message:</label>
-                    <input type="text" id="originalMsg" value="The quick brown fox" oninput="demonstrateAvalanche()">
-                </div>
-                
-                <div class="control-group">
-                    <label>Modified Message:</label>
-                    <input type="text" id="modifiedMsg" value="The quick brown fox." oninput="demonstrateAvalanche()">
-                </div>
-                
-                <button class="btn" onclick="introduceTypo()">🐛 Introduce Typo</button>
-                <button class="btn" onclick="changeCase()">🔄 Change Case</button>
-                
-                <div class="avalanche-demo">
-                    <div class="hash-comparison">
-                        <h5>Original Hash:</h5>
-                        <div id="originalHash">...</div>
-                    </div>
-                    
-                    <div class="hash-comparison">
-                        <h5>Modified Hash:</h5>
-                        <div id="modifiedHash">...</div>
-                    </div>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>📊 Avalanche Analysis:</h4>
-                    <div id="avalancheStats">
-                        <p>• <strong>Bits Changed:</strong> <span id="bitsChanged">-</span></p>
-                        <p>• <strong>Change Percentage:</strong> <span id="changePercentage">-</span>%</p>
-                        <p>• <strong>Good Avalanche:</strong> <span id="avalancheQuality">-</span></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>🎯 Collision Resistance Demo</h3>
-                
-                <div class="control-group">
-                    <label>Hash Bit Length (for demo):</label>
-                    <select id="collisionBits" onchange="updateCollisionDemo()">
-                        <option value="8">8 bits (256 possible hashes)</option>
-                        <option value="16">16 bits (65K possible hashes)</option>
-                        <option value="24">24 bits (16M possible hashes)</option>
-                        <option value="32">32 bits (4B possible hashes)</option>
-                    </select>
-                </div>
-                
-                <button class="btn" onclick="findCollision()">🔍 Find Collision</button>
-                <button class="btn btn-danger" onclick="stopCollisionSearch()">⏹️ Stop Search</button>
-                
-                <div class="result-panel">
-                    <h4>💥 Collision Search Results:</h4>
-                    <div id="collisionResults">Click "Find Collision" to start brute force search</div>
-                </div>
-                
-                <div class="performance-chart">
-                    <h5>Search Progress:</h5>
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="progressBar" style="width: 0%;"></div>
-                    </div>
-                    <p>Attempts: <span id="attemptCount">0</span></p>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>⛓️ Blockchain Hash Chain</h3>
-                
-                <div class="control-group">
-                    <label>Block Data:</label>
-                    <input type="text" id="blockData" value="Genesis Block" placeholder="Enter block data">
-                </div>
-                
-                <button class="btn" onclick="addBlock()">➕ Add Block</button>
-                <button class="btn" onclick="tamperBlock()">🔧 Tamper with Block 1</button>
-                <button class="btn btn-danger" onclick="resetChain()">🔄 Reset Chain</button>
-                
-                <div class="result-panel">
-                    <h4>⛓️ Blockchain:</h4>
-                    <div id="blockchainDisplay" style="max-height: 300px; overflow-y: auto;">
-                        <p>Add blocks to see the chain</p>
-                    </div>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>🔒 Chain Integrity:</h4>
-                    <div id="chainIntegrity">Chain is empty</div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="control-panel" style="margin-top: 20px;">
-            <h3>🎓 Cryptographic Hash Properties</h3>
-            
-            <div class="demo-grid">
-                <div class="result-panel">
-                    <h4>✅ Required Properties:</h4>
-                    <p>• <strong>Deterministic:</strong> Same input → Same output</p>
-                    <p>• <strong>Fixed Output:</strong> Any input → Fixed-size hash</p>
-                    <p>• <strong>Fast Computation:</strong> Efficient to compute</p>
-                    <p>• <strong>Avalanche Effect:</strong> Small change → Big difference</p>
-                    <p>• <strong>One-way:</strong> Easy to hash, hard to reverse</p>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>🛡️ Security Properties:</h4>
-                    <p>• <strong>Pre-image Resistance:</strong> Given h, hard to find m where hash(m) = h</p>
-                    <p>• <strong>Second Pre-image:</strong> Given m₁, hard to find m₂ where hash(m₁) = hash(m₂)</p>
-                    <p>• <strong>Collision Resistance:</strong> Hard to find any m₁ ≠ m₂ where hash(m₁) = hash(m₂)</p>
-                </div>
-            </div>
-            
-            <div class="result-panel">
-                <h4>🌍 Real-World Applications:</h4>
-                <div class="demo-grid">
-                    <div>
-                        <p>• <strong>Bitcoin:</strong> SHA-256 for proof-of-work</p>
-                        <p>• <strong>Git:</strong> SHA-1 for commit hashes</p>
-                        <p>• <strong>Password Storage:</strong> Salted hashes</p>
-                        <p>• <strong>Digital Signatures:</strong> Message integrity</p>
-                    </div>
-                    <div>
-                        <p>• <strong>Merkle Trees:</strong> Efficient verification</p>
-                        <p>• <strong>HMAC:</strong> Message authentication</p>
-                        <p>• <strong>Key Derivation:</strong> Password-based keys</p>
-                        <p>• <strong>Checksums:</strong> Data integrity verification</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand">
+        <span class="brand-dot"></span>
+        <span>Hàm băm mật mã</span>
+      </span>
+      <nav class="breadcrumb" aria-label="Vị trí">
+        <span>/</span>
+        <span class="crumb-current">Interactive Lab</span>
+      </nav>
     </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
 
-    <script>
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. Trực quan Hàm băm</button>
+    <button type="button" class="chip" role="tab" data-step-target="2"><span class="chip-dot blue"></span> 2. Băm & Tuyết lở</button>
+    <button type="button" class="chip" role="tab" data-step-target="3"><span class="chip-dot red"></span> 3. Kháng va chạm</button>
+    <button type="button" class="chip" role="tab" data-step-target="4"><span class="chip-dot warn"></span> 4. Chuỗi băm Blockchain</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/4</span>
+        <span id="lab-step-summary">Kéo thanh trượt hoặc sửa 1 ký tự để quan sát hiệu ứng tuyết lở (Avalanche Effect) trên mã băm.</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Kéo thanh trượt hoặc sửa 1 ký tự để quan sát hiệu ứng tuyết lở (Avalanche Effect) trên mã băm.">
+<div class="lab-card"><section class="active-explorable" style="max-width:1360px;margin:24px auto;">
+<h3>🎯 Phòng thí nghiệm Hiệu ứng Tuyết lở (Avalanche Effect — 64-bit Bit-Diff)</h3>
+<p><strong>Dự đoán → Thử nghiệm:</strong> Nếu chỉ sửa <strong>1 ký tự duy nhất</strong> trong chuỗi đầu vào, khoảng bao nhiêu phần trăm bit băm sẽ đảo chiều? (Lý thuyết hàm băm mật mã: xấp xỉ <strong>50%</strong>!)</p>
+<div class="content-layout">
+<div class="visualization-area">
+<svg id="hash-lab-svg" viewbox="0 0 640 160" width="100%"></svg>
+<div class="wk-drag-hint">✋ So sánh 2 chuỗi chỉ khác nhau 1 ký tự để kiểm chứng hiệu ứng tuyết lở (Avalanche)</div>
+<div id="wk-hash-presets"></div>
+<div id="wk-hash-challenge"></div>
+</div>
+<div class="controls-panel">
+<div class="control-group">
+<label>Chuỗi gốc (Input 1):</label>
+<input id="hl-in1" style="width:100%;padding:8px;" type="text" value="Interactive Math 2026"/>
+</div>
+<div class="control-group">
+<label>Chuỗi sửa 1 ký tự (Input 2):</label>
+<input id="hl-in2" style="width:100%;padding:8px;" type="text" value="Interactive Math 2027"/>
+</div>
+<div class="vector-info" id="hl-stats"></div>
+</div>
+</div>
+
+</section></div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="2" data-step-summary="So sánh đầu ra các hàm băm phổ biến và đo tỷ lệ bit thay đổi khi chỉnh sửa đầu vào.">
+<div class="lab-grid-2"><div class="control-panel">
+<h3>🔧 Hash Function Demo</h3>
+<div class="control-group">
+<label>Hash Algorithm:</label>
+<select id="hashAlgorithm" onchange="updateHash()">
+<option value="sha256">SHA-256</option>
+<option value="sha1">SHA-1 (deprecated)</option>
+<option value="md5">MD5 (broken)</option>
+<option value="simple">Simple Hash (demo)</option>
+</select>
+</div>
+<div class="control-group">
+<label>Input Message:</label>
+<textarea id="inputMessage" oninput="updateHash()" placeholder="Enter your message here...">Hello, World!</textarea>
+</div>
+<button class="btn" onclick="generateRandomMessage()">🎲 Random Message</button>
+<button class="btn" onclick="clearMessage()">🗑️ Clear</button>
+<div class="result-panel">
+<h4>📊 Hash Output:</h4>
+<div class="hash-display" id="hashOutput">Enter a message to see hash</div>
+</div>
+<div class="result-panel">
+<h4>📈 Hash Properties:</h4>
+<div id="hashProperties">
+<p>• <strong>Length:</strong> <span id="hashLength">-</span> bits</p>
+<p>• <strong>Hex Length:</strong> <span id="hexLength">-</span> characters</p>
+<p>• <strong>Security:</strong> <span id="securityLevel">-</span></p>
+</div>
+</div>
+</div><div class="control-panel">
+<h3>⚡ Avalanche Effect Demo</h3>
+<div class="control-group">
+<label>Original Message:</label>
+<input id="originalMsg" oninput="demonstrateAvalanche()" type="text" value="The quick brown fox"/>
+</div>
+<div class="control-group">
+<label>Modified Message:</label>
+<input id="modifiedMsg" oninput="demonstrateAvalanche()" type="text" value="The quick brown fox."/>
+</div>
+<button class="btn" onclick="introduceTypo()">🐛 Introduce Typo</button>
+<button class="btn" onclick="changeCase()">🔄 Change Case</button>
+<div class="avalanche-demo">
+<div class="hash-comparison">
+<h5>Original Hash:</h5>
+<div id="originalHash">...</div>
+</div>
+<div class="hash-comparison">
+<h5>Modified Hash:</h5>
+<div id="modifiedHash">...</div>
+</div>
+</div>
+<div class="result-panel">
+<h4>📊 Avalanche Analysis:</h4>
+<div id="avalancheStats">
+<p>• <strong>Bits Changed:</strong> <span id="bitsChanged">-</span></p>
+<p>• <strong>Change Percentage:</strong> <span id="changePercentage">-</span>%</p>
+<p>• <strong>Good Avalanche:</strong> <span id="avalancheQuality">-</span></p>
+</div>
+</div>
+</div></div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="3" data-step-summary="Thử nghiệm tìm va chạm và quan sát tác động của Nghịch lý sinh nhật (Birthday Paradox).">
+<div class="control-panel">
+<h3>🎯 Collision Resistance Demo</h3>
+<div class="control-group">
+<label>Hash Bit Length (for demo):</label>
+<select id="collisionBits" onchange="updateCollisionDemo()">
+<option value="8">8 bits (256 possible hashes)</option>
+<option value="16">16 bits (65K possible hashes)</option>
+<option value="24">24 bits (16M possible hashes)</option>
+<option value="32">32 bits (4B possible hashes)</option>
+</select>
+</div>
+<button class="btn" onclick="findCollision()">🔍 Find Collision</button>
+<button class="btn btn-danger" onclick="stopCollisionSearch()">⏹️ Stop Search</button>
+<div class="result-panel">
+<h4>💥 Collision Search Results:</h4>
+<div id="collisionResults">Click "Find Collision" to start brute force search</div>
+</div>
+<div class="performance-chart">
+<h5>Search Progress:</h5>
+<div class="progress-bar">
+<div class="progress-fill" id="progressBar" style="width: 0%;"></div>
+</div>
+<p>Attempts: <span id="attemptCount">0</span></p>
+</div>
+</div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="4" data-step-summary="Tương tác với chuỗi khối liên kết bằng mã băm — thử sửa dữ liệu một khối cũ để thấy chuỗi bị phá vỡ.">
+<div class="control-panel">
+<h3>⛓️ Blockchain Hash Chain</h3>
+<div class="control-group">
+<label>Block Data:</label>
+<input id="blockData" placeholder="Enter block data" type="text" value="Genesis Block"/>
+</div>
+<button class="btn" onclick="addBlock()">➕ Add Block</button>
+<button class="btn" onclick="tamperBlock()">🔧 Tamper with Block 1</button>
+<button class="btn btn-danger" onclick="resetChain()">🔄 Reset Chain</button>
+<div class="result-panel">
+<h4>⛓️ Blockchain:</h4>
+<div id="blockchainDisplay" style="max-height: 300px; overflow-y: auto;">
+<p>Add blocks to see the chain</p>
+</div>
+</div>
+<div class="result-panel">
+<h4>🔒 Chain Integrity:</h4>
+<div id="chainIntegrity">Chain is empty</div>
+</div>
+</div>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 4 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
+
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 4 · Trực quan</span>
+        <h1 class="info-title">Hàm băm mật mã (Hash Functions)</h1>
+        <p class="info-lead">Hàm băm nén dữ liệu kích thước bất kỳ thành một "dấu vân tay" cố định — thay đổi dù chỉ 1 bit đầu vào cũng làm khoảng 50% bit đầu ra đảo ngược.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Dấu vân tay số — chỉ đổi một dấu phẩy trong hợp đồng 100 trang, mã băm biến dạng hoàn toàn!</h2>
+<p>Hàm băm mật mã (SHA-256) nén dữ liệu bất kỳ thành chuỗi bit cố định thỏa 3 tính chất sắt đá: một chiều (preimage resistance), kháng đụng độ (collision resistance) và <strong>hiệu ứng tuyết lở</strong> (sửa 1 bit đổi ~50% bit đầu ra).</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: Nghịch lý sinh nhật &amp; độ khó tìm đụng độ (Collision)</h2>
+<p>1. Với hàm băm $n = 256$ bit, không gian đầu ra là $2^{256}$.<br/>2. Theo nghịch lý sinh nhật, cần xấp xỉ $2^{n/2} = 2^{128} \approx 3{,}4 \times 10^{38}$ phép thử để có 50% cơ hội gặp đụng độ — bất khả thi về mặt vật lý!</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="aes_encryption.html">Mã hóa AES</a> → <strong>Trọng tâm: Hàm băm mật mã (SHA-256) &amp; Hiệu ứng Tuyết lở</strong> → Mở rộng: <a href="digital_signatures.html">Chữ ký số</a>
+</div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=b4b8ktEV4Bg" target="_blank" rel="noopener noreferrer">↗ Hashing Algorithms and Security - Computerphile</a></li><li><a href="https://www.youtube.com/watch?v=DMtFhACPnTY" target="_blank" rel="noopener noreferrer">↗ SHA: Secure Hashing Algorithm - Computerphile</a></li></ul></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="2">
+        <span class="level-tag">Bước 2 / 4 · Tính chất toán học</span>
+        <h1 class="info-title">3 tính chất an toàn của hàm băm</h1>
+        <p class="info-lead">Một hàm băm mật mã đạt chuẩn phải đồng thời đảm bảo kháng tiền ảnh, kháng tiền ảnh bậc hai và kháng va chạm.</p>
+<div class="control-panel" style="margin-top: 20px;">
+<h3>🎓 Cryptographic Hash Properties</h3>
+<div class="demo-grid">
+<div class="result-panel">
+<h4>✅ Required Properties:</h4>
+<p>• <strong>Deterministic:</strong> Same input → Same output</p>
+<p>• <strong>Fixed Output:</strong> Any input → Fixed-size hash</p>
+<p>• <strong>Fast Computation:</strong> Efficient to compute</p>
+<p>• <strong>Avalanche Effect:</strong> Small change → Big difference</p>
+<p>• <strong>One-way:</strong> Easy to hash, hard to reverse</p>
+</div>
+<div class="result-panel">
+<h4>🛡️ Security Properties:</h4>
+<p>• <strong>Pre-image Resistance:</strong> Given h, hard to find m where hash(m) = h</p>
+<p>• <strong>Second Pre-image:</strong> Given m₁, hard to find m₂ where hash(m₁) = hash(m₂)</p>
+<p>• <strong>Collision Resistance:</strong> Hard to find any m₁ ≠ m₂ where hash(m₁) = hash(m₂)</p>
+</div>
+</div>
+<div class="result-panel">
+<h4>🌍 Real-World Applications:</h4>
+<div class="demo-grid">
+<div>
+<p>• <strong>Bitcoin:</strong> SHA-256 for proof-of-work</p>
+<p>• <strong>Git:</strong> SHA-1 for commit hashes</p>
+<p>• <strong>Password Storage:</strong> Salted hashes</p>
+<p>• <strong>Digital Signatures:</strong> Message integrity</p>
+</div>
+<div>
+<p>• <strong>Merkle Trees:</strong> Efficient verification</p>
+<p>• <strong>HMAC:</strong> Message authentication</p>
+<p>• <strong>Key Derivation:</strong> Password-based keys</p>
+<p>• <strong>Checksums:</strong> Data integrity verification</p>
+</div>
+</div>
+</div>
+</div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="3">
+        <span class="level-tag">Bước 3 / 4 · Tấn công va chạm</span>
+        <h1 class="info-title">Nghịch lý sinh nhật & Bài học MD5/SHA-1</h1>
+        <p class="info-lead">Nhờ nghịch lý sinh nhật, tìm một cặp va chạm $H(x_1) = H(x_2)$ chỉ tốn khoảng $2^{n/2}$ phép thử thay vì $2^n$.</p>
+<div class="fact-box warn"><strong>Cảnh báo thực tế:</strong> MD5 (128-bit) và SHA-1 (160-bit) đã bị phá va chạm thực tế. Luôn sử dụng <strong>SHA-256</strong>, <strong>SHA-3</strong> hoặc <strong>BLAKE3</strong> cho ứng dụng mới.</div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="4">
+        <span class="level-tag">Bước 4 / 4 · Ứng dụng thực tiễn</span>
+        <h1 class="info-title">Chuỗi băm, Merkle Tree & Lưu mật khẩu</h1>
+        <p class="info-lead">Khi mỗi khối chứa mã băm của khối trước đó, mọi nỗ lực sửa đổi lịch sử đều đòi hỏi tính lại toàn bộ chuỗi phía sau.</p>
+<ul class="ex-list"><li><strong>Toàn vẹn tệp & Git:</strong> Mỗi commit Git là một nút trong đồ thị băm bất biến.</li><li><strong>Lưu mật khẩu:</strong> Không dùng SHA-256 trần; dùng hàm băm chậm kèm muối như <strong>Argon2id</strong> hoặc <strong>bcrypt</strong>.</li></ul>
+      </div>
+    </aside>
+  </main>
+
+<script>
+
         let blockchain = [];
         let collisionSearch = false;
         
@@ -712,32 +606,10 @@ window.MathJax = {
                 MathJax.typesetPromise();
             }
         };
-    </script>
+    
+</script>
+<script>
 
-
-<section class="active-explorable" style="max-width:1360px;margin:24px auto;">
-  <h3>🎯 Phòng thí nghiệm Hiệu ứng Tuyết lở (Avalanche Effect — 64-bit Bit-Diff)</h3>
-  <p><strong>Dự đoán → Thử nghiệm:</strong> Nếu chỉ sửa <strong>1 ký tự duy nhất</strong> trong chuỗi đầu vào, khoảng bao nhiêu phần trăm bit băm sẽ đảo chiều? (Lý thuyết hàm băm mật mã: xấp xỉ <strong>50%</strong>!)</p>
-  <div class="content-layout">
-    <div class="visualization-area">
-      <svg id="hash-lab-svg" viewBox="0 0 640 160" width="100%" style="background:#141824;border-radius:10px;"></svg>
-<div class="wk-drag-hint">✋ So sánh 2 chuỗi chỉ khác nhau 1 ký tự để kiểm chứng hiệu ứng tuyết lở (Avalanche)</div>
-        <div id="wk-hash-presets"></div>
-        <div id="wk-hash-challenge"></div>
-    </div>
-    <div class="controls-panel">
-      <div class="control-group">
-        <label>Chuỗi gốc (Input 1):</label>
-        <input type="text" id="hl-in1" value="Interactive Math 2026" style="width:100%;padding:8px;">
-      </div>
-      <div class="control-group">
-        <label>Chuỗi sửa 1 ký tự (Input 2):</label>
-        <input type="text" id="hl-in2" value="Interactive Math 2027" style="width:100%;padding:8px;">
-      </div>
-      <div class="vector-info" id="hl-stats"></div>
-    </div>
-  </div>
-  <script>
   (function(){
     function hash64Bits(str){
       var h1=0x811c9dc5>>>0, h2=0x9e3779b9>>>0;
@@ -770,85 +642,8 @@ window.MathJax = {
     ["hl-in1","hl-in2"].forEach(function(id){ document.getElementById(id).addEventListener("input", draw); });
     draw();
   })();
-  </script>
-</section>
-
-<section class="video-tham-khao" aria-label="Video tham khảo">
-  <style>
-    .video-tham-khao {
-      margin: 40px auto 24px;
-      max-width: 1100px;
-      padding: 22px 26px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.38);
-      color: #fff;
-      line-height: 1.6;
-      font-size: 16px;
-    }
-    .video-tham-khao h2 { margin: 0 0 12px; font-size: 1.5rem; }
-    .video-tham-khao ul { margin: 0; padding-left: 1.2rem; }
-    .video-tham-khao li { margin: 0.55rem 0; }
-    .video-tham-khao a { color: #9cdcfe; }
-  </style>
-  <h2>Video tham khảo</h2>
-  <ul>
-    <li><a href="https://www.youtube.com/watch?v=b4b8ktEV4Bg" target="_blank" rel="noopener noreferrer">Hashing Algorithms and Security - Computerphile</a> — Computerphile, English. <strong>xem trước</strong>. Watch the hashing episode before the avalanche and preimage panels.</li>
-    <li><a href="https://www.youtube.com/watch?v=DMtFhACPnTY" target="_blank" rel="noopener noreferrer">SHA: Secure Hashing Algorithm - Computerphile</a> — Computerphile, English. The SHA episode is the concrete hash family the demo is illustrating.</li>
-  </ul>
-</section>
-<script data-wk-upgrade="wave1c">
-(function () {
-  if (!window.WiredKit) return;
-  var i1 = document.getElementById("hl-in1");
-  var i2 = document.getElementById("hl-in2");
-  if (!i1 || !i2) return;
-
-  function miniHashBits(s) {
-    var h = 2166136261 >>> 0;
-    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
-    return h;
-  }
-  function bitDiff(a, b) {
-    var x = (miniHashBits(a) ^ miniHashBits(b)) >>> 0, c = 0;
-    while (x) { c += x & 1; x >>>= 1; }
-    return c;
-  }
-
-  var challenge = WiredKit.createChallenge(document.getElementById("wk-hash-challenge"), {
-    id: "hash_functions_demo",
-    challenges: [{
-      title: "Tạo hiệu ứng tuyết lở từ 1 ký tự khác biệt",
-      prompt: "Nhập hai chuỗi chỉ khác đúng 1 ký tự để thấy hơn 35% số bit băm thay đổi ngẫu nhiên.",
-      hint: "Thử nút kịch bản 'Khác đúng 1 ký tự' ở trên.",
-      insight: "Hàm băm mật mã lý tưởng có tính khuếch tán mạnh: lật 1 bit đầu vào làm mỗi bit đầu ra đổi với xác suất ~50%.",
-      check: function () {
-        var d = bitDiff(i1.value, i2.value);
-        var pct = (d / 32) * 100;
-        var lenDiff = Math.abs(i1.value.length - i2.value.length);
-        return { passed: i1.value !== i2.value && lenDiff <= 1 && pct >= 35, progress: d + "/32 bit khác (" + pct.toFixed(0) + "%)" };
-      }
-    }]
-  });
-
-  function applyPair(a, b) {
-    i1.value = a; i2.value = b;
-    i1.dispatchEvent(new Event("input", { bubbles: true }));
-    i2.dispatchEvent(new Event("input", { bubbles: true }));
-    if (challenge) challenge.evaluate();
-  }
-  i1.addEventListener("input", function () { if (challenge) challenge.evaluate(); });
-  i2.addEventListener("input", function () { if (challenge) challenge.evaluate(); });
-
-  WiredKit.createPresets(document.getElementById("wk-hash-presets"), [
-    { label: "Giống hệt (0% khác)", apply: function () { applyPair("Interactive Math", "Interactive Math"); } },
-    { label: "Khác đúng 1 ký tự", apply: function () { applyPair("Interactive Math", "Interactive MatH"); } },
-    { label: "Thêm 1 dấu chấm", apply: function () { applyPair("Interactive Math", "Interactive Math."); } }
-  ]);
-})();
+  
 </script>
-<script src="./js/sound-kit.js" data-site-nav="sound"></script>
-<script src="./js/surface3d-kit.js" data-site-nav="3d"></script>
-<script src="./js/interactive-kit.js" data-site-nav="kit"></script>
-<script src="lab-shell.js"></script>
+  <script src="lab-shell.js"></script>
 </body>
 </html>

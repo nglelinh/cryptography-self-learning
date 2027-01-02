@@ -1,4 +1,4 @@
-/* Unified /explore/ Lab Shell — Theme Sync + 2-Pane Step Controller */
+/* Unified /explore/ 2-Pane Lab Shell — Theme Sync + Step Controller */
 (function () {
   var body = document.body;
   var themeKey = (body && body.getAttribute('data-theme-key')) || 'crypto-explore-theme';
@@ -18,9 +18,7 @@
       document.documentElement.removeAttribute('data-theme');
     }
     var btn = document.getElementById('lab-theme-toggle');
-    if (btn) {
-      btn.textContent = t === 'dark' ? '☀ Sáng' : '☾ Tối';
-    }
+    if (btn) btn.textContent = t === 'dark' ? '☀ Sáng' : '☾ Tối';
     try { localStorage.setItem(themeKey, t); } catch (e) {}
     document.dispatchEvent(new CustomEvent('lab-theme-change', { detail: { theme: t } }));
   }
@@ -37,7 +35,6 @@
   }
 
   function initStepper() {
-    if (!body || !body.classList.contains('explore-lab-2pane')) return;
     var chips = Array.prototype.slice.call(document.querySelectorAll('.chipbar .chip[data-step-target]'));
     var stagePanels = Array.prototype.slice.call(document.querySelectorAll('.lab-step-panel[data-lab-step]'));
     var infoPanels = Array.prototype.slice.call(document.querySelectorAll('.lab-info-panel[data-lab-info]'));
@@ -58,26 +55,22 @@
       current = stepNum;
 
       stagePanels.forEach(function (el) {
-        var s = Number(el.getAttribute('data-lab-step'));
-        el.classList.toggle('is-active', s === stepNum);
+        el.classList.toggle('is-active', Number(el.getAttribute('data-lab-step')) === stepNum);
       });
       infoPanels.forEach(function (el) {
-        var s = Number(el.getAttribute('data-lab-info'));
-        el.classList.toggle('is-active', s === stepNum);
+        el.classList.toggle('is-active', Number(el.getAttribute('data-lab-info')) === stepNum);
       });
       chips.forEach(function (ch) {
-        var s = Number(ch.getAttribute('data-step-target'));
-        ch.classList.toggle('active', s === stepNum);
-        ch.setAttribute('aria-selected', s === stepNum ? 'true' : 'false');
+        var active = Number(ch.getAttribute('data-step-target')) === stepNum;
+        ch.classList.toggle('active', active);
+        ch.setAttribute('aria-selected', active ? 'true' : 'false');
       });
 
       var activePanel = stagePanels.find(function (el) {
         return Number(el.getAttribute('data-lab-step')) === stepNum;
       });
       if (badge) badge.textContent = 'BƯỚC ' + stepNum + '/' + total;
-      if (summary && activePanel) {
-        summary.textContent = activePanel.getAttribute('data-step-summary') || '';
-      }
+      if (summary && activePanel) summary.textContent = activePanel.getAttribute('data-step-summary') || '';
       if (hint) hint.textContent = 'Bước ' + stepNum + ' / ' + total + ' · Dùng phím ← / → để chuyển bước';
       if (prevBtn) prevBtn.disabled = stepNum <= 1;
       if (nextBtn) nextBtn.disabled = stepNum >= total;
@@ -91,12 +84,11 @@
       if (window.MathJax && window.MathJax.typesetPromise) {
         window.MathJax.typesetPromise().catch(function () {});
       }
+      window.dispatchEvent(new Event('resize'));
     }
 
     chips.forEach(function (ch) {
-      ch.addEventListener('click', function () {
-        goTo(ch.getAttribute('data-step-target'));
-      });
+      ch.addEventListener('click', function () { goTo(ch.getAttribute('data-step-target')); });
     });
     if (prevBtn) prevBtn.addEventListener('click', function () { goTo(current - 1); });
     if (nextBtn) nextBtn.addEventListener('click', function () { goTo(current + 1); });
@@ -112,25 +104,7 @@
     goTo(hashMatch ? Number(hashMatch[1]) : 1, true);
   }
 
-  function injectLegacyTopbar() {
-    if (!body || body.classList.contains('explore-lab-2pane')) return;
-    if (document.querySelector('.topbar')) return;
-    var bar = document.createElement('header');
-    bar.className = 'topbar';
-    bar.innerHTML =
-      '<div class="topbar-left">' +
-        '<a class="btn" href="../../">← Trang chủ</a>' +
-        '<a class="btn" href="../">☰ Khám phá</a>' +
-        '<span class="brand"><span class="brand-dot"></span><span>' + (document.title || 'Interactive Lab') + '</span></span>' +
-      '</div>' +
-      '<div class="topbar-right">' +
-        '<button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>' +
-      '</div>';
-    body.insertBefore(bar, body.firstChild);
-  }
-
   function boot() {
-    injectLegacyTopbar();
     initTheme();
     initStepper();
   }
