@@ -72,7 +72,7 @@
         <div class="lab-step-panel is-active" data-lab-step="1"
              data-step-summary="Kéo thanh trượt bí mật a, b để kiểm chứng Alice và Bob ra cùng một khóa chung K trên kênh công khai.">
           <div class="lab-card">
-            <h3>🎯 Sơ đồ trao đổi khóa trực quan ($p = 23, g = 5$)</h3>
+            <h3>🎯 Sơ đồ trao đổi khóa trực quan — Tham số công khai: $p = 23, g = 5$</h3>
             <div class="lab-svg-wrap">
               <svg id="dh-lab-svg" viewBox="0 0 660 220" width="100%" role="img" aria-label="Sơ đồ trao đổi khóa Diffie-Hellman giữa Alice, Bob và kẻ nghe lén Eve"></svg>
             </div>
@@ -113,9 +113,9 @@
               <div class="control-group">
                 <label for="keySize">Kích thước khóa</label>
                 <select id="keySize" onchange="updateKeySize()">
-                  <option value="small">Nhỏ (minh họa)</option>
-                  <option value="1024">1024 bits</option>
-                  <option value="2048" selected>2048 bits (chuẩn)</option>
+                  <option value="small" selected>Nhỏ (tính trực tiếp trên demo)</option>
+                  <option value="1024">1024 bits (RFC 2409 — lỗi thời)</option>
+                  <option value="2048">2048 bits (RFC 3526 Group 14 — chuẩn)</option>
                   <option value="3072">3072 bits (mạnh)</option>
                 </select>
               </div>
@@ -537,40 +537,51 @@
         
         function generateParameters() {
             const keySize = document.getElementById('keySize').value;
-            
+            const analysisEl = document.getElementById('parameterAnalysis');
+
             if (keySize === 'small') {
-                // Use small primes for demonstration
-                const smallPrimes = [23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97];
-                const p = smallPrimes[Math.floor(Math.random() * smallPrimes.length)];
+                const safePrimes = [23, 47, 59, 83, 107, 167, 179, 227, 263, 347, 359, 383, 467, 479, 503, 563, 587, 719, 839, 863, 887, 983];
+                const currentP = parseInt(document.getElementById('primeP').value, 10);
+                const pool = safePrimes.filter(x => x !== currentP);
+                const p = pool[Math.floor(Math.random() * pool.length)];
                 const g = findPrimitiveRoot(p);
-                
+
                 document.getElementById('primeP').value = p;
                 document.getElementById('generatorG').value = g;
-                
                 protocolState.p = p;
                 protocolState.g = g;
+                analyzeParameters();
             } else {
-                // Use well-known safe primes for larger key sizes
-                alert(`For ${keySize}-bit keys, using RFC standard parameters (too large to display in demo)`);
-                protocolState.p = Math.pow(2, parseInt(keySize)) - 1; // Placeholder
-                protocolState.g = 2;
+                const rfcInfo = {
+                    '1024': { group: 'MODP Group 2 (RFC 2409)', digits: 309, secBits: '~80 bit (lỗi thời)', prefix: 'FFFFFFFF FFFFFFFF C90FDAA2 2168C234 ... FFFFFFFF', demoP: 359, demoG: 7 },
+                    '2048': { group: 'MODP Group 14 (RFC 3526)', digits: 617, secBits: '~112 bit (chuẩn hiện hành)', prefix: 'FFFFFFFF FFFFFFFF C90FDAA2 2168C234 ... FFFFFFFF', demoP: 479, demoG: 13 },
+                    '3072': { group: 'MODP Group 15 (RFC 3526)', digits: 925, secBits: '~128 bit (an toàn dài hạn)', prefix: 'FFFFFFFF FFFFFFFF C90FDAA2 2168C234 ... FFFFFFFF', demoP: 839, demoG: 11 }
+                }[keySize] || { group: 'RFC 3526 Group 14', digits: 617, secBits: '~112 bit', prefix: 'FFFFFFFF ... FFFFFFFF', demoP: 479, demoG: 13 };
+
+                document.getElementById('primeP').value = rfcInfo.demoP;
+                document.getElementById('generatorG').value = rfcInfo.demoG;
+                protocolState.p = rfcInfo.demoP;
+                protocolState.g = rfcInfo.demoG;
+
+                if (analysisEl) {
+                    analysisEl.innerHTML =
+                        '<p><strong>📚 Tham số công khai chuẩn ' + rfcInfo.group + ' (' + keySize + '-bit):</strong></p>' +
+                        '<p>• <strong>Số nguyên tố p (công khai):</strong> Dài ~' + rfcInfo.digits + ' chữ số thập phân (<code>0x' + rfcInfo.prefix + '</code>), phần tử sinh <code>g = 2</code>.</p>' +
+                        '<p>• <strong>Độ mạnh bảo mật:</strong> ' + rfcInfo.secBits + '.</p>' +
+                        '<p>• <strong>Giá trị đang nạp cho mô phỏng bước 3–4:</strong> dùng số nguyên tố an toàn thu nhỏ <code>p = ' + rfcInfo.demoP + ', g = ' + rfcInfo.demoG + '</code> để trình duyệt tính chính xác từng phép lũy thừa mô-đun mà không tràn số.</p>';
+                }
             }
-            
-            analyzeParameters();
         }
-        
+
         function generateWellKnownParams() {
-            // RFC 3526 Group 14 (2048-bit) parameters (truncated for demo)
+            document.getElementById('keySize').value = 'small';
             document.getElementById('primeP').value = 23;
-            document.getElementById('generatorG').value = 2;
-            
+            document.getElementById('generatorG').value = 5;
             protocolState.p = 23;
-            protocolState.g = 2;
-            
-            alert('Using simplified RFC parameters for demonstration');
+            protocolState.g = 5;
             analyzeParameters();
         }
-        
+
         function findPrimitiveRoot(p) {
             // Find a primitive root modulo p
             for (let g = 2; g < p; g++) {
@@ -1302,7 +1313,7 @@
         '<text x="556" y="182" text-anchor="middle" fill="' + ink3 + '" font-size="11">Khóa bí mật chung</text>' +
 
         '<rect x="234" y="46" width="192" height="128" rx="12" fill="' + midBg + '" stroke="' + eveC + '" stroke-width="1.5" stroke-dasharray="5 4"/>' +
-        '<text x="330" y="74" text-anchor="middle" fill="' + eveC + '" font-size="12.5" font-weight="700">KÊNH CÔNG KHAI (EVE)</text>' +
+        '<text x="330" y="74" text-anchor="middle" fill="' + eveC + '" font-size="12.5" font-weight="700">KÊNH CÔNG KHAI (p=23, g=5)</text>' +
         '<text x="330" y="102" text-anchor="middle" fill="' + goldC + '" font-size="13" font-weight="700">A = ' + A + '  ⟶</text>' +
         '<text x="330" y="128" text-anchor="middle" fill="' + goldC + '" font-size="13" font-weight="700">⟵  B = ' + B + '</text>' +
         '<text x="330" y="156" text-anchor="middle" fill="' + ink3 + '" font-size="11">Eve không biết a, b (DLP)</text>';
