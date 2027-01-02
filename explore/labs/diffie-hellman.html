@@ -1,622 +1,528 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trao đổi khóa Diffie–Hellman</title>
-    <script data-mj-inline="1">
-window.MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']],
-    displayMath: [['$$', '$$'], ['\\[', '\\]']]
-  }
-};
-</script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: linear-gradient(135deg, #1a365d 0%, #2c5282 50%, #3182ce 100%);
-            color: #ffffff;
-            min-height: 100vh;
-            font-size: 16px;
-            line-height: 1.6;
-        }
-        
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 30px;
-            backdrop-filter: blur(10px);
-        }
-        
-        h1 {
-            text-align: center;
-            color: #f7fafc;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        }
-        
-        .demo-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 25px;
-            margin: 30px 0;
-        }
-        
-        .three-column {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 20px;
-            margin: 30px 0;
-        }
-        
-        .control-panel {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 20px;
-            border-radius: 10px;
-            border: 1px solid rgba(247, 250, 252, 0.3);
-        }
-        
-        .alice-panel {
-            border-left: 4px solid #48bb78;
-        }
-        
-        .bob-panel {
-            border-left: 4px solid #ed8936;
-        }
-        
-        .eve-panel {
-            border-left: 4px solid #f56565;
-        }
-        
-        .control-group {
-            margin: 15px 0;
-        }
-        
-        .control-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #e2e8f0;
-        }
-        
-        .control-group input, .control-group select {
-            width: 100%;
-            padding: 10px;
-            font-size: 14px;
-            border: 1px solid #4a5568;
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            box-sizing: border-box;
-        }
-        
-        .btn {
-            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-            margin: 5px;
-            width: 100%;
-        }
-        
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-        
-        .btn-alice {
-            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
-        }
-        
-        .btn-bob {
-            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
-        }
-        
-        .btn-eve {
-            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
-        }
-        
-        .btn-small {
-            padding: 8px 12px;
-            font-size: 12px;
-            width: auto;
-        }
-        
-        .result-panel {
-            background: rgba(66, 153, 225, 0.1);
-            border: 1px solid #4299e1;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 15px 0;
-        }
-        
-        .result-panel.alice {
-            background: rgba(72, 187, 120, 0.1);
-            border-color: #48bb78;
-        }
-        
-        .result-panel.bob {
-            background: rgba(237, 137, 54, 0.1);
-            border-color: #ed8936;
-        }
-        
-        .result-panel.eve {
-            background: rgba(245, 101, 101, 0.1);
-            border-color: #f56565;
-        }
-        
-        .key-display {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 10px 0;
-            font-family: 'Courier New', monospace;
-            border-left: 3px solid #4299e1;
-            word-break: break-all;
-            font-size: 14px;
-        }
-        
-        .math-formula {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-            text-align: center;
-            font-family: 'Times New Roman', serif;
-        }
-        
-        .protocol-step {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 10px 0;
-            border-left: 4px solid #4299e1;
-        }
-        
-        .protocol-step h4 {
-            margin: 0 0 10px 0;
-            color: #4299e1;
-        }
-        
-        .exchange-visualization {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin: 20px 0;
-            padding: 15px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 8px;
-        }
-        
-        .participant {
-            text-align: center;
-            padding: 15px;
-            background: rgba(66, 153, 225, 0.2);
-            border-radius: 8px;
-            min-width: 120px;
-        }
-        
-        .participant.alice {
-            background: rgba(72, 187, 120, 0.2);
-        }
-        
-        .participant.bob {
-            background: rgba(237, 137, 54, 0.2);
-        }
-        
-        .arrow {
-            font-size: 24px;
-            color: #4299e1;
-            animation: pulse 2s infinite;
-        }
-        
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-        
-        .security-analysis {
-            background: rgba(245, 101, 101, 0.1);
-            border: 1px solid #f56565;
-            border-radius: 8px;
-            padding: 20px;
-            margin: 20px 0;
-        }
-        
-        .vulnerability-demo {
-            background: rgba(255, 215, 0, 0.1);
-            border: 2px dashed #ffd700;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 15px 0;
-        }
-        
-        .timeline {
-            position: relative;
-            margin: 20px 0;
-        }
-        
-        .timeline-item {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-            border-left: 4px solid #4299e1;
-            position: relative;
-        }
-        
-        .timeline-item::before {
-            content: attr(data-step);
-            position: absolute;
-            left: -15px;
-            top: 50%;
-            transform: translateY(-50%);
-            background: #4299e1;
-            color: #1a202c;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 12px;
-        }
-        
-        .progress-bar {
-            width: 100%;
-            height: 20px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            overflow: hidden;
-            margin: 10px 0;
-        }
-        
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #48bb78 0%, #4299e1 100%);
-            width: 0%;
-            transition: width 0.5s ease;
-        }
-        
-        @media (max-width: 768px) {
-            .demo-grid,
-            .three-column {
-                grid-template-columns: 1fr;
-            }
-            
-            .exchange-visualization {
-                flex-direction: column;
-                gap: 15px;
-            }
-            
-            .arrow {
-                transform: rotate(90deg);
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trao đổi khóa Diffie–Hellman · Khám phá Mật mã học</title>
   <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
-<body>
-    <div class="container">
-        <h1>🤝 Diffie-Hellman Key Exchange</h1>
+<body class="explore-lab-2pane" data-theme-key="crypto-explore-theme">
 
-<section class="pedagogical-pack" lang="vi" style="max-width:1360px;margin:18px auto 24px;">
-  <div class="theory-box">
-    <h3>Câu chuyện mở đầu: Hai người chưa từng gặp nhau thống nhất được mật khẩu chung giữa căn phòng đầy kẻ nghe lén!</h3>
-    <p>Năm 1976, Diffie và Hellman giải bài toán tưởng chừng bất khả thi của mật mã học: trao đổi khóa bí mật qua kênh công khai nhờ tính một chiều của bài toán Logarit rời rạc ($g^a \bmod p$ tính dễ nhưng tìm ngược $a$ cực khó).</p>
-  </div>
-  <div class="concept-box">
-    <strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="number_theory_foundations.html">Nền tảng Số học</a> → <strong>Trọng tâm: Trao đổi khóa Diffie–Hellman & Logarit rời rạc</strong> → Mở rộng: <a href="rsa_encryption_demo.html">Mã hóa RSA</a>
-  </div>
-  <div class="example-box">
-    <h3>✏️ Ví dụ tính tay: Với $p = 23, g = 5$, Alice chọn $a = 6$, Bob chọn $b = 15$</h3>
-    <p>1. Công khai: $A = 5^6 \bmod 23 = 8$, $B = 5^{15} \bmod 23 = 19$.<br>2. Khóa bí mật chung: Alice tính $19^6 \bmod 23 = 2$; Bob tính $8^{15} \bmod 23 = 2$ — khớp tuyệt đối!</p>
-  </div>
-</section>
-
-        <div style="text-align: center; color: #cbd5e0; font-size: 1.2em; margin-bottom: 30px;">
-            Secure key establishment over insecure channels
-        </div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>🔧 Protocol Parameters</h3>
-                
-                <div class="control-group">
-                    <label>Prime Number (p):</label>
-                    <input type="number" id="primeP" value="23" min="2" max="10000">
-                </div>
-                
-                <div class="control-group">
-                    <label>Generator (g):</label>
-                    <input type="number" id="generatorG" value="5" min="2" max="100">
-                </div>
-                
-                <div class="control-group">
-                    <label>Key Size:</label>
-                    <select id="keySize" onchange="updateKeySize()">
-                        <option value="small">Small (for demo)</option>
-                        <option value="1024">1024 bits</option>
-                        <option value="2048" selected>2048 bits</option>
-                        <option value="3072">3072 bits</option>
-                    </select>
-                </div>
-                
-                <button class="btn" onclick="generateParameters()">🎲 Generate Safe Parameters</button>
-                <button class="btn btn-small" onclick="generateWellKnownParams()">📚 Use Well-Known</button>
-                
-                <div class="math-formula">
-                    <h4>📐 Mathematical Foundation:</h4>
-                    <p>Shared Secret = g<sup>ab</sup> mod p</p>
-                    <p>Where:</p>
-                    <p>• p = large prime number</p>
-                    <p>• g = generator (primitive root)</p>
-                    <p>• a, b = private keys</p>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>🔍 Parameter Analysis:</h4>
-                    <div id="parameterAnalysis">Configure parameters to see analysis</div>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>🔄 Protocol Execution</h3>
-                
-                <div class="control-group">
-                    <label>Protocol Step:</label>
-                    <select id="protocolStep" onchange="updateProtocolInfo()">
-                        <option value="0">0. Initial Setup</option>
-                        <option value="1">1. Public Parameters</option>
-                        <option value="2">2. Private Key Generation</option>
-                        <option value="3">3. Public Key Calculation</option>
-                        <option value="4">4. Key Exchange</option>
-                        <option value="5">5. Shared Secret</option>
-                    </select>
-                </div>
-                
-                <div class="progress-bar">
-                    <div class="progress-fill" id="protocolProgress"></div>
-                </div>
-                
-                <button class="btn" onclick="executeFullProtocol()">▶️ Execute Full Protocol</button>
-                <button class="btn btn-small" onclick="stepProtocol()">👣 Step Through</button>
-                <button class="btn btn-small" onclick="resetProtocol()">🔄 Reset</button>
-                
-                <div class="exchange-visualization" id="exchangeVisualization">
-                    <div class="participant alice">
-                        <h4>👩 Alice</h4>
-                        <p>Preparing...</p>
-                    </div>
-                    <div class="arrow">⇄</div>
-                    <div class="participant bob">
-                        <h4>👨 Bob</h4>
-                        <p>Preparing...</p>
-                    </div>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>📋 Protocol Information:</h4>
-                    <div id="protocolInfo">Select a protocol step to see details</div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="three-column">
-            <div class="control-panel alice-panel">
-                <h3>👩 Alice's Side</h3>
-                
-                <div class="control-group">
-                    <label>Alice's Private Key (a):</label>
-                    <input type="number" id="alicePrivate" placeholder="Auto-generated" readonly>
-                </div>
-                
-                <div class="control-group">
-                    <label>Alice's Public Key (A):</label>
-                    <input type="text" id="alicePublic" placeholder="g^a mod p" readonly>
-                </div>
-                
-                <button class="btn btn-alice" onclick="generateAliceKeys()">🔑 Generate Alice's Keys</button>
-                <button class="btn btn-alice btn-small" onclick="calculateAliceShared()">🤝 Calculate Shared Secret</button>
-                
-                <div class="key-display">
-                    <h4>🔐 Alice's Calculations:</h4>
-                    <div id="aliceCalculations">Generate keys to see calculations</div>
-                </div>
-                
-                <div class="result-panel alice">
-                    <h4>🔒 Alice's Shared Secret:</h4>
-                    <div id="aliceSharedSecret">Complete key exchange to see shared secret</div>
-                </div>
-            </div>
-            
-            <div class="control-panel bob-panel">
-                <h3>👨 Bob's Side</h3>
-                
-                <div class="control-group">
-                    <label>Bob's Private Key (b):</label>
-                    <input type="number" id="bobPrivate" placeholder="Auto-generated" readonly>
-                </div>
-                
-                <div class="control-group">
-                    <label>Bob's Public Key (B):</label>
-                    <input type="text" id="bobPublic" placeholder="g^b mod p" readonly>
-                </div>
-                
-                <button class="btn btn-bob" onclick="generateBobKeys()">🔑 Generate Bob's Keys</button>
-                <button class="btn btn-bob btn-small" onclick="calculateBobShared()">🤝 Calculate Shared Secret</button>
-                
-                <div class="key-display">
-                    <h4>🔐 Bob's Calculations:</h4>
-                    <div id="bobCalculations">Generate keys to see calculations</div>
-                </div>
-                
-                <div class="result-panel bob">
-                    <h4>🔒 Bob's Shared Secret:</h4>
-                    <div id="bobSharedSecret">Complete key exchange to see shared secret</div>
-                </div>
-            </div>
-            
-            <div class="control-panel eve-panel">
-                <h3>🕵️ Eve's Attack</h3>
-                
-                <div class="control-group">
-                    <label>Attack Type:</label>
-                    <select id="attackType">
-                        <option value="passive">Passive Eavesdropping</option>
-                        <option value="mitm">Man-in-the-Middle</option>
-                        <option value="smallsubgroup">Small Subgroup Attack</option>
-                        <option value="discrete-log">Discrete Log Attack</option>
-                    </select>
-                </div>
-                
-                <button class="btn btn-eve" onclick="simulateAttack()">🔍 Simulate Attack</button>
-                <button class="btn btn-eve btn-small" onclick="showCountermeasures()">🛡️ Countermeasures</button>
-                
-                <div class="vulnerability-demo">
-                    <h4>⚠️ Vulnerability Analysis:</h4>
-                    <div id="vulnerabilityAnalysis">Select attack type to see analysis</div>
-                </div>
-                
-                <div class="result-panel eve">
-                    <h4>🔓 Attack Results:</h4>
-                    <div id="attackResults">Execute attack to see results</div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>🧮 Mathematical Analysis</h3>
-                
-                <div class="control-group">
-                    <label>Compute:</label>
-                    <select id="computationType">
-                        <option value="modexp">Modular Exponentiation</option>
-                        <option value="discretelog">Discrete Logarithm</option>
-                        <option value="primitive">Primitive Root Test</option>
-                        <option value="order">Element Order</option>
-                    </select>
-                </div>
-                
-                <div class="control-group">
-                    <label>Base:</label>
-                    <input type="number" id="mathBase" value="5">
-                </div>
-                
-                <div class="control-group">
-                    <label>Exponent:</label>
-                    <input type="number" id="mathExponent" value="7">
-                </div>
-                
-                <div class="control-group">
-                    <label>Modulus:</label>
-                    <input type="number" id="mathModulus" value="23">
-                </div>
-                
-                <button class="btn" onclick="performMathCalculation()">🧮 Calculate</button>
-                <button class="btn btn-small" onclick="showMathSteps()">📝 Show Steps</button>
-                
-                <div class="math-formula">
-                    <h4>🔢 Calculation Result:</h4>
-                    <div id="mathResult">Enter values and calculate</div>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>📊 Mathematical Properties:</h4>
-                    <div id="mathProperties">Perform calculation to see properties</div>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>⚡ Performance & Security</h3>
-                
-                <div class="control-group">
-                    <label>Security Level:</label>
-                    <select id="securityLevel" onchange="updateSecurityInfo()">
-                        <option value="512">512 bits (weak)</option>
-                        <option value="1024">1024 bits (legacy)</option>
-                        <option value="2048" selected>2048 bits (current)</option>
-                        <option value="3072">3072 bits (future)</option>
-                    </select>
-                </div>
-                
-                <button class="btn" onclick="benchmarkPerformance()">⚡ Benchmark</button>
-                <button class="btn btn-small" onclick="analyzeComplexity()">📊 Complexity Analysis</button>
-                
-                <div class="security-analysis">
-                    <h4>🛡️ Security Analysis:</h4>
-                    <div id="securityAnalysis">Select security level to see analysis</div>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>📈 Performance Metrics:</h4>
-                    <div id="performanceMetrics">Run benchmark to see metrics</div>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>🌍 Real-World Usage:</h4>
-                    <div id="realWorldUsage">
-                        <p>• <strong>TLS/SSL:</strong> HTTPS key exchange</p>
-                        <p>• <strong>VPNs:</strong> Secure tunnel establishment</p>
-                        <p>• <strong>SSH:</strong> Secure shell connections</p>
-                        <p>• <strong>IPSec:</strong> Network layer security</p>
-                        <p>• <strong>Signal Protocol:</strong> Messaging security</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="control-panel" style="margin-top: 20px;">
-            <h3>📚 Protocol Timeline</h3>
-            
-            <div class="timeline" id="protocolTimeline">
-                <div class="timeline-item" data-step="1">
-                    <h4>Public Parameters Agreement</h4>
-                    <p>Alice and Bob agree on public prime p and generator g</p>
-                </div>
-                
-                <div class="timeline-item" data-step="2">
-                    <h4>Private Key Generation</h4>
-                    <p>Each party generates a random private key (a for Alice, b for Bob)</p>
-                </div>
-                
-                <div class="timeline-item" data-step="3">
-                    <h4>Public Key Calculation</h4>
-                    <p>Alice computes A = g<sup>a</sup> mod p, Bob computes B = g<sup>b</sup> mod p</p>
-                </div>
-                
-                <div class="timeline-item" data-step="4">
-                    <h4>Public Key Exchange</h4>
-                    <p>Alice sends A to Bob, Bob sends B to Alice (over insecure channel)</p>
-                </div>
-                
-                <div class="timeline-item" data-step="5">
-                    <h4>Shared Secret Computation</h4>
-                    <p>Alice computes s = B<sup>a</sup> mod p, Bob computes s = A<sup>b</sup> mod p</p>
-                </div>
-                
-                <div class="timeline-item" data-step="6">
-                    <h4>Verification</h4>
-                    <p>Both parties now have the same shared secret s = g<sup>ab</sup> mod p</p>
-                </div>
-            </div>
-        </div>
+  <!-- TOPBAR (identical to /explore/) -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand">
+        <span class="brand-dot"></span>
+        <span>Trao đổi khóa Diffie–Hellman</span>
+      </span>
+      <nav class="breadcrumb" aria-label="Vị trí">
+        <span>/</span>
+        <span class="crumb-current">Interactive Lab</span>
+      </nav>
     </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
 
-    <script>
+  <!-- CHIPBAR (5 concise steps) -->
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1">
+      <span class="chip-dot"></span> 1. Trực quan $K = g^{ab} \bmod p$
+    </button>
+    <button type="button" class="chip" role="tab" data-step-target="2">
+      <span class="chip-dot"></span> 2. Tham số $(p, g)$
+    </button>
+    <button type="button" class="chip" role="tab" data-step-target="3">
+      <span class="chip-dot blue"></span> 3. Thực thi 6 bước
+    </button>
+    <button type="button" class="chip" role="tab" data-step-target="4">
+      <span class="chip-dot red"></span> 4. Alice · Bob · Eve
+    </button>
+    <button type="button" class="chip" role="tab" data-step-target="5">
+      <span class="chip-dot warn"></span> 5. Toán học &amp; Hiệu năng
+    </button>
+  </div>
+
+  <!-- 2-PANE WORKSPACE: Left = Interactive Stage | Right = Explanatory Text -->
+  <main class="workspace">
+
+    <!-- ==================== LEFT PANE: INTERACTIVE STAGE ==================== -->
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/5</span>
+        <span id="lab-step-summary">Kéo thanh trượt bí mật a, b để kiểm chứng Alice và Bob ra cùng một khóa chung K trên kênh công khai.</span>
+      </div>
+
+      <div class="stage-body">
+
+        <!-- STEP 1: Interactive Visual SVG Lab -->
+        <div class="lab-step-panel is-active" data-lab-step="1"
+             data-step-summary="Kéo thanh trượt bí mật a, b để kiểm chứng Alice và Bob ra cùng một khóa chung K trên kênh công khai.">
+          <div class="lab-card">
+            <h3>🎯 Sơ đồ trao đổi khóa trực quan ($p = 23, g = 5$)</h3>
+            <div class="lab-svg-wrap">
+              <svg id="dh-lab-svg" viewBox="0 0 660 220" width="100%" role="img" aria-label="Sơ đồ trao đổi khóa Diffie-Hellman giữa Alice, Bob và kẻ nghe lén Eve"></svg>
+            </div>
+            <div class="control-row">
+              <div class="control-group">
+                <label for="dh-a">
+                  <span>Khóa bí mật của Alice ($a$)</span>
+                  <span class="value-pill" id="dh-a-val">6</span>
+                </label>
+                <input type="range" id="dh-a" min="2" max="20" value="6">
+              </div>
+              <div class="control-group">
+                <label for="dh-b">
+                  <span>Khóa bí mật của Bob ($b$)</span>
+                  <span class="value-pill" id="dh-b-val">15</span>
+                </label>
+                <input type="range" id="dh-b" min="2" max="20" value="15">
+              </div>
+            </div>
+            <div class="vector-info" id="dh-summary"></div>
+          </div>
+        </div>
+
+        <!-- STEP 2: Protocol Parameters -->
+        <div class="lab-step-panel" data-lab-step="2"
+             data-step-summary="Cấu hình số nguyên tố p, phần tử sinh g và kích thước khóa để kiểm tra tính an toàn của tham số công khai.">
+          <div class="lab-card">
+            <h3>🔧 Thiết lập tham số công khai $(p, g)$</h3>
+            <div class="control-row">
+              <div class="control-group">
+                <label for="primeP">Số nguyên tố ($p$)</label>
+                <input type="number" id="primeP" value="23" min="2" max="10000">
+              </div>
+              <div class="control-group">
+                <label for="generatorG">Phần tử sinh ($g$)</label>
+                <input type="number" id="generatorG" value="5" min="2" max="100">
+              </div>
+              <div class="control-group">
+                <label for="keySize">Kích thước khóa</label>
+                <select id="keySize" onchange="updateKeySize()">
+                  <option value="small">Nhỏ (minh họa)</option>
+                  <option value="1024">1024 bits</option>
+                  <option value="2048" selected>2048 bits (chuẩn)</option>
+                  <option value="3072">3072 bits (mạnh)</option>
+                </select>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="generateParameters()">🎲 Tạo tham số an toàn</button>
+              <button type="button" class="btn" onclick="generateWellKnownParams()">📚 Dùng tham số chuẩn</button>
+            </div>
+            <div class="result-panel">
+              <h4>🔍 Kết quả kiểm tra tham số</h4>
+              <div id="parameterAnalysis">Cấu hình tham số để xem phân tích</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: Protocol Execution -->
+        <div class="lab-step-panel" data-lab-step="3"
+             data-step-summary="Chạy mô phỏng từng bước hoặc toàn bộ 6 giai đoạn trao đổi khóa và theo dõi tiến trình bên phải.">
+          <div class="lab-card">
+            <h3>🔄 Thực thi giao thức Diffie–Hellman</h3>
+            <div class="control-group">
+              <label for="protocolStep">Chọn giai đoạn giao thức</label>
+              <select id="protocolStep" onchange="updateProtocolInfo()">
+                <option value="0">0. Khởi tạo ban đầu</option>
+                <option value="1">1. Thống nhất tham số công khai (p, g)</option>
+                <option value="2">2. Sinh khóa bí mật (a, b)</option>
+                <option value="3">3. Tính khóa công khai (A, B)</option>
+                <option value="4">4. Trao đổi khóa công khai qua mạng</option>
+                <option value="5">5. Tính khóa bí mật chung (K)</option>
+              </select>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="protocolProgress"></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="executeFullProtocol()">▶️ Chạy toàn bộ</button>
+              <button type="button" class="btn" onclick="stepProtocol()">👣 Chạy từng bước</button>
+              <button type="button" class="btn" onclick="resetProtocol()">🔄 Đặt lại</button>
+            </div>
+            <div class="exchange-visualization" id="exchangeVisualization">
+              <div class="participant alice">
+                <h4>👩 Alice</h4>
+                <p>Đang chuẩn bị...</p>
+              </div>
+              <div class="arrow">⇄</div>
+              <div class="participant bob">
+                <h4>👨 Bob</h4>
+                <p>Đang chuẩn bị...</p>
+              </div>
+            </div>
+            <div class="result-panel">
+              <h4>📋 Chi tiết bước hiện tại</h4>
+              <div id="protocolInfo">Chọn một bước giao thức để xem chi tiết</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: Alice, Bob & Eve Attack Simulation -->
+        <div class="lab-step-panel" data-lab-step="4"
+             data-step-summary="Tự tạo khóa riêng cho Alice & Bob, tính khóa chung, rồi thử mô phỏng các kiểu tấn công của Eve.">
+          <div class="lab-grid-2" style="margin-bottom: 0.85rem;">
+            <div class="lab-card alice-card">
+              <h3>👩 Phía Alice</h3>
+              <div class="control-group">
+                <label for="alicePrivate">Khóa bí mật ($a$)</label>
+                <input type="number" id="alicePrivate" placeholder="Tự động sinh" readonly>
+              </div>
+              <div class="control-group">
+                <label for="alicePublic">Khóa công khai ($A = g^a \bmod p$)</label>
+                <input type="text" id="alicePublic" placeholder="g^a mod p" readonly>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-alice" onclick="generateAliceKeys()">🔑 Tạo khóa Alice</button>
+                <button type="button" class="btn btn-alice btn-small" onclick="calculateAliceShared()">🤝 Tính khóa chung</button>
+              </div>
+              <div class="key-display">
+                <h4>🔐 Phép tính của Alice</h4>
+                <div id="aliceCalculations">Bấm tạo khóa để xem phép tính</div>
+              </div>
+              <div class="result-panel alice">
+                <h4>🔒 Khóa chung phía Alice</h4>
+                <div id="aliceSharedSecret">Hoàn tất trao đổi để xem khóa chung</div>
+              </div>
+            </div>
+
+            <div class="lab-card bob-card">
+              <h3>👨 Phía Bob</h3>
+              <div class="control-group">
+                <label for="bobPrivate">Khóa bí mật ($b$)</label>
+                <input type="number" id="bobPrivate" placeholder="Tự động sinh" readonly>
+              </div>
+              <div class="control-group">
+                <label for="bobPublic">Khóa công khai ($B = g^b \bmod p$)</label>
+                <input type="text" id="bobPublic" placeholder="g^b mod p" readonly>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-bob" onclick="generateBobKeys()">🔑 Tạo khóa Bob</button>
+                <button type="button" class="btn btn-bob btn-small" onclick="calculateBobShared()">🤝 Tính khóa chung</button>
+              </div>
+              <div class="key-display">
+                <h4>🔐 Phép tính của Bob</h4>
+                <div id="bobCalculations">Bấm tạo khóa để xem phép tính</div>
+              </div>
+              <div class="result-panel bob">
+                <h4>🔒 Khóa chung phía Bob</h4>
+                <div id="bobSharedSecret">Hoàn tất trao đổi để xem khóa chung</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-card eve-card">
+            <h3>🕵️ Mô phỏng tấn công của Eve</h3>
+            <div class="control-group">
+              <label for="attackType">Chọn kịch bản tấn công</label>
+              <select id="attackType">
+                <option value="passive">Nghe lén thụ động (Passive Eavesdropping)</option>
+                <option value="mitm">Tấn công xen giữa (Man-in-the-Middle)</option>
+                <option value="smallsubgroup">Tấn công nhóm con nhỏ (Small Subgroup)</option>
+                <option value="discrete-log">Tấn công Logarit rời rạc (Discrete Log)</option>
+              </select>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-eve" onclick="simulateAttack()">🔍 Mô phỏng tấn công</button>
+              <button type="button" class="btn btn-small" onclick="showCountermeasures()">🛡️ Biện pháp phòng chống</button>
+            </div>
+            <div class="lab-grid-2">
+              <div class="vulnerability-demo" style="margin-top:0;">
+                <h4>⚠️ Phân tích lỗ hổng</h4>
+                <div id="vulnerabilityAnalysis">Chọn kịch bản và bấm mô phỏng</div>
+              </div>
+              <div class="result-panel eve" style="margin-top:0;">
+                <h4>🔓 Kết quả tấn công</h4>
+                <div id="attackResults">Chạy mô phỏng để xem kết quả</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 5: Mathematical Analysis & Performance Benchmark -->
+        <div class="lab-step-panel" data-lab-step="5"
+             data-step-summary="Thực hành tính lũy thừa mô-đun, logarit rời rạc, kiểm tra căn nguyên thủy và đo hiệu năng theo độ dài khóa.">
+          <div class="lab-grid-2">
+            <div class="lab-card">
+              <h3>🧮 Máy tính số học mô-đun</h3>
+              <div class="control-group">
+                <label for="computationType">Phép toán</label>
+                <select id="computationType">
+                  <option value="modexp">Lũy thừa mô-đun ($a^b \bmod m$)</option>
+                  <option value="discretelog">Logarit rời rạc (tìm $x$)</option>
+                  <option value="primitive">Kiểm tra căn nguyên thủy</option>
+                  <option value="order">Bậc của phần tử</option>
+                </select>
+              </div>
+              <div class="control-row">
+                <div class="control-group">
+                  <label for="mathBase">Cơ số</label>
+                  <input type="number" id="mathBase" value="5">
+                </div>
+                <div class="control-group">
+                  <label for="mathExponent">Số mũ / Đích</label>
+                  <input type="number" id="mathExponent" value="7">
+                </div>
+                <div class="control-group">
+                  <label for="mathModulus">Mô-đun ($p$)</label>
+                  <input type="number" id="mathModulus" value="23">
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" onclick="performMathCalculation()">🧮 Tính toán</button>
+                <button type="button" class="btn btn-small" onclick="showMathSteps()">📝 Xem từng bước</button>
+              </div>
+              <div class="math-formula">
+                <h4>🔢 Kết quả tính toán</h4>
+                <div id="mathResult">Nhập giá trị và bấm Tính toán</div>
+              </div>
+              <div class="result-panel">
+                <h4>📊 Tính chất toán học</h4>
+                <div id="mathProperties">Thực hiện phép tính để xem tính chất</div>
+              </div>
+            </div>
+
+            <div class="lab-card">
+              <h3>⚡ Đánh giá hiệu năng &amp; bảo mật</h3>
+              <div class="control-group">
+                <label for="securityLevel">Mức bảo mật</label>
+                <select id="securityLevel" onchange="updateSecurityInfo()">
+                  <option value="512">512 bits (yếu — đã phá được)</option>
+                  <option value="1024">1024 bits (lỗi thời)</option>
+                  <option value="2048" selected>2048 bits (chuẩn hiện tại)</option>
+                  <option value="3072">3072 bits (dài hạn)</option>
+                </select>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" onclick="benchmarkPerformance()">⚡ Chạy Benchmark</button>
+                <button type="button" class="btn btn-small" onclick="analyzeComplexity()">📊 Phân tích độ phức tạp</button>
+              </div>
+              <div class="security-analysis">
+                <h4>🛡️ Đánh giá bảo mật</h4>
+                <div id="securityAnalysis">Chọn mức bảo mật để xem phân tích</div>
+              </div>
+              <div class="result-panel">
+                <h4>📈 Thông số hiệu năng</h4>
+                <div id="performanceMetrics">Chạy Benchmark để đo tốc độ</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /.stage-body -->
+
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 5 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
+
+    <!-- ==================== RIGHT PANE: EXPLANATORY TEXT ==================== -->
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+
+      <!-- INFO STEP 1 -->
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 5 · Trực quan</span>
+        <h1 class="info-title">Trao đổi khóa Diffie–Hellman</h1>
+        <p class="info-lead">
+          Năm 1976, Whitfield Diffie và Martin Hellman giải bài toán tưởng chừng bất khả thi của mật mã học: hai người chưa từng gặp nhau vẫn thống nhất được một mật khẩu bí mật chung ngay giữa căn phòng đầy kẻ nghe lén.
+        </p>
+
+        <div class="info-sec">
+          <h2>Ý tưởng cốt lõi</h2>
+          <p>
+            Giao thức dựa vào tính <strong>một chiều</strong> của phép lũy thừa mô-đun: tính $A = g^a \bmod p$ rất nhanh, nhưng chỉ biết $(p, g, A)$ mà tìm ngược lại số mũ $a$ (<strong>bài toán Logarit rời rạc — DLP</strong>) lại cực kỳ khó khi $p$ đủ lớn.
+          </p>
+        </div>
+
+        <div class="info-sec">
+          <h2>✏️ Ví dụ tính tay ($p = 23, g = 5$)</h2>
+          <ul class="ex-list">
+            <li><strong>1. Chọn bí mật:</strong> Alice chọn $a = 6$; Bob chọn $b = 15$ (không bao giờ gửi đi).</li>
+            <li><strong>2. Gửi công khai:</strong> Alice gửi $A = 5^6 \bmod 23 = 8$; Bob gửi $B = 5^{15} \bmod 23 = 19$.</li>
+            <li><strong>3. Khóa bí mật chung:</strong> Alice tính $K = 19^6 \bmod 23 = 2$; Bob tính $K = 8^{15} \bmod 23 = 2$ — khớp tuyệt đối!</li>
+          </ul>
+        </div>
+
+        <div class="fact-box accent">
+          <strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng Số học mô-đun → <strong>Diffie–Hellman &amp; Logarit rời rạc</strong> → Mã hóa RSA &amp; TLS 1.3 (ECDHE).
+        </div>
+
+        <div class="info-sec">
+          <h2>🎬 Video tham khảo</h2>
+          <ul class="lesson-links">
+            <li><a href="https://www.youtube.com/watch?v=NmM9HA2MQGI" target="_blank" rel="noopener noreferrer">↗ Secret Key Exchange (Diffie–Hellman) — Computerphile</a></li>
+            <li><a href="https://www.youtube.com/watch?v=Yjrfm_oRO0w" target="_blank" rel="noopener noreferrer">↗ Diffie–Hellman: The Mathematics Bit — Computerphile</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- INFO STEP 2 -->
+      <div class="lab-info-panel" data-lab-info="2">
+        <span class="level-tag">Bước 2 / 5 · Tham số công khai</span>
+        <h1 class="info-title">Số nguyên tố $p$ &amp; Phần tử sinh $g$</h1>
+        <p class="info-lead">
+          Mọi phiên trao đổi Diffie–Hellman đều bắt đầu bằng hai số công khai $(p, g)$. Chọn sai tham số có thể khiến toàn bộ khóa bị phá trong tích tắc.
+        </p>
+
+        <div class="info-sec">
+          <h2>Nền tảng toán học</h2>
+          <p>
+            Khóa chung thỏa đẳng thức lũy thừa giao hoán trong nhóm nhân $\mathbb{Z}_p^*$:
+          </p>
+          <p style="text-align:center;font-family:var(--font-mono);">
+            $$K = B^a \bmod p = (g^b)^a \bmod p = g^{ab} \bmod p = A^b \bmod p$$
+          </p>
+        </div>
+
+        <div class="info-sec">
+          <h2>Tiêu chuẩn chọn tham số an toàn</h2>
+          <ul class="ex-list">
+            <li><strong>Số nguyên tố an toàn (Safe Prime):</strong> $p = 2q + 1$ với $q$ cũng là số nguyên tố, giúp tránh tấn công phân tích nhóm con nhỏ (Pohlig–Hellman).</li>
+            <li><strong>Căn nguyên thủy (Primitive Root):</strong> Phần tử sinh $g$ cần sinh ra toàn bộ nhóm $\mathbb{Z}_p^*$ (hoặc nhóm con cấp nguyên tố lớn $q$) để không gian khóa đạt tối đa.</li>
+            <li><strong>Tham số chuẩn RFC 3526:</strong> Trong thực tế, hệ thống dùng các nhóm MODP đã được kiểm định thay vì tự sinh ngẫu nhiên.</li>
+          </ul>
+        </div>
+
+        <div class="fact-box">
+          <strong>Mẹo thử nghiệm:</strong> Hãy thử nhập một hợp số như $p = 24$ ở khung bên trái để xem công cụ cảnh báo lý do vì sao $p$ bắt buộc phải là số nguyên tố.
+        </div>
+      </div>
+
+      <!-- INFO STEP 3 -->
+      <div class="lab-info-panel" data-lab-info="3">
+        <span class="level-tag">Bước 3 / 5 · Luồng giao thức</span>
+        <h1 class="info-title">Tiến trình 6 bước trao đổi khóa</h1>
+        <p class="info-lead">
+          Bấm <strong>Chạy từng bước</strong> hoặc <strong>Chạy toàn bộ</strong> ở khung bên trái — dòng thời gian dưới đây sẽ tự động sáng theo đúng giai đoạn đang thực thi.
+        </p>
+
+        <div class="timeline" id="protocolTimeline">
+          <div class="timeline-item" data-step="1">
+            <h4>1. Thống nhất tham số công khai</h4>
+            <p>Alice và Bob công khai chọn chung số nguyên tố $p$ và phần tử sinh $g$.</p>
+          </div>
+          <div class="timeline-item" data-step="2">
+            <h4>2. Sinh khóa bí mật</h4>
+            <p>Mỗi bên tự chọn ngẫu nhiên khóa riêng ($a$ cho Alice, $b$ cho Bob) và giữ kín.</p>
+          </div>
+          <div class="timeline-item" data-step="3">
+            <h4>3. Tính khóa công khai</h4>
+            <p>Alice tính $A = g^a \bmod p$; Bob tính $B = g^b \bmod p$.</p>
+          </div>
+          <div class="timeline-item" data-step="4">
+            <h4>4. Trao đổi qua kênh công khai</h4>
+            <p>Alice gửi $A$ cho Bob, Bob gửi $B$ cho Alice ngay trên đường truyền có kẻ nghe lén.</p>
+          </div>
+          <div class="timeline-item" data-step="5">
+            <h4>5. Tính khóa bí mật chung</h4>
+            <p>Alice tính $s = B^a \bmod p$; Bob tính $s = A^b \bmod p$.</p>
+          </div>
+          <div class="timeline-item" data-step="6">
+            <h4>6. Xác nhận khớp khóa</h4>
+            <p>Cả hai thu được cùng giá trị $s = g^{ab} \bmod p$ để làm khóa mã hóa đối xứng (như AES).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- INFO STEP 4 -->
+      <div class="lab-info-panel" data-lab-info="4">
+        <span class="level-tag">Bước 4 / 5 · Bảo mật &amp; Tấn công</span>
+        <h1 class="info-title">Alice, Bob &amp; Lỗ hổng Man-in-the-Middle</h1>
+        <p class="info-lead">
+          Diffie–Hellman thuần túy chống rất tốt kẻ nghe lén thụ động, nhưng lại <strong>không tự xác thực danh tính</strong> của người gửi.
+        </p>
+
+        <div class="info-sec">
+          <h2>So sánh 2 nhóm tấn công chính</h2>
+          <ul class="ex-list">
+            <li><strong>Nghe lén thụ động (Passive):</strong> Eve chỉ chép lại $(p, g, A, B)$. Nếu không giải được Logarit rời rạc, Eve bất lực trước khóa chung $K$.</li>
+            <li><strong>Xen giữa chủ động (MitM):</strong> Eve chặn $A$ và $B$, thay bằng $E = g^e \bmod p$ của mình. Kết quả: Eve thiết lập khóa $K_1$ với Alice và $K_2$ với Bob, đọc trộm toàn bộ tin nhắn!</li>
+            <li><strong>Nhóm con nhỏ (Small Subgroup):</strong> Nếu $p-1$ có ước nhỏ, Eve ép khóa rơi vào tập giá trị ít phần tử để vét cạn.</li>
+          </ul>
+        </div>
+
+        <div class="fact-box warn">
+          <strong>🛡️ Cách phòng chống trong thực tế:</strong> Kết hợp Diffie–Hellman với <strong>chữ ký số</strong> và <strong>chứng chỉ số (PKI / X.509)</strong> — đó chính là cơ chế Authenticated ECDHE trong giao thức HTTPS (TLS 1.3).
+        </div>
+      </div>
+
+      <!-- INFO STEP 5 -->
+      <div class="lab-info-panel" data-lab-info="5">
+        <span class="level-tag">Bước 5 / 5 · Toán học &amp; Thực tiễn</span>
+        <h1 class="info-title">Độ phức tạp &amp; Ứng dụng thực tế</h1>
+        <p class="info-lead">
+          Phép lũy thừa mô-đun chạy trong thời gian đa thức $O(\log e)$ nhờ thuật toán <em>bình phương và nhân</em>, trong khi thuật toán tốt nhất phá DLP (Number Field Sieve) vẫn là dưới-hàm-mũ.
+        </p>
+
+        <div class="info-sec">
+          <h2>So sánh độ mạnh khóa</h2>
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Khóa DH</th>
+                <th>Tương đương ECDH</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>512-bit</td>
+                <td>—</td>
+                <td>Không an toàn (Logjam)</td>
+              </tr>
+              <tr>
+                <td>1024-bit</td>
+                <td>160-bit</td>
+                <td>Lỗi thời, không khuyến nghị</td>
+              </tr>
+              <tr>
+                <td>2048-bit</td>
+                <td>224–256-bit</td>
+                <td>Chuẩn hiện hành (~112 bit)</td>
+              </tr>
+              <tr>
+                <td>3072-bit</td>
+                <td>256-bit</td>
+                <td>Dài hạn (~128 bit)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-sec">
+          <h2>🌍 Ứng dụng ngoài đời thực</h2>
+          <div id="realWorldUsage">
+            <ul class="ex-list">
+              <li><strong>TLS 1.3 / HTTPS:</strong> Thiết lập khóa phiên tạm thời (ECDHE) đảm bảo <em>Perfect Forward Secrecy</em>.</li>
+              <li><strong>SSH &amp; VPN (IPSec / WireGuard):</strong> Thương lượng khóa đường hầm bảo mật.</li>
+              <li><strong>Signal Protocol:</strong> Cơ chế X3DH &amp; Double Ratchet bảo vệ tin nhắn đầu-cuối.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <script>
+
         let protocolState = {
             step: 0,
             p: 23,
@@ -1314,92 +1220,104 @@ window.MathJax = {
                 MathJax.typesetPromise();
             }
         };
-    </script>
+    
 
+        // Sync right-pane #protocolTimeline highlighting with current protocolStep
+        function syncProtocolTimeline() {
+            var stepEl = document.getElementById('protocolStep');
+            if (!stepEl) return;
+            var cur = parseInt(stepEl.value, 10) || 0;
+            var items = document.querySelectorAll('#protocolTimeline .timeline-item');
+            items.forEach(function(item) {
+                var n = parseInt(item.getAttribute('data-step'), 10) || 0;
+                item.classList.toggle('is-current', n === cur || (cur === 5 && n === 6));
+                item.classList.toggle('is-done', n < cur);
+            });
+        }
+        (function hookTimeline() {
+            var origUpdate = window.updateProtocolInfo;
+            if (typeof origUpdate === 'function') {
+                window.updateProtocolInfo = function() {
+                    var res = origUpdate.apply(this, arguments);
+                    syncProtocolTimeline();
+                    return res;
+                };
+            }
+            var origReset = window.resetProtocol;
+            if (typeof origReset === 'function') {
+                window.resetProtocol = function() {
+                    var res = origReset.apply(this, arguments);
+                    syncProtocolTimeline();
+                    return res;
+                };
+            }
+            setTimeout(syncProtocolTimeline, 120);
+        })();
 
-<section class="active-explorable" style="max-width:1360px;margin:24px auto;">
-  <h3>🎯 Phòng thí nghiệm Diffie-Hellman: Trao đổi khóa trên kênh công khai</h3>
-  <p><strong>Dự đoán → Thử nghiệm:</strong> Kẻ nghe lén Eve biết công khai <code>p, g, A = gᵃ mod p, B = gᵇ mod p</code>. Hãy thay đổi khóa bí mật <code>a</code> của Alice và <code>b</code> của Bob để kiểm chứng cả hai đều tính ra đúng cùng một khóa chung <code>K = Bᵃ mod p = Aᵇ mod p</code>!</p>
-  <div class="content-layout">
-    <div class="visualization-area">
-      <svg id="dh-lab-svg" viewBox="0 0 660 220" width="100%" style="background:#141824;border-radius:10px;"></svg>
-    </div>
-    <div class="controls-panel">
-      <div class="control-group">
-        <label>Số nguyên tố p = 23, sinh g = 5 (công khai)</label>
-      </div>
-      <div class="control-group">
-        <label>Bí mật Alice (a): <span class="value-display" id="dh-a-val">6</span></label>
-        <input type="range" id="dh-a" min="2" max="20" value="6">
-      </div>
-      <div class="control-group">
-        <label>Bí mật Bob (b): <span class="value-display" id="dh-b-val">15</span></label>
-        <input type="range" id="dh-b" min="2" max="20" value="15">
-      </div>
-      <div class="vector-info" id="dh-summary"></div>
-    </div>
-  </div>
+  </script>
+
+  <!-- Step 1 Interactive SVG Engine (theme-aware Light/Dark) -->
   <script>
-  (function(){
-    function modpow(b, e, m){ var r=1; b%=m; while(e>0){ if(e&1) r=(r*b)%m; b=(b*b)%m; e>>=1; } return r; }
-    function draw(){
-      var p=23, g=5, a=+document.getElementById("dh-a").value, b=+document.getElementById("dh-b").value;
-      document.getElementById("dh-a-val").textContent = a;
-      document.getElementById("dh-b-val").textContent = b;
-      var A=modpow(g,a,p), B=modpow(g,b,p), Ka=modpow(B,a,p), Kb=modpow(A,b,p);
-      document.getElementById("dh-lab-svg").innerHTML =
-        '<rect x="18" y="24" width="170" height="172" rx="10" fill="#1e293b" stroke="#1aa3a1" stroke-width="2"/>' +
-        '<text x="103" y="52" text-anchor="middle" fill="#1aa3a1" font-size="15" font-weight="700">ALICE</text>' +
-        '<text x="103" y="82" text-anchor="middle" fill="#cbd5e1" font-size="13">Bí mật a = '+a+'</text>' +
-        '<text x="103" y="112" text-anchor="middle" fill="#f5c542" font-size="13">Gửi A = 5^'+a+' mod 23 = '+A+'</text>' +
-        '<text x="103" y="160" text-anchor="middle" fill="#6bd68a" font-size="14" font-weight="700">K = '+B+'^'+a+' mod 23 = '+Ka+'</text>' +
-        '<rect x="472" y="24" width="170" height="172" rx="10" fill="#1e293b" stroke="#c0652d" stroke-width="2"/>' +
-        '<text x="557" y="52" text-anchor="middle" fill="#e07a3f" font-size="15" font-weight="700">BOB</text>' +
-        '<text x="557" y="82" text-anchor="middle" fill="#cbd5e1" font-size="13">Bí mật b = '+b+'</text>' +
-        '<text x="557" y="112" text-anchor="middle" fill="#f5c542" font-size="13">Gửi B = 5^'+b+' mod 23 = '+B+'</text>' +
-        '<text x="557" y="160" text-anchor="middle" fill="#6bd68a" font-size="14" font-weight="700">K = '+A+'^'+b+' mod 23 = '+Kb+'</text>' +
-        '<rect x="242" y="52" width="176" height="114" rx="10" fill="#0f172a" stroke="#64748b" stroke-dasharray="4 3"/>' +
-        '<text x="330" y="78" text-anchor="middle" fill="#ff6b6b" font-size="13" font-weight="700">KÊNH CÔNG KHAI (EVE)</text>' +
-        '<text x="330" y="106" text-anchor="middle" fill="#f5c542" font-size="13">A = '+A+'  →</text>' +
-        '<text x="330" y="130" text-anchor="middle" fill="#f5c542" font-size="13">←  B = '+B+'</text>' +
-        '<text x="330" y="152" text-anchor="middle" fill="#94a3b8" font-size="11">Khó tìm a, b (Log rời rạc)</text>';
-      document.getElementById("dh-summary").textContent = "Khóa bí mật chung khớp 100%: K = " + Ka + " (Eve chỉ thấy p=23, g=5, A=" + A + ", B=" + B + ").";
+  (function () {
+    function modpow(b, e, m) {
+      var r = 1; b %= m;
+      while (e > 0) { if (e & 1) r = (r * b) % m; b = (b * b) % m; e >>= 1; }
+      return r;
     }
-    ["dh-a","dh-b"].forEach(function(id){ document.getElementById(id).addEventListener("input", draw); });
+    function draw() {
+      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var cardBg = isDark ? '#0f1720' : '#ffffff';
+      var midBg  = isDark ? '#16212e' : '#f8fafc';
+      var ink    = isDark ? '#e2e8f0' : '#0f172a';
+      var ink2   = isDark ? '#cbd5e1' : '#334155';
+      var ink3   = isDark ? '#94a3b8' : '#64748b';
+      var aliceC = isDark ? '#34d399' : '#047857';
+      var bobC   = isDark ? '#60a5fa' : '#2563eb';
+      var eveC   = isDark ? '#f87171' : '#dc2626';
+      var goldC  = isDark ? '#fbbf24' : '#b45309';
+
+      var p = 23, g = 5;
+      var a = +document.getElementById('dh-a').value;
+      var b = +document.getElementById('dh-b').value;
+      document.getElementById('dh-a-val').textContent = a;
+      document.getElementById('dh-b-val').textContent = b;
+      var A = modpow(g, a, p), B = modpow(g, b, p);
+      var Ka = modpow(B, a, p), Kb = modpow(A, b, p);
+
+      document.getElementById('dh-lab-svg').innerHTML =
+        '<rect x="16" y="20" width="176" height="180" rx="12" fill="' + cardBg + '" stroke="' + aliceC + '" stroke-width="2"/>' +
+        '<text x="104" y="48" text-anchor="middle" fill="' + aliceC + '" font-size="15" font-weight="700">ALICE</text>' +
+        '<text x="104" y="80" text-anchor="middle" fill="' + ink2 + '" font-size="13">Bí mật a = ' + a + '</text>' +
+        '<text x="104" y="110" text-anchor="middle" fill="' + goldC + '" font-size="12.5" font-weight="600">Gửi A = 5^' + a + ' mod 23 = ' + A + '</text>' +
+        '<line x1="36" y1="132" x2="172" y2="132" stroke="' + ink3 + '" stroke-opacity="0.3"/>' +
+        '<text x="104" y="160" text-anchor="middle" fill="' + aliceC + '" font-size="13.5" font-weight="700">K = ' + B + '^' + a + ' mod 23 = ' + Ka + '</text>' +
+        '<text x="104" y="182" text-anchor="middle" fill="' + ink3 + '" font-size="11">Khóa bí mật chung</text>' +
+
+        '<rect x="468" y="20" width="176" height="180" rx="12" fill="' + cardBg + '" stroke="' + bobC + '" stroke-width="2"/>' +
+        '<text x="556" y="48" text-anchor="middle" fill="' + bobC + '" font-size="15" font-weight="700">BOB</text>' +
+        '<text x="556" y="80" text-anchor="middle" fill="' + ink2 + '" font-size="13">Bí mật b = ' + b + '</text>' +
+        '<text x="556" y="110" text-anchor="middle" fill="' + goldC + '" font-size="12.5" font-weight="600">Gửi B = 5^' + b + ' mod 23 = ' + B + '</text>' +
+        '<line x1="488" y1="132" x2="624" y2="132" stroke="' + ink3 + '" stroke-opacity="0.3"/>' +
+        '<text x="556" y="160" text-anchor="middle" fill="' + bobC + '" font-size="13.5" font-weight="700">K = ' + A + '^' + b + ' mod 23 = ' + Kb + '</text>' +
+        '<text x="556" y="182" text-anchor="middle" fill="' + ink3 + '" font-size="11">Khóa bí mật chung</text>' +
+
+        '<rect x="234" y="46" width="192" height="128" rx="12" fill="' + midBg + '" stroke="' + eveC + '" stroke-width="1.5" stroke-dasharray="5 4"/>' +
+        '<text x="330" y="74" text-anchor="middle" fill="' + eveC + '" font-size="12.5" font-weight="700">KÊNH CÔNG KHAI (EVE)</text>' +
+        '<text x="330" y="102" text-anchor="middle" fill="' + goldC + '" font-size="13" font-weight="700">A = ' + A + '  ⟶</text>' +
+        '<text x="330" y="128" text-anchor="middle" fill="' + goldC + '" font-size="13" font-weight="700">⟵  B = ' + B + '</text>' +
+        '<text x="330" y="156" text-anchor="middle" fill="' + ink3 + '" font-size="11">Eve không biết a, b (DLP)</text>';
+
+      document.getElementById('dh-summary').textContent =
+        '✓ Khóa bí mật chung khớp 100%: K = ' + Ka + ' (Eve chỉ thấy p = 23, g = 5, A = ' + A + ', B = ' + B + ').';
+    }
+    ['dh-a', 'dh-b'].forEach(function (id) {
+      document.getElementById(id).addEventListener('input', draw);
+    });
+    document.addEventListener('lab-theme-change', draw);
     draw();
   })();
   </script>
-</section>
 
-<section class="video-tham-khao" aria-label="Video tham khảo">
-  <style>
-    .video-tham-khao {
-      margin: 40px auto 24px;
-      max-width: 1100px;
-      padding: 22px 26px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.38);
-      color: #fff;
-      line-height: 1.6;
-      font-size: 16px;
-    }
-    .video-tham-khao h2 { margin: 0 0 12px; font-size: 1.5rem; }
-    .video-tham-khao ul { margin: 0; padding-left: 1.2rem; }
-    .video-tham-khao li { margin: 0.55rem 0; }
-    .video-tham-khao a { color: #9cdcfe; }
-  </style>
-  <h2>Video tham khảo</h2>
-  <ul>
-    <li><a href="https://www.youtube.com/watch?v=NmM9HA2MQGI" target="_blank" rel="noopener noreferrer">Secret Key Exchange (Diffie-Hellman) - Computerphile</a> — Computerphile, English. <strong>xem trước</strong>. Watch the secret-key-exchange episode before the color-mixing or numeric demo.</li>
-    <li><a href="https://www.youtube.com/watch?v=Yjrfm_oRO0w" target="_blank" rel="noopener noreferrer">Diffie Hellman -the Mathematics bit- Computerphile</a> — Computerphile, English. The mathematics follow-up is the discrete-log step the page computes.</li>
-  </ul>
-</section>
-<script data-wk-upgrade="wave3">
-(function(){ if(window.WiredKit && window.WiredKit.mountAutoLab){ window.addEventListener("DOMContentLoaded", function(){ setTimeout(function(){ WiredKit.mountAutoLab({"id": "diffie_hellman", "primaryId": "primeP", "primaryLabel": "primeP", "selectId": "keySize", "hint": "⚡ Quét nhanh tham số bằng thanh tua (Space / ← / →) hoặc thử các kịch bản biên bên dưới", "insightHigh": "Tăng kích thước tham số mật mã làm không gian khóa bùng nổ theo hàm mũ, đẩy chi phí tấn công vét cạn vượt xa khả năng tính toán.", "insightLow": "Dùng tham số nhỏ là cách an toàn để tự tay kiểm chứng từng bước toán học trước khi nâng lên kích thước chuẩn thực tế."}); }, 180); }); if(document.readyState !== "loading"){ setTimeout(function(){ WiredKit.mountAutoLab({"id": "diffie_hellman", "primaryId": "primeP", "primaryLabel": "primeP", "selectId": "keySize", "hint": "⚡ Quét nhanh tham số bằng thanh tua (Space / ← / →) hoặc thử các kịch bản biên bên dưới", "insightHigh": "Tăng kích thước tham số mật mã làm không gian khóa bùng nổ theo hàm mũ, đẩy chi phí tấn công vét cạn vượt xa khả năng tính toán.", "insightLow": "Dùng tham số nhỏ là cách an toàn để tự tay kiểm chứng từng bước toán học trước khi nâng lên kích thước chuẩn thực tế."}); }, 180); } } })();
-</script>
-<script src="./js/sound-kit.js" data-site-nav="sound"></script>
-<script src="./js/surface3d-kit.js" data-site-nav="3d"></script>
-<script src="./js/interactive-kit.js" data-site-nav="kit"></script>
-<script src="lab-shell.js"></script>
+  <script src="lab-shell.js"></script>
 </body>
 </html>
