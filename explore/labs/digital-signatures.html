@@ -1,327 +1,165 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Chữ ký số & Xác thực</title>
-    <script data-mj-inline="1">
-window.MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']],
-    displayMath: [['$$', '$$'], ['\\[', '\\]']]
-  }
-};
-</script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: linear-gradient(135deg, #1a202c 0%, #2d3748 50%, #4a5568 100%);
-            color: #ffffff;
-            min-height: 100vh;
-            font-size: 16px;
-            line-height: 1.6;
-        }
-        
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 30px;
-            backdrop-filter: blur(10px);
-        }
-        
-        h1 {
-            text-align: center;
-            color: #f7fafc;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        }
-        
-        .demo-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 25px;
-            margin: 30px 0;
-        }
-        
-        .control-panel {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 20px;
-            border-radius: 10px;
-            border: 1px solid rgba(247, 250, 252, 0.3);
-        }
-        
-        .control-group {
-            margin: 15px 0;
-        }
-        
-        .control-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #e2e8f0;
-        }
-        
-        .control-group input, .control-group textarea, .control-group select {
-            width: 100%;
-            padding: 10px;
-            font-size: 14px;
-            border: 1px solid #4a5568;
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            box-sizing: border-box;
-        }
-        
-        .control-group textarea {
-            min-height: 100px;
-            font-family: 'Courier New', monospace;
-            resize: vertical;
-        }
-        
-        .btn {
-            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-            margin: 5px;
-        }
-        
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
-        }
-        
-        .btn-danger {
-            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
-        }
-        
-        .btn-warning {
-            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
-        }
-        
-        .result-panel {
-            background: rgba(72, 187, 120, 0.1);
-            border: 1px solid #48bb78;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 15px 0;
-        }
-        
-        .signature-display {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 10px 0;
-            font-family: 'Courier New', monospace;
-            border-left: 3px solid #48bb78;
-            word-break: break-all;
-        }
-        
-        .key-display {
-            background: rgba(66, 153, 225, 0.1);
-            border: 1px solid #4299e1;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 15px 0;
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
-        }
-        
-        .verification-result {
-            background: rgba(245, 101, 101, 0.1);
-            border: 1px solid #f56565;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 15px 0;
-            text-align: center;
-            font-weight: bold;
-            font-size: 18px;
-        }
-        
-        .verification-result.valid {
-            background: rgba(72, 187, 120, 0.1);
-            border-color: #48bb78;
-            color: #48bb78;
-        }
-        
-        .verification-result.invalid {
-            background: rgba(245, 101, 101, 0.1);
-            border-color: #f56565;
-            color: #f56565;
-        }
-        
-        .workflow-step {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 10px 0;
-            border-left: 4px solid #4299e1;
-        }
-        
-        .workflow-step h4 {
-            margin: 0 0 10px 0;
-            color: #4299e1;
-        }
-        
-        .timeline {
-            position: relative;
-            margin: 20px 0;
-        }
-        
-        .timeline-item {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-            border-left: 4px solid #ed8936;
-        }
-        
-        @media (max-width: 768px) {
-            .demo-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chữ ký số · Khám phá Mật mã học</title>
   <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
-<body>
-    <div class="container">
-        <h1>✍️ Digital Signatures</h1>
+<body class="explore-lab-2pane" data-theme-key="crypto-explore-theme">
 
-<section class="pedagogical-pack" lang="vi" style="max-width:1360px;margin:18px auto 24px;">
-  <div class="theory-box">
-    <h3>Câu chuyện mở đầu: Làm sao chứng minh một tệp phần mềm hay giao dịch ngân hàng đúng là do chủ nhân ký mà không thể chối bỏ?</h3>
-    <p>Chữ ký số đảo ngược vai trò của khóa trong mã hóa bất đối xứng: người gửi băm tài liệu rồi ký bằng <strong>khóa bí mật</strong>; mọi người đều kiểm chứng được bằng <strong>khóa công khai</strong> để bảo đảm cả tính xác thực lẫn toàn vẹn dữ liệu.</p>
-  </div>
-  <div class="concept-box">
-    <strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="hash_functions_demo.html">Hàm băm mật mã</a> → <strong>Trọng tâm: Chữ ký số (RSA-PSS / ECDSA) & Xác thực toàn vẹn</strong> → Mở rộng: <a href="quantum_cryptography.html">Mật mã Lượng tử (BB84)</a>
-  </div>
-  <div class="example-box">
-    <h3>✏️ Ví dụ tính tay: Quy trình Ký và Kiểm chứng</h3>
-    <p>1. Ký: $s = H(m)^d \bmod n$ (chỉ người giữ khóa bí mật $d$ tính được).<br>2. Kiểm chứng: tính $v = s^e \bmod n$ và so sánh $v \stackrel{?}{=} H(m)$ — sửa 1 ký tự trong $m$ làm $H(m)$ đổi ngay lập tức!</p>
-  </div>
-</section>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand">
+        <span class="brand-dot"></span>
+        <span>Chữ ký số</span>
+      </span>
+      <nav class="breadcrumb" aria-label="Vị trí">
+        <span>/</span>
+        <span class="crumb-current">Interactive Lab</span>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
 
-        <div style="text-align: center; color: #cbd5e0; font-size: 1.2em; margin-bottom: 30px;">
-            Authentication, integrity, and non-repudiation through mathematical signatures
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. Trực quan Ký số</button>
+    <button type="button" class="chip" role="tab" data-step-target="2"><span class="chip-dot"></span> 2. Sinh khóa & Ký</button>
+    <button type="button" class="chip" role="tab" data-step-target="3"><span class="chip-dot blue"></span> 3. Xác minh chữ ký</button>
+    <button type="button" class="chip" role="tab" data-step-target="4"><span class="chip-dot warn"></span> 4. Hợp đồng số</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/4</span>
+        <span id="lab-step-summary">Thay đổi nội dung thông điệp hoặc khóa bí mật để thấy chữ ký số phát hiện sửa đổi ngay lập tức.</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Thay đổi nội dung thông điệp hoặc khóa bí mật để thấy chữ ký số phát hiện sửa đổi ngay lập tức.">
+<div class="lab-card"><section class="active-explorable" style="max-width:1360px;margin:24px auto;">
+<h3>🎯 Phòng thí nghiệm Chữ ký Số: Ký bằng Khóa Bí mật &amp; Kiểm chứng bằng Khóa Công khai</h3>
+<p><strong>Dự đoán → Thử nghiệm:</strong> Sau khi Alice ký hợp đồng, hãy thử sửa dù chỉ <strong>1 ký tự</strong> trong nội dung tin nhắn nhận được để xem cơ chế xác thực phát hiện giả mạo tức thì như thế nào!</p>
+<div class="content-layout">
+<div class="visualization-area">
+<svg id="ds-lab-svg" viewbox="0 0 660 170" width="100%"></svg>
+<div class="wk-drag-hint">✋ Thử sửa 1 ký tự ở văn bản nhận được để xem xác minh chữ ký số lập tức báo giả mạo</div>
+<div id="wk-ds-presets"></div>
+<div id="wk-ds-challenge"></div>
+</div>
+<div class="controls-panel">
+<div class="control-group">
+<label>Tin nhắn gốc Alice ký:</label>
+<input id="ds-orig" style="width:100%;padding:8px;" type="text" value="Chuyen 100 VND cho Bob"/>
+</div>
+<div class="control-group">
+<label>Tin nhắn Bob nhận được (thử giả mạo!):</label>
+<input id="ds-recv" style="width:100%;padding:8px;" type="text" value="Chuyen 100 VND cho Bob"/>
+</div>
+<div class="vector-info" id="ds-status"></div>
+</div>
+</div>
+
+</section></div>
         </div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>🔑 Key Generation</h3>
-                
-                <div class="control-group">
-                    <label>Signature Algorithm:</label>
-                    <select id="signatureAlgorithm" onchange="updateAlgorithmInfo()">
-                        <option value="rsa">RSA-PSS</option>
-                        <option value="ecdsa">ECDSA</option>
-                        <option value="eddsa">EdDSA</option>
-                        <option value="simple">Simple Demo</option>
-                    </select>
-                </div>
-                
-                <div class="control-group">
-                    <label>Key Size:</label>
-                    <select id="keySize" onchange="updateAlgorithmInfo()">
-                        <option value="1024">1024 bits (weak)</option>
-                        <option value="2048" selected>2048 bits (good)</option>
-                        <option value="3072">3072 bits (strong)</option>
-                        <option value="4096">4096 bits (very strong)</option>
-                    </select>
-                </div>
-                
-                <button class="btn btn-primary" onclick="generateKeyPair()">🔑 Generate Key Pair</button>
-                
-                <div class="key-display" id="keyDisplay">
-                    <p>Click "Generate Key Pair" to create keys</p>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>🔐 Algorithm Info:</h4>
-                    <div id="algorithmInfo">Select algorithm to see details</div>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>✍️ Message Signing</h3>
-                
-                <div class="control-group">
-                    <label>Message to Sign:</label>
-                    <textarea id="messageToSign" placeholder="Enter your message here...">This is a very important message that needs authentication.</textarea>
-                </div>
-                
-                <div class="control-group">
-                    <label>Hash Algorithm:</label>
-                    <select id="hashAlgorithm">
-                        <option value="SHA-256" selected>SHA-256</option>
-                        <option value="SHA-384">SHA-384</option>
-                        <option value="SHA-512">SHA-512</option>
-                        <option value="SHA-1">SHA-1 (deprecated)</option>
-                    </select>
-                </div>
-                
-                <button class="btn" onclick="signMessage()">✍️ Sign Message</button>
-                <button class="btn btn-warning" onclick="loadSampleMessage()">📝 Load Sample</button>
-                
-                <div class="signature-display" id="signatureDisplay">
-                    <p>Sign a message to see the digital signature</p>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>📊 Signature Details:</h4>
-                    <div id="signatureDetails">No signature generated yet</div>
-                </div>
-            </div>
+        <div class="lab-step-panel" data-lab-step="2" data-step-summary="Tạo cặp khóa công khai/bí mật và ký số một thông điệp bằng khóa bí mật của người gửi.">
+<div class="lab-grid-2"><div class="control-panel">
+<h3>🔑 Key Generation</h3>
+<div class="control-group">
+<label>Signature Algorithm:</label>
+<select id="signatureAlgorithm" onchange="updateAlgorithmInfo()">
+<option value="rsa">RSA-PSS</option>
+<option value="ecdsa">ECDSA</option>
+<option value="eddsa">EdDSA</option>
+<option value="simple">Simple Demo</option>
+</select>
+</div>
+<div class="control-group">
+<label>Key Size:</label>
+<select id="keySize" onchange="updateAlgorithmInfo()">
+<option value="1024">1024 bits (weak)</option>
+<option selected="" value="2048">2048 bits (good)</option>
+<option value="3072">3072 bits (strong)</option>
+<option value="4096">4096 bits (very strong)</option>
+</select>
+</div>
+<button class="btn btn-primary" onclick="generateKeyPair()">🔑 Generate Key Pair</button>
+<div class="key-display" id="keyDisplay">
+<p>Click "Generate Key Pair" to create keys</p>
+</div>
+<div class="result-panel">
+<h4>🔐 Algorithm Info:</h4>
+<div id="algorithmInfo">Select algorithm to see details</div>
+</div>
+</div><div class="control-panel">
+<h3>✍️ Message Signing</h3>
+<div class="control-group">
+<label>Message to Sign:</label>
+<textarea id="messageToSign" placeholder="Enter your message here...">This is a very important message that needs authentication.</textarea>
+</div>
+<div class="control-group">
+<label>Hash Algorithm:</label>
+<select id="hashAlgorithm">
+<option selected="" value="SHA-256">SHA-256</option>
+<option value="SHA-384">SHA-384</option>
+<option value="SHA-512">SHA-512</option>
+<option value="SHA-1">SHA-1 (deprecated)</option>
+</select>
+</div>
+<button class="btn" onclick="signMessage()">✍️ Sign Message</button>
+<button class="btn btn-warning" onclick="loadSampleMessage()">📝 Load Sample</button>
+<div class="signature-display" id="signatureDisplay">
+<p>Sign a message to see the digital signature</p>
+</div>
+<div class="result-panel">
+<h4>📊 Signature Details:</h4>
+<div id="signatureDetails">No signature generated yet</div>
+</div>
+</div></div>
         </div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>🔍 Signature Verification</h3>
-                
-                <div class="control-group">
-                    <label>Message to Verify:</label>
-                    <textarea id="messageToVerify" placeholder="Enter the message to verify..."></textarea>
-                </div>
-                
-                <div class="control-group">
-                    <label>Digital Signature:</label>
-                    <textarea id="signatureToVerify" placeholder="Paste the signature here..."></textarea>
-                </div>
-                
-                <button class="btn btn-primary" onclick="verifySignature()">🔍 Verify Signature</button>
-                <button class="btn btn-danger" onclick="tamperMessage()">🔧 Tamper Message</button>
-                <button class="btn btn-danger" onclick="tamperSignature()">⚠️ Tamper Signature</button>
-                
-                <div class="verification-result" id="verificationResult">
+        <div class="lab-step-panel" data-lab-step="3" data-step-summary="Kiểm chứng tính hợp lệ của chữ ký bằng khóa công khai và thử sửa 1 ký tự trong thông điệp.">
+<div class="control-panel">
+<h3>🔍 Signature Verification</h3>
+<div class="control-group">
+<label>Message to Verify:</label>
+<textarea id="messageToVerify" placeholder="Enter the message to verify..."></textarea>
+</div>
+<div class="control-group">
+<label>Digital Signature:</label>
+<textarea id="signatureToVerify" placeholder="Paste the signature here..."></textarea>
+</div>
+<button class="btn btn-primary" onclick="verifySignature()">🔍 Verify Signature</button>
+<button class="btn btn-danger" onclick="tamperMessage()">🔧 Tamper Message</button>
+<button class="btn btn-danger" onclick="tamperSignature()">⚠️ Tamper Signature</button>
+<div class="verification-result" id="verificationResult">
                     Verification result will appear here
                 </div>
-                
-                <div class="result-panel">
-                    <h4>📈 Verification Process:</h4>
-                    <div id="verificationProcess">Verify a signature to see the process</div>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>📜 Digital Contract Demo</h3>
-                
-                <div class="control-group">
-                    <label>Contract Content:</label>
-                    <textarea id="contractContent" placeholder="Enter contract terms...">
+<div class="result-panel">
+<h4>📈 Verification Process:</h4>
+<div id="verificationProcess">Verify a signature to see the process</div>
+</div>
+</div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="4" data-step-summary="Thực hành ký và kiểm tra tính toàn vẹn của một hợp đồng điện tử hoàn chỉnh.">
+<div class="control-panel">
+<h3>📜 Digital Contract Demo</h3>
+<div class="control-group">
+<label>Contract Content:</label>
+<textarea id="contractContent" placeholder="Enter contract terms...">
 DIGITAL CONTRACT
 
 Parties: Alice (Sender) and Bob (Receiver)
@@ -331,72 +169,106 @@ Date: ${new Date().toISOString().split('T')[0]}
 
 This contract is digitally signed for authenticity.
                     </textarea>
-                </div>
-                
-                <div class="control-group">
-                    <label>Signer Identity:</label>
-                    <input type="text" id="signerIdentity" value="Alice Smith (alice@example.com)">
-                </div>
-                
-                <button class="btn" onclick="signContract()">📝 Sign Contract</button>
-                <button class="btn btn-primary" onclick="verifyContract()">✅ Verify Contract</button>
-                
-                <div class="timeline" id="contractTimeline">
-                    <p>Sign contract to see timeline</p>
-                </div>
-            </div>
+</div>
+<div class="control-group">
+<label>Signer Identity:</label>
+<input id="signerIdentity" type="text" value="Alice Smith (alice@example.com)"/>
+</div>
+<button class="btn" onclick="signContract()">📝 Sign Contract</button>
+<button class="btn btn-primary" onclick="verifyContract()">✅ Verify Contract</button>
+<div class="timeline" id="contractTimeline">
+<p>Sign contract to see timeline</p>
+</div>
+</div>
         </div>
-        
-        <div class="control-panel" style="margin-top: 20px;">
-            <h3>📚 Digital Signature Workflow</h3>
-            
-            <div class="demo-grid">
-                <div>
-                    <div class="workflow-step">
-                        <h4>1. Key Generation</h4>
-                        <p>• Generate public/private key pair</p>
-                        <p>• Keep private key secret</p>
-                        <p>• Share public key with verifiers</p>
-                    </div>
-                    
-                    <div class="workflow-step">
-                        <h4>2. Signing Process</h4>
-                        <p>• Hash the message (SHA-256)</p>
-                        <p>• Encrypt hash with private key</p>
-                        <p>• Result is the digital signature</p>
-                    </div>
-                    
-                    <div class="workflow-step">
-                        <h4>3. Verification Process</h4>
-                        <p>• Hash the received message</p>
-                        <p>• Decrypt signature with public key</p>
-                        <p>• Compare hashes for validity</p>
-                    </div>
-                </div>
-                
-                <div>
-                    <div class="result-panel">
-                        <h4>🛡️ Security Properties:</h4>
-                        <p>• <strong>Authentication:</strong> Proves who signed</p>
-                        <p>• <strong>Integrity:</strong> Detects tampering</p>
-                        <p>• <strong>Non-repudiation:</strong> Signer can't deny</p>
-                        <p>• <strong>Timestamping:</strong> When it was signed</p>
-                    </div>
-                    
-                    <div class="result-panel">
-                        <h4>🌍 Real-World Uses:</h4>
-                        <p>• <strong>Legal Documents:</strong> Contracts, agreements</p>
-                        <p>• <strong>Software Distribution:</strong> Code signing</p>
-                        <p>• <strong>Email Security:</strong> S/MIME, PGP</p>
-                        <p>• <strong>Blockchain:</strong> Transaction validation</p>
-                        <p>• <strong>SSL/TLS:</strong> Certificate authentication</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 4 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
 
-    <script>
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 4 · Trực quan</span>
+        <h1 class="info-title">Chữ ký số (Digital Signatures)</h1>
+        <p class="info-lead">Chữ ký số đảm bảo 3 tính chất cốt lõi trên Internet: xác thực danh tính người gửi, toàn vẹn dữ liệu và chống chối bỏ.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Làm sao chứng minh một tệp phần mềm hay giao dịch ngân hàng đúng là do chủ nhân ký mà không thể chối bỏ?</h2>
+<p>Chữ ký số đảo ngược vai trò của khóa trong mã hóa bất đối xứng: người gửi băm tài liệu rồi ký bằng <strong>khóa bí mật</strong>; mọi người đều kiểm chứng được bằng <strong>khóa công khai</strong> để bảo đảm cả tính xác thực lẫn toàn vẹn dữ liệu.</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: Quy trình Ký và Kiểm chứng</h2>
+<p>1. Ký: $s = H(m)^d \bmod n$ (chỉ người giữ khóa bí mật $d$ tính được).<br/>2. Kiểm chứng: tính $v = s^e \bmod n$ và so sánh $v \stackrel{?}{=} H(m)$ — sửa 1 ký tự trong $m$ làm $H(m)$ đổi ngay lập tức!</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="hash_functions_demo.html">Hàm băm mật mã</a> → <strong>Trọng tâm: Chữ ký số (RSA-PSS / ECDSA) &amp; Xác thực toàn vẹn</strong> → Mở rộng: <a href="quantum_cryptography.html">Mật mã Lượng tử (BB84)</a>
+</div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=s22eJ1eVLTU" target="_blank" rel="noopener noreferrer">↗ What are Digital Signatures? - Computerphile</a></li><li><a href="https://www.youtube.com/watch?v=EcGmQjl6XEo" target="_blank" rel="noopener noreferrer">↗ Hashing and Digital Signatures - CompTIA Security+ SY0-701 - 1.4</a></li></ul></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="2">
+        <span class="level-tag">Bước 2 / 4 · Quy trình ký</span>
+        <h1 class="info-title">Băm thông điệp rồi ký bằng khóa bí mật</h1>
+        <p class="info-lead">Thực tế không bao giờ ký trực tiếp toàn bộ văn bản dài — hệ thống băm $h = H(m)$ rồi ký trên mã băm cố định.</p>
+<ul class="ex-list"><li><strong>Ký (Sign):</strong> $s = \text{Sign}_{sk}(H(m))$ — chỉ người giữ khóa bí mật $sk$ mới tạo được.</li><li><strong>Hiệu quả:</strong> Ký một tệp 1 GB chỉ tốn đúng chi phí ký một chuỗi băm 256-bit.</li></ul>
+      </div>
+      <div class="lab-info-panel" data-lab-info="3">
+        <span class="level-tag">Bước 3 / 4 · Quy trình xác minh</span>
+        <h1 class="info-title">Luồng xác minh chữ ký số</h1>
+        <p class="info-lead">Bất kỳ ai có khóa công khai của người gửi đều có thể kiểm chứng chữ ký mà không cần biết khóa bí mật.</p>
+<div class="control-panel" style="margin-top: 20px;">
+<h3>📚 Digital Signature Workflow</h3>
+<div class="demo-grid">
+<div>
+<div class="workflow-step">
+<h4>1. Key Generation</h4>
+<p>• Generate public/private key pair</p>
+<p>• Keep private key secret</p>
+<p>• Share public key with verifiers</p>
+</div>
+<div class="workflow-step">
+<h4>2. Signing Process</h4>
+<p>• Hash the message (SHA-256)</p>
+<p>• Encrypt hash with private key</p>
+<p>• Result is the digital signature</p>
+</div>
+<div class="workflow-step">
+<h4>3. Verification Process</h4>
+<p>• Hash the received message</p>
+<p>• Decrypt signature with public key</p>
+<p>• Compare hashes for validity</p>
+</div>
+</div>
+<div>
+<div class="result-panel">
+<h4>🛡️ Security Properties:</h4>
+<p>• <strong>Authentication:</strong> Proves who signed</p>
+<p>• <strong>Integrity:</strong> Detects tampering</p>
+<p>• <strong>Non-repudiation:</strong> Signer can't deny</p>
+<p>• <strong>Timestamping:</strong> When it was signed</p>
+</div>
+<div class="result-panel">
+<h4>🌍 Real-World Uses:</h4>
+<p>• <strong>Legal Documents:</strong> Contracts, agreements</p>
+<p>• <strong>Software Distribution:</strong> Code signing</p>
+<p>• <strong>Email Security:</strong> S/MIME, PGP</p>
+<p>• <strong>Blockchain:</strong> Transaction validation</p>
+<p>• <strong>SSL/TLS:</strong> Certificate authentication</p>
+</div>
+</div>
+</div>
+</div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="4">
+        <span class="level-tag">Bước 4 / 4 · Ứng dụng thực tế</span>
+        <h1 class="info-title">PKI, Chứng chỉ số & Blockchain</h1>
+        <p class="info-lead">Chữ ký số là nền móng tin cậy của HTTPS (X.509), cập nhật phần mềm (Code Signing) và giao dịch Blockchain (ECDSA / Ed25519).</p>
+<div class="fact-box accent"><strong>Lưu ý thực chiến:</strong> Trong thực tế hiện đại, <strong>Ed25519</strong> và <strong>ECDSA (P-256)</strong> đang thay thế dần RSA-PSS nhờ kích thước chữ ký nhỏ và tốc độ xác minh nhanh.</div>
+      </div>
+    </aside>
+  </main>
+
+<script>
+
         let currentKeyPair = null;
         let currentSignature = null;
         let contractHistory = [];
@@ -846,32 +718,10 @@ This contract is digitally signed for authenticity.
                 MathJax.typesetPromise();
             }
         };
-    </script>
+    
+</script>
+<script>
 
-
-<section class="active-explorable" style="max-width:1360px;margin:24px auto;">
-  <h3>🎯 Phòng thí nghiệm Chữ ký Số: Ký bằng Khóa Bí mật &amp; Kiểm chứng bằng Khóa Công khai</h3>
-  <p><strong>Dự đoán → Thử nghiệm:</strong> Sau khi Alice ký hợp đồng, hãy thử sửa dù chỉ <strong>1 ký tự</strong> trong nội dung tin nhắn nhận được để xem cơ chế xác thực phát hiện giả mạo tức thì như thế nào!</p>
-  <div class="content-layout">
-    <div class="visualization-area">
-      <svg id="ds-lab-svg" viewBox="0 0 660 170" width="100%" style="background:#141824;border-radius:10px;"></svg>
-<div class="wk-drag-hint">✋ Thử sửa 1 ký tự ở văn bản nhận được để xem xác minh chữ ký số lập tức báo giả mạo</div>
-        <div id="wk-ds-presets"></div>
-        <div id="wk-ds-challenge"></div>
-    </div>
-    <div class="controls-panel">
-      <div class="control-group">
-        <label>Tin nhắn gốc Alice ký:</label>
-        <input type="text" id="ds-orig" value="Chuyen 100 VND cho Bob" style="width:100%;padding:8px;">
-      </div>
-      <div class="control-group">
-        <label>Tin nhắn Bob nhận được (thử giả mạo!):</label>
-        <input type="text" id="ds-recv" value="Chuyen 100 VND cho Bob" style="width:100%;padding:8px;">
-      </div>
-      <div class="vector-info" id="ds-status"></div>
-    </div>
-  </div>
-  <script>
   (function(){
     function miniHash(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%139; return h+2; }
     function modpow(b,e,m){ var r=1n, B=BigInt(b)%BigInt(m), E=BigInt(e), M=BigInt(m); while(E>0n){ if(E&1n) r=(r*B)%M; B=(B*B)%M; E>>=1n; } return Number(r); }
@@ -900,68 +750,8 @@ This contract is digitally signed for authenticity.
     ["ds-orig","ds-recv"].forEach(function(id){ document.getElementById(id).addEventListener("input", draw); });
     draw();
   })();
-  </script>
-</section>
-
-<section class="video-tham-khao" aria-label="Video tham khảo">
-  <style>
-    .video-tham-khao {
-      margin: 40px auto 24px;
-      max-width: 1100px;
-      padding: 22px 26px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.38);
-      color: #fff;
-      line-height: 1.6;
-      font-size: 16px;
-    }
-    .video-tham-khao h2 { margin: 0 0 12px; font-size: 1.5rem; }
-    .video-tham-khao ul { margin: 0; padding-left: 1.2rem; }
-    .video-tham-khao li { margin: 0.55rem 0; }
-    .video-tham-khao a { color: #9cdcfe; }
-  </style>
-  <h2>Video tham khảo</h2>
-  <ul>
-    <li><a href="https://www.youtube.com/watch?v=s22eJ1eVLTU" target="_blank" rel="noopener noreferrer">What are Digital Signatures? - Computerphile</a> — Computerphile, English. <strong>xem trước</strong>. Watch the digital-signature episode before the sign-and-verify demo.</li>
-    <li><a href="https://www.youtube.com/watch?v=EcGmQjl6XEo" target="_blank" rel="noopener noreferrer">Hashing and Digital Signatures - CompTIA Security+ SY0-701 - 1.4</a> — Professor Messer, English. This pairs the signature with the hash it is actually computed over.</li>
-  </ul>
-</section>
-<script data-wk-upgrade="wave1c">
-(function () {
-  if (!window.WiredKit) return;
-  var origEl = document.getElementById("ds-orig");
-  var recvEl = document.getElementById("ds-recv");
-  if (!origEl || !recvEl) return;
-
-  var challenge = WiredKit.createChallenge(document.getElementById("wk-ds-challenge"), {
-    id: "digital_signatures",
-    challenges: [{
-      title: "Phá vỡ xác minh chữ ký bằng 1 ký tự giả mạo",
-      prompt: "Sửa nội dung văn bản nhận được khác với bản gốc (hoặc bấm nút kịch bản giả mạo) để thấy hash giải mã không khớp.",
-      hint: "Chỉ cần thay đổi số tiền trong văn bản nhận được.",
-      insight: "Chữ ký số gắn chặt với mã băm H(m) bằng khóa bí mật của người gửi — bất kỳ chỉnh sửa nào trên đường truyền đều làm H(m') ≠ H(m).",
-      check: function () {
-        var tampered = origEl.value !== recvEl.value;
-        return { passed: tampered, progress: tampered ? "Phát hiện giả mạo (INVALID)" : "Chữ ký hợp lệ (VALID)" };
-      }
-    }]
-  });
-
-  function setRecv(v) {
-    recvEl.value = v;
-    recvEl.dispatchEvent(new Event("input", { bubbles: true }));
-    if (challenge) challenge.evaluate();
-  }
-  recvEl.addEventListener("input", function () { if (challenge) challenge.evaluate(); });
-  WiredKit.createPresets(document.getElementById("wk-ds-presets"), [
-    { label: "Bản nhận nguyên vẹn", apply: function () { setRecv(origEl.value); } },
-    { label: "Giả mạo số tiền", apply: function () { setRecv(origEl.value + "00"); } }
-  ]);
-})();
+  
 </script>
-<script src="./js/sound-kit.js" data-site-nav="sound"></script>
-<script src="./js/surface3d-kit.js" data-site-nav="3d"></script>
-<script src="./js/interactive-kit.js" data-site-nav="kit"></script>
-<script src="lab-shell.js"></script>
+  <script src="lab-shell.js"></script>
 </body>
 </html>

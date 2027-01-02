@@ -1,835 +1,399 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mật mã Lượng tử & Hậu lượng tử</title>
-    <script data-mj-inline="1">
-window.MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']],
-    displayMath: [['$$', '$$'], ['\\[', '\\]']]
-  }
-};
-</script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
-            color: #ffffff;
-            min-height: 100vh;
-            font-size: 16px;
-            line-height: 1.6;
-        }
-        
-        .container {
-            max-width: 1800px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 30px;
-            backdrop-filter: blur(10px);
-        }
-        
-        h1 {
-            text-align: center;
-            color: #e0e6ed;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        }
-        
-        .intro {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 20px;
-            border-radius: 10px;
-            margin: 20px 0;
-            border-left: 4px solid #6366f1;
-        }
-        
-        .demo-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 25px;
-            margin: 30px 0;
-        }
-        
-        .three-column {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 20px;
-            margin: 30px 0;
-        }
-        
-        .control-panel {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 20px;
-            border-radius: 10px;
-            border: 1px solid rgba(224, 230, 237, 0.3);
-        }
-        
-        .quantum-panel {
-            background: rgba(99, 102, 241, 0.1);
-            border: 2px solid #6366f1;
-            border-radius: 10px;
-            padding: 20px;
-            margin: 20px 0;
-        }
-        
-        .bb84-panel {
-            background: rgba(34, 197, 94, 0.1);
-            border: 2px solid #22c55e;
-            border-radius: 10px;
-            padding: 20px;
-            margin: 20px 0;
-        }
-        
-        .post-quantum-panel {
-            background: rgba(245, 158, 11, 0.1);
-            border: 2px solid #f59e0b;
-            border-radius: 10px;
-            padding: 20px;
-            margin: 20px 0;
-        }
-        
-        .security-analysis {
-            background: rgba(239, 68, 68, 0.1);
-            border: 2px solid #ef4444;
-            border-radius: 10px;
-            padding: 20px;
-            margin: 20px 0;
-        }
-        
-        .qubit-visual {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 15px 0;
-            flex-wrap: wrap;
-        }
-        
-        .qubit {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            margin: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-        
-        .qubit.zero {
-            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-            border: 2px solid #2563eb;
-        }
-        
-        .qubit.one {
-            background: linear-gradient(135deg, #ef4444, #dc2626);
-            border: 2px solid #f87171;
-        }
-        
-        .qubit.superposition {
-            background: linear-gradient(135deg, #a855f7, #7c3aed);
-            border: 2px solid #8b5cf6;
-            animation: quantum-glow 2s infinite alternate;
-        }
-        
-        @keyframes quantum-glow {
-            0% { box-shadow: 0 0 5px rgba(168, 85, 247, 0.5); }
-            100% { box-shadow: 0 0 20px rgba(168, 85, 247, 0.8); }
-        }
-        
-        .polarization-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
-            gap: 10px;
-            margin: 20px 0;
-            max-width: 500px;
-        }
-        
-        .photon {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            font-weight: bold;
-            margin: 5px auto;
-            transition: all 0.3s ease;
-        }
-        
-        .photon.horizontal {
-            background: linear-gradient(90deg, #22c55e, #16a34a);
-            border: 2px solid #22c55e;
-        }
-        
-        .photon.vertical {
-            background: linear-gradient(0deg, #3b82f6, #2563eb);
-            border: 2px solid #3b82f6;
-        }
-        
-        .photon.diagonal {
-            background: linear-gradient(45deg, #f59e0b, #d97706);
-            border: 2px solid #f59e0b;
-        }
-        
-        .photon.antidiagonal {
-            background: linear-gradient(-45deg, #ef4444, #dc2626);
-            border: 2px solid #ef4444;
-        }
-        
-        .control-group {
-            margin: 15px 0;
-        }
-        
-        .control-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #e2e8f0;
-        }
-        
-        .control-group input, .control-group select, .control-group textarea {
-            width: 100%;
-            padding: 10px;
-            font-size: 14px;
-            border: 1px solid #4a5568;
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            box-sizing: border-box;
-        }
-        
-        .btn {
-            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-            margin: 5px;
-        }
-        
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-        
-        .btn-bb84 {
-            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-            width: 100%;
-        }
-        
-        .btn-shor {
-            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-            width: 100%;
-        }
-        
-        .btn-grover {
-            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-            width: 100%;
-        }
-        
-        .btn-lattice {
-            background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%);
-            width: 100%;
-        }
-        
-        .math-formula {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-            text-align: center;
-            font-family: 'Times New Roman', serif;
-        }
-        
-        .protocol-step {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 10px 0;
-            border-left: 4px solid #6366f1;
-        }
-        
-        .step-number {
-            background: #6366f1;
-            color: white;
-            width: 25px;
-            height: 25px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            margin-right: 10px;
-        }
-        
-        .algorithm-comparison {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 15px;
-            margin: 20px 0;
-        }
-        
-        .algorithm-card {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 15px;
-            border-radius: 8px;
-            text-align: center;
-            border: 2px solid transparent;
-            transition: all 0.3s ease;
-        }
-        
-        .algorithm-card.classical {
-            border-color: #6b7280;
-        }
-        
-        .algorithm-card.quantum {
-            border-color: #6366f1;
-        }
-        
-        .algorithm-card.post-quantum {
-            border-color: #f59e0b;
-        }
-        
-        .algorithm-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
-        }
-        
-        .complexity-chart {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 20px;
-            border-radius: 10px;
-            margin: 20px 0;
-            height: 300px;
-        }
-        
-        .key-exchange-visual {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin: 20px 0;
-            flex-wrap: wrap;
-        }
-        
-        .participant {
-            text-align: center;
-            padding: 20px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            margin: 10px;
-            min-width: 150px;
-            flex: 1;
-        }
-        
-        .participant.alice {
-            border-left: 4px solid #22c55e;
-        }
-        
-        .participant.bob {
-            border-left: 4px solid #3b82f6;
-        }
-        
-        .participant.eve {
-            border-left: 4px solid #ef4444;
-        }
-        
-        .transmission-arrow {
-            font-size: 24px;
-            color: #6366f1;
-            margin: 0 10px;
-            animation: pulse 2s infinite;
-        }
-        
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-        
-        .security-meter {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            overflow: hidden;
-            height: 25px;
-            margin: 10px 0;
-        }
-        
-        .security-fill {
-            height: 100%;
-            transition: width 0.3s ease;
-            border-radius: 10px;
-        }
-        
-        .security-quantum {
-            background: linear-gradient(90deg, #22c55e, #16a34a);
-        }
-        
-        .security-classical {
-            background: linear-gradient(90deg, #f59e0b, #d97706);
-        }
-        
-        .security-broken {
-            background: linear-gradient(90deg, #ef4444, #dc2626);
-        }
-        
-        .threat-timeline {
-            margin: 20px 0;
-        }
-        
-        .timeline-item {
-            display: flex;
-            align-items: center;
-            margin: 15px 0;
-            padding: 10px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 8px;
-        }
-        
-        .timeline-year {
-            background: #6366f1;
-            color: white;
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-weight: bold;
-            margin-right: 15px;
-            min-width: 60px;
-            text-align: center;
-        }
-        
-        .timeline-year.past {
-            background: #6b7280;
-        }
-        
-        .timeline-year.near {
-            background: #f59e0b;
-        }
-        
-        .timeline-year.future {
-            background: #ef4444;
-        }
-        
-        @media (max-width: 768px) {
-            .demo-grid, .three-column {
-                grid-template-columns: 1fr;
-            }
-            
-            .container {
-                padding: 15px;
-            }
-            
-            h1 {
-                font-size: 2em;
-            }
-            
-            .key-exchange-visual {
-                flex-direction: column;
-            }
-            
-            .transmission-arrow {
-                transform: rotate(90deg);
-                margin: 10px 0;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mật mã lượng tử & Hậu lượng tử · Khám phá Mật mã học</title>
   <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
-<body>
-    <div class="container">
-        <h1>⚛️ Quantum Cryptography & Post-Quantum Security</h1>
+<body class="explore-lab-2pane" data-theme-key="crypto-explore-theme">
 
-<section class="pedagogical-pack" lang="vi" style="max-width:1360px;margin:18px auto 24px;">
-  <div class="theory-box">
-    <h3>Câu chuyện mở đầu: Giao thức BB84 — khi định luật vật lý lượng tử tự động tố cáo kẻ nghe lén!</h3>
-    <p>Trên kênh quang học lượng tử, mỗi bit được mã hóa vào trạng thái phân cực photon. Theo định lý <strong>No-Cloning</strong> và nguyên lý đo lường lượng tử, bất kỳ kẻ nghe lén Eve nào đo lén photon cũng sẽ làm nhiễu trạng thái và để lộ tỷ lệ lỗi QBER $\approx 25\%$!</p>
-  </div>
-  <div class="concept-box">
-    <strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="digital_signatures.html">Chữ ký số</a> → <strong>Trọng tâm: Phân phối khóa lượng tử QKD (Giao thức BB84)</strong> → Mở rộng: <a href="steganography_demo.html">Ẩn tin (Steganography)</a>
-  </div>
-  <div class="example-box">
-    <h3>✏️ Ví dụ tính tay: Tại sao kẻ nghe lén Eve tạo ra tỷ lệ lỗi 25%?</h3>
-    <p>1. Xác suất Eve đoán sai hệ cơ sở đo ($+$ vs $\times$) là $50\%$.<br>2. Khi đoán sai, photon bị sụp đổ ngẫu nhiên nên Bob đo sai với xác suất $50\% \implies$ tổng lỗi $0{,}5 \times 0{,}5 = 25\%$!</p>
-  </div>
-</section>
-
-        
-        <div class="intro">
-            <h2>Quantum Computing vs Classical Cryptography</h2>
-            <p><strong>Quantum cryptography</strong> leverages quantum mechanical properties like superposition and entanglement to create unbreakable communication channels. However, quantum computers also threaten classical cryptographic systems.</p>
-            <p><strong>Post-quantum cryptography</strong> develops new mathematical foundations resistant to both classical and quantum attacks, preparing for the quantum computing era.</p>
-        </div>
-        
-        <div class="math-formula">
-            <h3>⚛️ Quantum Mathematical Foundations</h3>
-            <p><strong>Qubit State:</strong> |ψ⟩ = α|0⟩ + β|1⟩ where |α|² + |β|² = 1</p>
-            <p><strong>No-Cloning Theorem:</strong> ∀|ψ⟩: ∄U such that U|ψ⟩|0⟩ = |ψ⟩|ψ⟩</p>
-            <p><strong>Quantum Entanglement:</strong> |ψ⟩ = (1/√2)(|00⟩ + |11⟩)</p>
-            <p><strong>Uncertainty Principle:</strong> ΔxΔp ≥ ℏ/2</p>
-        </div>
-        
-        <div class="demo-grid">
-            <div class="bb84-panel">
-                <h3>🔐 BB84 Quantum Key Distribution</h3>
-                
-                <div class="control-group">
-                    <label>Key Length:</label>
-                    <input type="range" id="keyLength" min="8" max="32" value="16" onchange="generateBB84Protocol()">
-                    <span id="keyLengthValue">16 bits</span>
-                </div>
-                
-                <div class="control-group">
-                    <label>Error Rate (%):</label>
-                    <input type="range" id="errorRate" min="0" max="25" step="0.5" value="5" onchange="generateBB84Protocol()">
-                    <span id="errorRateValue">5%</span>
-                </div>
-                
-                <button class="btn btn-bb84" onclick="generateBB84Protocol()">🚀 Generate BB84 Exchange</button>
-                
-                <div class="protocol-step">
-                    <h4>📡 Step 1: Alice's Random Bits & Bases</h4>
-                    <div id="aliceBits">Click generate to see Alice's random bits</div>
-                    <div id="aliceBases">Random basis selection for each bit</div>
-                </div>
-                
-                <div class="protocol-step">
-                    <h4>📡 Step 2: Photon Transmission</h4>
-                    <div class="polarization-grid" id="photonTransmission">
-                        <!-- Photons will be generated here -->
-                    </div>
-                </div>
-                
-                <div class="protocol-step">
-                    <h4>📡 Step 3: Bob's Measurement Bases</h4>
-                    <div id="bobBases">Bob's random basis choices</div>
-                    <div id="bobMeasurements">Measurement results</div>
-                </div>
-                
-                <div class="protocol-step">
-                    <h4>📡 Step 4: Basis Reconciliation</h4>
-                    <div id="basisComparison">Matching bases identification</div>
-                    <div id="siftedKey">Final sifted key</div>
-                </div>
-                
-                <div class="protocol-step">
-                    <h4>🔍 Step 5: Eavesdropping Detection</h4>
-                    <div id="errorAnalysis">Error rate analysis for security</div>
-                </div>
-            </div>
-            
-            <div class="quantum-panel">
-                <h3>💻 Quantum Algorithm Simulator</h3>
-                
-                <div class="control-group">
-                    <label>Algorithm:</label>
-                    <select id="quantumAlgorithm" onchange="updateQuantumDemo()">
-                        <option value="shor">Shor's Algorithm (Factoring)</option>
-                        <option value="grover">Grover's Search</option>
-                        <option value="deutsch">Deutsch-Jozsa</option>
-                        <option value="simon">Simon's Algorithm</option>
-                    </select>
-                </div>
-                
-                <div class="control-group">
-                    <label>Input Size:</label>
-                    <input type="range" id="inputSize" min="4" max="16" value="8" onchange="updateQuantumDemo()">
-                    <span id="inputSizeValue">8 bits</span>
-                </div>
-                
-                <div id="algorithmDemo">
-                    <h4>🔢 Shor's Algorithm: Integer Factorization</h4>
-                    <div class="math-formula">
-                        <p><strong>Target:</strong> Factor N = <span id="targetNumber">15</span></p>
-                        <p><strong>Quantum Speedup:</strong> O((log N)³) vs O(e^(1.9(log N)^1/3(log log N)^2/3))</p>
-                    </div>
-                    
-                    <div class="qubit-visual" id="qubitVisualization">
-                        <!-- Qubits will be displayed here -->
-                    </div>
-                    
-                    <button class="btn btn-shor" onclick="runShorAlgorithm()">⚡ Run Shor's Algorithm</button>
-                    
-                    <div id="shorResults" style="display: none;">
-                        <h5>🎯 Factorization Results</h5>
-                        <div id="factorResults"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="three-column">
-            <div class="post-quantum-panel">
-                <h3>🛡️ Post-Quantum Algorithms</h3>
-                
-                <div class="algorithm-comparison">
-                    <div class="algorithm-card classical">
-                        <h4>RSA-2048</h4>
-                        <p>Classical: ~10^25 years</p>
-                        <p>Quantum: ~10 hours</p>
-                        <div class="security-meter">
-                            <div class="security-fill security-broken" style="width: 10%;"></div>
-                        </div>
-                    </div>
-                    
-                    <div class="algorithm-card classical">
-                        <h4>ECC-256</h4>
-                        <p>Classical: ~10^18 years</p>
-                        <p>Quantum: ~6 months</p>
-                        <div class="security-meter">
-                            <div class="security-fill security-broken" style="width: 15%;"></div>
-                        </div>
-                    </div>
-                    
-                    <div class="algorithm-card post-quantum">
-                        <h4>CRYSTALS-Kyber</h4>
-                        <p>Classical: Secure</p>
-                        <p>Quantum: Secure</p>
-                        <div class="security-meter">
-                            <div class="security-fill security-quantum" style="width: 95%;"></div>
-                        </div>
-                    </div>
-                    
-                    <div class="algorithm-card post-quantum">
-                        <h4>CRYSTALS-Dilithium</h4>
-                        <p>Classical: Secure</p>
-                        <p>Quantum: Secure</p>
-                        <div class="security-meter">
-                            <div class="security-fill security-quantum" style="width: 95%;"></div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="control-group">
-                    <label>Lattice Dimension:</label>
-                    <input type="range" id="latticeDimension" min="128" max="1024" step="128" value="512" onchange="updateLatticeDemo()">
-                    <span id="latticeValue">512</span>
-                </div>
-                
-                <div class="control-group">
-                    <label>Security Level:</label>
-                    <select id="securityLevel" onchange="updateLatticeDemo()">
-                        <option value="128">128-bit (NIST Level 1)</option>
-                        <option value="192">192-bit (NIST Level 3)</option>
-                        <option value="256">256-bit (NIST Level 5)</option>
-                    </select>
-                </div>
-                
-                <button class="btn btn-lattice" onclick="demonstrateLatticeAlgorithm()">🔬 Demonstrate Lattice Crypto</button>
-                
-                <div id="latticeDemo" style="display: none;">
-                    <h4>🔢 Lattice-Based Cryptography</h4>
-                    <div class="math-formula">
-                        <p><strong>Learning With Errors:</strong> b = ⟨a,s⟩ + e (mod q)</p>
-                        <p><strong>Key Size:</strong> <span id="keySize">1024 bytes</span></p>
-                        <p><strong>Security Assumption:</strong> Shortest Vector Problem (SVP)</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="security-analysis">
-                <h3>⏰ Quantum Threat Timeline</h3>
-                
-                <div class="threat-timeline">
-                    <div class="timeline-item">
-                        <div class="timeline-year past">2019</div>
-                        <div>Google claims quantum supremacy with 53-qubit Sycamore</div>
-                    </div>
-                    
-                    <div class="timeline-item">
-                        <div class="timeline-year past">2021</div>
-                        <div>IBM 127-qubit Eagle processor</div>
-                    </div>
-                    
-                    <div class="timeline-item">
-                        <div class="timeline-year near">2025</div>
-                        <div>1000+ qubit systems expected</div>
-                    </div>
-                    
-                    <div class="timeline-item">
-                        <div class="timeline-year near">2030</div>
-                        <div>Cryptographically relevant quantum computers possible</div>
-                    </div>
-                    
-                    <div class="timeline-item">
-                        <div class="timeline-year future">2035</div>
-                        <div>RSA-2048 potentially breakable</div>
-                    </div>
-                </div>
-                
-                <div class="control-group">
-                    <label>Quantum Computer Qubits:</label>
-                    <input type="range" id="quantumQubits" min="50" max="10000" step="50" value="1000" onchange="updateThreatAnalysis()">
-                    <span id="qubitCount">1000 qubits</span>
-                </div>
-                
-                <div class="control-group">
-                    <label>Error Rate (%):</label>
-                    <input type="range" id="quantumError" min="0.001" max="1" step="0.001" value="0.1" onchange="updateThreatAnalysis()">
-                    <span id="errorPercent">0.1%</span>
-                </div>
-                
-                <div id="threatAnalysis">
-                    <h4>🎯 Cryptographic Vulnerability</h4>
-                    <div class="protocol-step">
-                        <strong>RSA-1024:</strong> <span id="rsa1024Threat">BROKEN</span>
-                    </div>
-                    <div class="protocol-step">
-                        <strong>RSA-2048:</strong> <span id="rsa2048Threat">Vulnerable</span>
-                    </div>
-                    <div class="protocol-step">
-                        <strong>ECC-256:</strong> <span id="ecc256Threat">Vulnerable</span>
-                    </div>
-                    <div class="protocol-step">
-                        <strong>AES-256:</strong> <span id="aes256Threat">Reduced to AES-128</span>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>📊 Complexity Comparison</h3>
-                
-                <div class="complexity-chart">
-                    <canvas id="complexityChart"></canvas>
-                </div>
-                
-                <div class="control-group">
-                    <label>Problem Size (bits):</label>
-                    <input type="range" id="problemSize" min="256" max="4096" step="256" value="2048" onchange="updateComplexityChart()">
-                    <span id="problemSizeValue">2048 bits</span>
-                </div>
-                
-                <div class="algorithm-comparison">
-                    <div class="algorithm-card classical">
-                        <h4>Classical Factoring</h4>
-                        <div id="classicalTime">~10^25 years</div>
-                        <div>Number Field Sieve</div>
-                    </div>
-                    
-                    <div class="algorithm-card quantum">
-                        <h4>Shor's Algorithm</h4>
-                        <div id="quantumTime">~10 hours</div>
-                        <div>Polynomial time</div>
-                    </div>
-                </div>
-                
-                <button class="btn" onclick="runComplexityComparison()" style="width: 100%;">⚡ Compare Algorithms</button>
-                
-                <div id="comparisonResults" style="display: none;">
-                    <h4>📈 Performance Analysis</h4>
-                    <div id="speedupFactor"></div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>🌌 Quantum Entanglement Demo</h3>
-                
-                <div class="key-exchange-visual">
-                    <div class="participant alice">
-                        <h4>👩‍🔬 Alice</h4>
-                        <div class="qubit-visual">
-                            <div class="qubit superposition" id="aliceQubit">|ψ⟩</div>
-                        </div>
-                        <div id="aliceMeasurement">Unmeasured</div>
-                    </div>
-                    
-                    <div class="transmission-arrow">⚛️</div>
-                    
-                    <div class="participant bob">
-                        <h4>👨‍🔬 Bob</h4>
-                        <div class="qubit-visual">
-                            <div class="qubit superposition" id="bobQubit">|ψ⟩</div>
-                        </div>
-                        <div id="bobMeasurement">Unmeasured</div>
-                    </div>
-                </div>
-                
-                <div class="control-group">
-                    <label>Entangled State:</label>
-                    <select id="entangledState" onchange="updateEntanglement()">
-                        <option value="bell">Bell State: (|00⟩ + |11⟩)/√2</option>
-                        <option value="phi-plus">|Φ+⟩: (|00⟩ + |11⟩)/√2</option>
-                        <option value="phi-minus">|Φ-⟩: (|00⟩ - |11⟩)/√2</option>
-                        <option value="psi-plus">|Ψ+⟩: (|01⟩ + |10⟩)/√2</option>
-                        <option value="psi-minus">|Ψ-⟩: (|01⟩ - |10⟩)/√2</option>
-                    </select>
-                </div>
-                
-                <div class="control-group">
-                    <label>Measurement Basis:</label>
-                    <select id="measurementBasis">
-                        <option value="computational">Computational (Z)</option>
-                        <option value="hadamard">Hadamard (X)</option>
-                        <option value="diagonal">Diagonal (Y)</option>
-                    </select>
-                </div>
-                
-                <button class="btn" onclick="measureAlice()" style="width: 48%;">📏 Measure Alice</button>
-                <button class="btn" onclick="measureBob()" style="width: 48%;">📏 Measure Bob</button>
-                
-                <div id="entanglementResults">
-                    <h4>🔬 Measurement Correlation</h4>
-                    <div id="correlationAnalysis">Measure both qubits to see correlation</div>
-                </div>
-                
-                <button class="btn" onclick="resetEntanglement()" style="width: 100%; margin-top: 10px;">🔄 Reset Entanglement</button>
-            </div>
-            
-            <div class="control-panel">
-                <h3>🔮 Quantum Random Number Generator</h3>
-                
-                <div class="control-group">
-                    <label>Number of Qubits:</label>
-                    <input type="range" id="randomQubits" min="1" max="16" value="8" onchange="updateRandomGenerator()">
-                    <span id="randomQubitCount">8 qubits</span>
-                </div>
-                
-                <div class="control-group">
-                    <label>Output Format:</label>
-                    <select id="outputFormat">
-                        <option value="binary">Binary</option>
-                        <option value="decimal">Decimal</option>
-                        <option value="hex">Hexadecimal</option>
-                    </select>
-                </div>
-                
-                <button class="btn" onclick="generateQuantumRandom()" style="width: 100%;">🎲 Generate Quantum Random</button>
-                
-                <div class="qubit-visual" id="randomQubits_dup2">
-                    <!-- Random qubits will be displayed here -->
-                </div>
-                
-                <div id="randomOutput">
-                    <h4>🔢 Random Output</h4>
-                    <div id="randomResult">Click generate to get quantum random numbers</div>
-                </div>
-                
-                <div id="entropyAnalysis">
-                    <h4>📊 Entropy Analysis</h4>
-                    <div>True randomness from quantum superposition collapse</div>
-                    <div class="security-meter">
-                        <div class="security-fill security-quantum" style="width: 100%;"></div>
-                    </div>
-                    <div>Shannon Entropy: <span id="shannonEntropy">Perfect</span></div>
-                </div>
-            </div>
-        </div>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand">
+        <span class="brand-dot"></span>
+        <span>Mật mã lượng tử & Hậu lượng tử</span>
+      </span>
+      <nav class="breadcrumb" aria-label="Vị trí">
+        <span>/</span>
+        <span class="crumb-current">Interactive Lab</span>
+      </nav>
     </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
 
-    <script>
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. BB84 & Mô phỏng lượng tử</button>
+    <button type="button" class="chip" role="tab" data-step-target="2"><span class="chip-dot warn"></span> 2. Hậu lượng tử & Độ phức tạp</button>
+    <button type="button" class="chip" role="tab" data-step-target="3"><span class="chip-dot blue"></span> 3. Rối lượng tử & QRNG</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/3</span>
+        <span id="lab-step-summary">Chạy giao thức phân phối khóa lượng tử BB84 và quan sát cách định lý No-Cloning phát hiện kẻ nghe lén.</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Chạy giao thức phân phối khóa lượng tử BB84 và quan sát cách định lý No-Cloning phát hiện kẻ nghe lén.">
+<div class="demo-grid">
+<div class="bb84-panel">
+<h3>🔐 BB84 Quantum Key Distribution</h3>
+<div class="control-group">
+<label>Key Length:</label>
+<input id="keyLength" max="32" min="8" onchange="generateBB84Protocol()" type="range" value="16"/>
+<span id="keyLengthValue">16 bits</span>
+</div>
+<div class="control-group">
+<label>Error Rate (%):</label>
+<input id="errorRate" max="25" min="0" onchange="generateBB84Protocol()" step="0.5" type="range" value="5"/>
+<span id="errorRateValue">5%</span>
+</div>
+<button class="btn btn-bb84" onclick="generateBB84Protocol()">🚀 Generate BB84 Exchange</button>
+<div class="protocol-step">
+<h4>📡 Step 1: Alice's Random Bits &amp; Bases</h4>
+<div id="aliceBits">Click generate to see Alice's random bits</div>
+<div id="aliceBases">Random basis selection for each bit</div>
+</div>
+<div class="protocol-step">
+<h4>📡 Step 2: Photon Transmission</h4>
+<div class="polarization-grid" id="photonTransmission">
+<!-- Photons will be generated here -->
+</div>
+</div>
+<div class="protocol-step">
+<h4>📡 Step 3: Bob's Measurement Bases</h4>
+<div id="bobBases">Bob's random basis choices</div>
+<div id="bobMeasurements">Measurement results</div>
+</div>
+<div class="protocol-step">
+<h4>📡 Step 4: Basis Reconciliation</h4>
+<div id="basisComparison">Matching bases identification</div>
+<div id="siftedKey">Final sifted key</div>
+</div>
+<div class="protocol-step">
+<h4>🔍 Step 5: Eavesdropping Detection</h4>
+<div id="errorAnalysis">Error rate analysis for security</div>
+</div>
+</div>
+<div class="quantum-panel">
+<h3>💻 Quantum Algorithm Simulator</h3>
+<div class="control-group">
+<label>Algorithm:</label>
+<select id="quantumAlgorithm" onchange="updateQuantumDemo()">
+<option value="shor">Shor's Algorithm (Factoring)</option>
+<option value="grover">Grover's Search</option>
+<option value="deutsch">Deutsch-Jozsa</option>
+<option value="simon">Simon's Algorithm</option>
+</select>
+</div>
+<div class="control-group">
+<label>Input Size:</label>
+<input id="inputSize" max="16" min="4" onchange="updateQuantumDemo()" type="range" value="8"/>
+<span id="inputSizeValue">8 bits</span>
+</div>
+<div id="algorithmDemo">
+<h4>🔢 Shor's Algorithm: Integer Factorization</h4>
+<div class="math-formula">
+<p><strong>Target:</strong> Factor N = <span id="targetNumber">15</span></p>
+<p><strong>Quantum Speedup:</strong> O((log N)³) vs O(e^(1.9(log N)^1/3(log log N)^2/3))</p>
+</div>
+<div class="qubit-visual" id="qubitVisualization">
+<!-- Qubits will be displayed here -->
+</div>
+<button class="btn btn-shor" onclick="runShorAlgorithm()">⚡ Run Shor's Algorithm</button>
+<div id="shorResults" style="display: none;">
+<h5>🎯 Factorization Results</h5>
+<div id="factorResults"></div>
+</div>
+</div>
+</div>
+</div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="2" data-step-summary="So sánh độ phức tạp thuật toán cổ điển vs lượng tử (Shor, Grover) và các họ mật mã hậu lượng tử.">
+<div class="lab-grid-2"><div class="post-quantum-panel">
+<h3>🛡️ Post-Quantum Algorithms</h3>
+<div class="algorithm-comparison">
+<div class="algorithm-card classical">
+<h4>RSA-2048</h4>
+<p>Classical: ~10^25 years</p>
+<p>Quantum: ~10 hours</p>
+<div class="security-meter">
+<div class="security-fill security-broken" style="width: 10%;"></div>
+</div>
+</div>
+<div class="algorithm-card classical">
+<h4>ECC-256</h4>
+<p>Classical: ~10^18 years</p>
+<p>Quantum: ~6 months</p>
+<div class="security-meter">
+<div class="security-fill security-broken" style="width: 15%;"></div>
+</div>
+</div>
+<div class="algorithm-card post-quantum">
+<h4>CRYSTALS-Kyber</h4>
+<p>Classical: Secure</p>
+<p>Quantum: Secure</p>
+<div class="security-meter">
+<div class="security-fill security-quantum" style="width: 95%;"></div>
+</div>
+</div>
+<div class="algorithm-card post-quantum">
+<h4>CRYSTALS-Dilithium</h4>
+<p>Classical: Secure</p>
+<p>Quantum: Secure</p>
+<div class="security-meter">
+<div class="security-fill security-quantum" style="width: 95%;"></div>
+</div>
+</div>
+</div>
+<div class="control-group">
+<label>Lattice Dimension:</label>
+<input id="latticeDimension" max="1024" min="128" onchange="updateLatticeDemo()" step="128" type="range" value="512"/>
+<span id="latticeValue">512</span>
+</div>
+<div class="control-group">
+<label>Security Level:</label>
+<select id="securityLevel" onchange="updateLatticeDemo()">
+<option value="128">128-bit (NIST Level 1)</option>
+<option value="192">192-bit (NIST Level 3)</option>
+<option value="256">256-bit (NIST Level 5)</option>
+</select>
+</div>
+<button class="btn btn-lattice" onclick="demonstrateLatticeAlgorithm()">🔬 Demonstrate Lattice Crypto</button>
+<div id="latticeDemo" style="display: none;">
+<h4>🔢 Lattice-Based Cryptography</h4>
+<div class="math-formula">
+<p><strong>Learning With Errors:</strong> b = ⟨a,s⟩ + e (mod q)</p>
+<p><strong>Key Size:</strong> <span id="keySize">1024 bytes</span></p>
+<p><strong>Security Assumption:</strong> Shortest Vector Problem (SVP)</p>
+</div>
+</div>
+</div><div class="control-panel">
+<h3>📊 Complexity Comparison</h3>
+<div class="complexity-chart">
+<canvas id="complexityChart"></canvas>
+</div>
+<div class="control-group">
+<label>Problem Size (bits):</label>
+<input id="problemSize" max="4096" min="256" onchange="updateComplexityChart()" step="256" type="range" value="2048"/>
+<span id="problemSizeValue">2048 bits</span>
+</div>
+<div class="algorithm-comparison">
+<div class="algorithm-card classical">
+<h4>Classical Factoring</h4>
+<div id="classicalTime">~10^25 years</div>
+<div>Number Field Sieve</div>
+</div>
+<div class="algorithm-card quantum">
+<h4>Shor's Algorithm</h4>
+<div id="quantumTime">~10 hours</div>
+<div>Polynomial time</div>
+</div>
+</div>
+<button class="btn" onclick="runComplexityComparison()" style="width: 100%;">⚡ Compare Algorithms</button>
+<div id="comparisonResults" style="display: none;">
+<h4>📈 Performance Analysis</h4>
+<div id="speedupFactor"></div>
+</div>
+</div></div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="3" data-step-summary="Thử nghiệm cặp hạt rối lượng tử (Entanglement) và bộ sinh số ngẫu nhiên lượng tử thuần túy.">
+<div class="demo-grid">
+<div class="control-panel">
+<h3>🌌 Quantum Entanglement Demo</h3>
+<div class="key-exchange-visual">
+<div class="participant alice">
+<h4>👩‍🔬 Alice</h4>
+<div class="qubit-visual">
+<div class="qubit superposition" id="aliceQubit">|ψ⟩</div>
+</div>
+<div id="aliceMeasurement">Unmeasured</div>
+</div>
+<div class="transmission-arrow">⚛️</div>
+<div class="participant bob">
+<h4>👨‍🔬 Bob</h4>
+<div class="qubit-visual">
+<div class="qubit superposition" id="bobQubit">|ψ⟩</div>
+</div>
+<div id="bobMeasurement">Unmeasured</div>
+</div>
+</div>
+<div class="control-group">
+<label>Entangled State:</label>
+<select id="entangledState" onchange="updateEntanglement()">
+<option value="bell">Bell State: (|00⟩ + |11⟩)/√2</option>
+<option value="phi-plus">|Φ+⟩: (|00⟩ + |11⟩)/√2</option>
+<option value="phi-minus">|Φ-⟩: (|00⟩ - |11⟩)/√2</option>
+<option value="psi-plus">|Ψ+⟩: (|01⟩ + |10⟩)/√2</option>
+<option value="psi-minus">|Ψ-⟩: (|01⟩ - |10⟩)/√2</option>
+</select>
+</div>
+<div class="control-group">
+<label>Measurement Basis:</label>
+<select id="measurementBasis">
+<option value="computational">Computational (Z)</option>
+<option value="hadamard">Hadamard (X)</option>
+<option value="diagonal">Diagonal (Y)</option>
+</select>
+</div>
+<button class="btn" onclick="measureAlice()" style="width: 48%;">📏 Measure Alice</button>
+<button class="btn" onclick="measureBob()" style="width: 48%;">📏 Measure Bob</button>
+<div id="entanglementResults">
+<h4>🔬 Measurement Correlation</h4>
+<div id="correlationAnalysis">Measure both qubits to see correlation</div>
+</div>
+<button class="btn" onclick="resetEntanglement()" style="width: 100%; margin-top: 10px;">🔄 Reset Entanglement</button>
+</div>
+<div class="control-panel">
+<h3>🔮 Quantum Random Number Generator</h3>
+<div class="control-group">
+<label>Number of Qubits:</label>
+<input id="randomQubits" max="16" min="1" onchange="updateRandomGenerator()" type="range" value="8"/>
+<span id="randomQubitCount">8 qubits</span>
+</div>
+<div class="control-group">
+<label>Output Format:</label>
+<select id="outputFormat">
+<option value="binary">Binary</option>
+<option value="decimal">Decimal</option>
+<option value="hex">Hexadecimal</option>
+</select>
+</div>
+<button class="btn" onclick="generateQuantumRandom()" style="width: 100%;">🎲 Generate Quantum Random</button>
+<div class="qubit-visual" id="randomQubits_dup2">
+<!-- Random qubits will be displayed here -->
+</div>
+<div id="randomOutput">
+<h4>🔢 Random Output</h4>
+<div id="randomResult">Click generate to get quantum random numbers</div>
+</div>
+<div id="entropyAnalysis">
+<h4>📊 Entropy Analysis</h4>
+<div>True randomness from quantum superposition collapse</div>
+<div class="security-meter">
+<div class="security-fill security-quantum" style="width: 100%;"></div>
+</div>
+<div>Shannon Entropy: <span id="shannonEntropy">Perfect</span></div>
+</div>
+</div>
+</div>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 3 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
+
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 3 · Mật mã lượng tử</span>
+        <h1 class="info-title">Giao thức BB84 & Nguyên lý bất định</h1>
+        <p class="info-lead">Khác với mật mã cổ điển dựa trên độ khó toán học, QKD (BB84) dựa trên định luật vật lý lượng tử: đo lường một qubit sẽ làm sụp đổ trạng thái của nó.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Giao thức BB84 — khi định luật vật lý lượng tử tự động tố cáo kẻ nghe lén!</h2>
+<p>Trên kênh quang học lượng tử, mỗi bit được mã hóa vào trạng thái phân cực photon. Theo định lý <strong>No-Cloning</strong> và nguyên lý đo lường lượng tử, bất kỳ kẻ nghe lén Eve nào đo lén photon cũng sẽ làm nhiễu trạng thái và để lộ tỷ lệ lỗi QBER $\approx 25\%$!</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: Tại sao kẻ nghe lén Eve tạo ra tỷ lệ lỗi 25%?</h2>
+<p>1. Xác suất Eve đoán sai hệ cơ sở đo ($+$ vs $\times$) là $50\%$.<br/>2. Khi đoán sai, photon bị sụp đổ ngẫu nhiên nên Bob đo sai với xác suất $50\% \implies$ tổng lỗi $0{,}5 \times 0{,}5 = 25\%$!</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="digital_signatures.html">Chữ ký số</a> → <strong>Trọng tâm: Phân phối khóa lượng tử QKD (Giao thức BB84)</strong> → Mở rộng: <a href="steganography_demo.html">Ẩn tin (Steganography)</a>
+</div><div class="info-sec"><div class="math-formula">
+<h3>⚛️ Quantum Mathematical Foundations</h3>
+<p><strong>Qubit State:</strong> |ψ⟩ = α|0⟩ + β|1⟩ where |α|² + |β|² = 1</p>
+<p><strong>No-Cloning Theorem:</strong> ∀|ψ⟩: ∄U such that U|ψ⟩|0⟩ = |ψ⟩|ψ⟩</p>
+<p><strong>Quantum Entanglement:</strong> |ψ⟩ = (1/√2)(|00⟩ + |11⟩)</p>
+<p><strong>Uncertainty Principle:</strong> ΔxΔp ≥ ℏ/2</p>
+</div></div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=V3WzH2up7Os" target="_blank" rel="noopener noreferrer">↗ How Quantum Key Distribution Works (BB84 & E91)</a></li><li><a href="https://www.youtube.com/watch?v=R0SOqLwLOR0" target="_blank" rel="noopener noreferrer">↗ Outsmarting Hackers: Quantum Key Distribution Explained</a></li></ul></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="2">
+        <span class="level-tag">Bước 2 / 3 · Mối đe dọa lượng tử</span>
+        <h1 class="info-title">Thuật toán Shor, Grover & Chuẩn NIST PQC</h1>
+        <p class="info-lead">Thuật toán Shor phá RSA/ECC trong thời gian đa thức, thúc đẩy toàn ngành chuyển sang mật mã dựa trên mạng tinh thể (Lattice).</p>
+<div class="info-sec"><div class="security-analysis">
+<h3>⏰ Quantum Threat Timeline</h3>
+<div class="threat-timeline">
+<div class="timeline-item">
+<div class="timeline-year past">2019</div>
+<div>Google claims quantum supremacy with 53-qubit Sycamore</div>
+</div>
+<div class="timeline-item">
+<div class="timeline-year past">2021</div>
+<div>IBM 127-qubit Eagle processor</div>
+</div>
+<div class="timeline-item">
+<div class="timeline-year near">2025</div>
+<div>1000+ qubit systems expected</div>
+</div>
+<div class="timeline-item">
+<div class="timeline-year near">2030</div>
+<div>Cryptographically relevant quantum computers possible</div>
+</div>
+<div class="timeline-item">
+<div class="timeline-year future">2035</div>
+<div>RSA-2048 potentially breakable</div>
+</div>
+</div>
+<div class="control-group">
+<label>Quantum Computer Qubits:</label>
+<input id="quantumQubits" max="10000" min="50" onchange="updateThreatAnalysis()" step="50" type="range" value="1000"/>
+<span id="qubitCount">1000 qubits</span>
+</div>
+<div class="control-group">
+<label>Error Rate (%):</label>
+<input id="quantumError" max="1" min="0.001" onchange="updateThreatAnalysis()" step="0.001" type="range" value="0.1"/>
+<span id="errorPercent">0.1%</span>
+</div>
+<div id="threatAnalysis">
+<h4>🎯 Cryptographic Vulnerability</h4>
+<div class="protocol-step">
+<strong>RSA-1024:</strong> <span id="rsa1024Threat">BROKEN</span>
+</div>
+<div class="protocol-step">
+<strong>RSA-2048:</strong> <span id="rsa2048Threat">Vulnerable</span>
+</div>
+<div class="protocol-step">
+<strong>ECC-256:</strong> <span id="ecc256Threat">Vulnerable</span>
+</div>
+<div class="protocol-step">
+<strong>AES-256:</strong> <span id="aes256Threat">Reduced to AES-128</span>
+</div>
+</div>
+</div></div><div class="info-sec"><div class="intro">
+<h2>Quantum Computing vs Classical Cryptography</h2>
+<p><strong>Quantum cryptography</strong> leverages quantum mechanical properties like superposition and entanglement to create unbreakable communication channels. However, quantum computers also threaten classical cryptographic systems.</p>
+<p><strong>Post-quantum cryptography</strong> develops new mathematical foundations resistant to both classical and quantum attacks, preparing for the quantum computing era.</p>
+</div></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="3">
+        <span class="level-tag">Bước 3 / 3 · Ứng dụng lượng tử</span>
+        <h1 class="info-title">Rối lượng tử (E91) & Số ngẫu nhiên thực</h1>
+        <p class="info-lead">Bộ sinh số giả ngẫu nhiên cổ điển (PRNG) luôn có tính tất định, trong khi đo trạng thái chồng chập $|+\rangle$ tạo ra tính ngẫu nhiên vật lý thực sự.</p>
+<div class="fact-box accent"><strong>Chuẩn NIST đã ban hành (2024):</strong> <strong>ML-KEM</strong> (Kyber) cho trao đổi khóa và <strong>ML-DSA</strong> (Dilithium) / <strong>SLH-DSA</strong> (SPHINCS+) cho chữ ký số hậu lượng tử.</div>
+      </div>
+    </aside>
+  </main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
         // Global variables
         let complexityChart = null;
         let bb84Data = {};
@@ -1267,37 +831,8 @@ window.MathJax = {
                 MathJax.typesetPromise();
             }
         };
-    </script>
-
-<section class="video-tham-khao" aria-label="Video tham khảo">
-  <style>
-    .video-tham-khao {
-      margin: 40px auto 24px;
-      max-width: 1100px;
-      padding: 22px 26px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.38);
-      color: #fff;
-      line-height: 1.6;
-      font-size: 16px;
-    }
-    .video-tham-khao h2 { margin: 0 0 12px; font-size: 1.5rem; }
-    .video-tham-khao ul { margin: 0; padding-left: 1.2rem; }
-    .video-tham-khao li { margin: 0.55rem 0; }
-    .video-tham-khao a { color: #9cdcfe; }
-  </style>
-  <h2>Video tham khảo</h2>
-  <ul>
-    <li><a href="https://www.youtube.com/watch?v=V3WzH2up7Os" target="_blank" rel="noopener noreferrer">How Quantum Key Distribution Works (BB84 &amp; E91)</a> — Improbable Matter, English. <strong>xem trước</strong>. Watch BB84 and E91 before the quantum-key panel: those are the protocols the page is about.</li>
-    <li><a href="https://www.youtube.com/watch?v=R0SOqLwLOR0" target="_blank" rel="noopener noreferrer">Outsmarting Hackers: Quantum Key Distribution Explained</a> — Qiskit, English. Qiskit's explanation is a second pass on why measuring the qubit disturbs an eavesdropper.</li>
-  </ul>
-</section>
-<script data-wk-upgrade="wave3">
-(function(){ if(window.WiredKit && window.WiredKit.mountAutoLab){ window.addEventListener("DOMContentLoaded", function(){ setTimeout(function(){ WiredKit.mountAutoLab({"id": "quantum_cryptography", "primaryId": "keyLength", "primaryLabel": "keyLength", "selectId": "quantumAlgorithm", "hint": "⚡ Quét nhanh tham số bằng thanh tua (Space / ← / →) hoặc thử các kịch bản biên bên dưới", "insightHigh": "Tăng kích thước tham số mật mã làm không gian khóa bùng nổ theo hàm mũ, đẩy chi phí tấn công vét cạn vượt xa khả năng tính toán.", "insightLow": "Dùng tham số nhỏ là cách an toàn để tự tay kiểm chứng từng bước toán học trước khi nâng lên kích thước chuẩn thực tế."}); }, 180); }); if(document.readyState !== "loading"){ setTimeout(function(){ WiredKit.mountAutoLab({"id": "quantum_cryptography", "primaryId": "keyLength", "primaryLabel": "keyLength", "selectId": "quantumAlgorithm", "hint": "⚡ Quét nhanh tham số bằng thanh tua (Space / ← / →) hoặc thử các kịch bản biên bên dưới", "insightHigh": "Tăng kích thước tham số mật mã làm không gian khóa bùng nổ theo hàm mũ, đẩy chi phí tấn công vét cạn vượt xa khả năng tính toán.", "insightLow": "Dùng tham số nhỏ là cách an toàn để tự tay kiểm chứng từng bước toán học trước khi nâng lên kích thước chuẩn thực tế."}); }, 180); } } })();
+    
 </script>
-<script src="./js/sound-kit.js" data-site-nav="sound"></script>
-<script src="./js/surface3d-kit.js" data-site-nav="3d"></script>
-<script src="./js/interactive-kit.js" data-site-nav="kit"></script>
-<script src="lab-shell.js"></script>
+  <script src="lab-shell.js"></script>
 </body>
 </html>

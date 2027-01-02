@@ -1,478 +1,255 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giấu tin trong ảnh (Steganography)</title>
-    <script data-mj-inline="1">
-window.MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']],
-    displayMath: [['$$', '$$'], ['\\[', '\\]']]
-  }
-};
-</script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: linear-gradient(135deg, #2d1b69 0%, #11047a 50%, #1e40af 100%);
-            color: #ffffff;
-            min-height: 100vh;
-            font-size: 16px;
-            line-height: 1.6;
-        }
-        
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 30px;
-            backdrop-filter: blur(10px);
-        }
-        
-        h1 {
-            text-align: center;
-            color: #f7fafc;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        }
-        
-        .intro {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 20px;
-            border-radius: 10px;
-            margin: 20px 0;
-            border-left: 4px solid #9f7aea;
-        }
-        
-        .demo-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 25px;
-            margin: 30px 0;
-        }
-        
-        .three-column {
-            display: grid;
-            grid-template-columns: 1fr 1fr 1fr;
-            gap: 20px;
-            margin: 30px 0;
-        }
-        
-        .control-panel {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 20px;
-            border-radius: 10px;
-            border: 1px solid rgba(247, 250, 252, 0.3);
-        }
-        
-        .canvas-container {
-            text-align: center;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 20px;
-            border-radius: 10px;
-            border: 1px solid rgba(247, 250, 252, 0.2);
-        }
-        
-        canvas {
-            border: 2px solid #4a5568;
-            border-radius: 8px;
-            max-width: 100%;
-            height: auto;
-            background: white;
-        }
-        
-        .control-group {
-            margin: 15px 0;
-        }
-        
-        .control-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #e2e8f0;
-        }
-        
-        .control-group input, .control-group textarea, .control-group select {
-            width: 100%;
-            padding: 10px;
-            font-size: 14px;
-            border: 1px solid #4a5568;
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            box-sizing: border-box;
-        }
-        
-        .control-group textarea {
-            height: 80px;
-            resize: vertical;
-        }
-        
-        .btn {
-            background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-            margin: 5px;
-            width: 100%;
-        }
-        
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-        
-        .btn-encode {
-            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
-        }
-        
-        .btn-decode {
-            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
-        }
-        
-        .btn-download {
-            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
-        }
-        
-        .file-input {
-            background: rgba(255, 255, 255, 0.1);
-            border: 2px dashed #9f7aea;
-            border-radius: 8px;
-            padding: 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: background 0.3s ease;
-        }
-        
-        .file-input:hover {
-            background: rgba(159, 122, 234, 0.1);
-        }
-        
-        .method-section {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 20px;
-            border-radius: 10px;
-            margin: 20px 0;
-            border-left: 4px solid #4299e1;
-        }
-        
-        .result-panel {
-            background: rgba(66, 153, 225, 0.1);
-            border: 1px solid #4299e1;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 15px 0;
-        }
-        
-        .success {
-            background: rgba(72, 187, 120, 0.1);
-            border-color: #48bb78;
-        }
-        
-        .warning {
-            background: rgba(237, 137, 54, 0.1);
-            border-color: #ed8936;
-        }
-        
-        .error {
-            background: rgba(245, 101, 101, 0.1);
-            border-color: #f56565;
-        }
-        
-        .math-formula {
-            background: rgba(255, 255, 255, 0.1);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-            text-align: center;
-            font-family: 'Times New Roman', serif;
-        }
-        
-        .binary-display {
-            font-family: 'Courier New', monospace;
-            background: rgba(0, 0, 0, 0.3);
-            padding: 10px;
-            border-radius: 5px;
-            font-size: 12px;
-            word-break: break-all;
-            margin: 10px 0;
-        }
-        
-        .capacity-info {
-            background: rgba(159, 122, 234, 0.1);
-            border: 1px solid #9f7aea;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 15px 0;
-        }
-        
-        .steganography-steps {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 15px;
-            margin: 20px 0;
-        }
-        
-        .step {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 15px;
-            border-radius: 8px;
-            border-left: 4px solid #9f7aea;
-        }
-        
-        .step h4 {
-            margin: 0 0 10px 0;
-            color: #9f7aea;
-        }
-        
-        .progress-bar {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 10px;
-            overflow: hidden;
-            height: 20px;
-            margin: 10px 0;
-        }
-        
-        .progress-fill {
-            background: linear-gradient(90deg, #9f7aea, #48bb78);
-            height: 100%;
-            transition: width 0.3s ease;
-            border-radius: 10px;
-        }
-        
-        @media (max-width: 768px) {
-            .demo-grid, .three-column {
-                grid-template-columns: 1fr;
-            }
-            
-            .container {
-                padding: 15px;
-            }
-            
-            h1 {
-                font-size: 2em;
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kỹ thuật ẩn tin Steganography · Khám phá Mật mã học</title>
   <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
-<body>
-    <div class="container">
-        <h1>🖼️ Steganography: Hidden Messages in Images</h1>
+<body class="explore-lab-2pane" data-theme-key="crypto-explore-theme">
 
-<section class="pedagogical-pack" lang="vi" style="max-width:1360px;margin:18px auto 24px;">
-  <div class="theory-box">
-    <h3>Câu chuyện mở đầu: Mật mã giấu nội dung thông điệp — Steganography giấu luôn sự tồn tại của thông điệp!</h3>
-    <p>Trong kỹ thuật LSB (Least Significant Bit), ta thay thế bit ít trọng số nhất của từng kênh màu RGB (ví dụ `11001010` → `11001011`). Giá trị màu chỉ lệch $\pm 1/255$ — mắt người hoàn toàn không phân biệt nổi nhưng bức ảnh đang mang cả một văn bản bí mật bên trong!</p>
-  </div>
-  <div class="concept-box">
-    <strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="quantum_cryptography.html">Mật mã Lượng tử</a> → <strong>Trọng tâm: Ẩn tin trong ảnh số (LSB Steganography)</strong> → Mở rộng: <a href="../blockchain/blockchain_fundamentals.html">Nền tảng Blockchain</a>
-  </div>
-  <div class="example-box">
-    <h3>✏️ Ví dụ tính tay: Dung lượng ẩn tin của ảnh màu $512\times 512$</h3>
-    <p>1. Mỗi pixel có 3 kênh RGB, ẩn 1 bit/kênh ⇒ chứa được $3$ bit/pixel.<br>2. Tổng dung lượng: $512 \times 512 \times 3 / 8 = 98{,}304$ byte ($\approx 96\,\text{KB}$ văn bản thuần!).</p>
-  </div>
-</section>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand">
+        <span class="brand-dot"></span>
+        <span>Kỹ thuật ẩn tin Steganography</span>
+      </span>
+      <nav class="breadcrumb" aria-label="Vị trí">
+        <span>/</span>
+        <span class="crumb-current">Interactive Lab</span>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
 
-        
-        <div class="intro">
-            <h2>What is Steganography?</h2>
-            <p><strong>Steganography</strong> is the practice of concealing a file, message, image, or video within another file, message, image, or video. The word derives from the Greek words "steganos" (covered or concealed) and "graphein" (writing).</p>
-            <p>Unlike cryptography, which hides the content of a message, steganography hides the very existence of the message itself.</p>
-        </div>
-        
-        <div class="method-section">
-            <h3>🔍 LSB (Least Significant Bit) Method</h3>
-            <p>The LSB method embeds data in the least significant bits of pixel values. Since human eyes are less sensitive to small changes in pixel values, this method is nearly invisible.</p>
-            
-            <div class="math-formula">
-                <p><strong>Mathematical Foundation:</strong></p>
-                <p>For an 8-bit pixel value P = b₇b₆b₅b₄b₃b₂b₁b₀</p>
-                <p>We replace b₀ (LSB) with our hidden bit</p>
-                <p>Modified pixel: P' = b₇b₆b₅b₄b₃b₂b₁<strong>h</strong></p>
-                <p>Where <strong>h</strong> is the hidden bit</p>
-            </div>
-        </div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>📝 Encoding (Hide Message)</h3>
-                
-                <div class="control-group">
-                    <label>Upload Cover Image:</label>
-                    <div class="file-input" onclick="document.getElementById('imageInput').click()">
-                        <input type="file" id="imageInput" accept="image/*" style="display: none;" onchange="loadImage(this)">
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. Giấu tin & Giải mã LSB</button>
+    <button type="button" class="chip" role="tab" data-step-target="2"><span class="chip-dot blue"></span> 2. So sánh Ảnh & Sai khác</button>
+    <button type="button" class="chip" role="tab" data-step-target="3"><span class="chip-dot warn"></span> 3. Quy trình & Bảo mật</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/3</span>
+        <span id="lab-step-summary">Nhập thông điệp bí mật để nhúng vào bit ít trọng số nhất (LSB) của ảnh và trích xuất ngược lại.</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Nhập thông điệp bí mật để nhúng vào bit ít trọng số nhất (LSB) của ảnh và trích xuất ngược lại.">
+<div class="demo-grid">
+<div class="control-panel">
+<h3>📝 Encoding (Hide Message)</h3>
+<div class="control-group">
+<label>Upload Cover Image:</label>
+<div class="file-input" onclick="document.getElementById('imageInput').click()">
+<input accept="image/*" id="imageInput" onchange="loadImage(this)" style="display: none;" type="file"/>
                         Click to select an image file
                     </div>
-                </div>
-                
-                <div class="control-group">
-                    <label>Secret Message:</label>
-                    <textarea id="secretMessage" placeholder="Enter your secret message here..."></textarea>
-                </div>
-                
-                <div class="control-group">
-                    <label>Encoding Method:</label>
-                    <select id="encodingMethod">
-                        <option value="lsb">LSB (Least Significant Bit)</option>
-                        <option value="lsb-random">LSB with Random Distribution</option>
-                        <option value="dct">DCT Domain (Advanced)</option>
-                    </select>
-                </div>
-                
-                <div class="control-group">
-                    <label>Password (Optional):</label>
-                    <input type="password" id="password" placeholder="Enter password for additional security">
-                </div>
-                
-                <button class="btn btn-encode" onclick="encodeMessage()">🔒 Hide Message in Image</button>
-                <button class="btn btn-download" onclick="downloadStegImage()">⬇️ Download Stego Image</button>
-                
-                <div id="capacityInfo" class="capacity-info" style="display: none;">
-                    <h4>📊 Capacity Analysis</h4>
-                    <div id="capacityDetails"></div>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>🔍 Decoding (Extract Message)</h3>
-                
-                <div class="control-group">
-                    <label>Upload Stego Image:</label>
-                    <div class="file-input" onclick="document.getElementById('stegoInput').click()">
-                        <input type="file" id="stegoInput" accept="image/*" style="display: none;" onchange="loadStegoImage(this)">
+</div>
+<div class="control-group">
+<label>Secret Message:</label>
+<textarea id="secretMessage" placeholder="Enter your secret message here..."></textarea>
+</div>
+<div class="control-group">
+<label>Encoding Method:</label>
+<select id="encodingMethod">
+<option value="lsb">LSB (Least Significant Bit)</option>
+<option value="lsb-random">LSB with Random Distribution</option>
+<option value="dct">DCT Domain (Advanced)</option>
+</select>
+</div>
+<div class="control-group">
+<label>Password (Optional):</label>
+<input id="password" placeholder="Enter password for additional security" type="password"/>
+</div>
+<button class="btn btn-encode" onclick="encodeMessage()">🔒 Hide Message in Image</button>
+<button class="btn btn-download" onclick="downloadStegImage()">⬇️ Download Stego Image</button>
+<div class="capacity-info" id="capacityInfo" style="display: none;">
+<h4>📊 Capacity Analysis</h4>
+<div id="capacityDetails"></div>
+</div>
+</div>
+<div class="control-panel">
+<h3>🔍 Decoding (Extract Message)</h3>
+<div class="control-group">
+<label>Upload Stego Image:</label>
+<div class="file-input" onclick="document.getElementById('stegoInput').click()">
+<input accept="image/*" id="stegoInput" onchange="loadStegoImage(this)" style="display: none;" type="file"/>
                         Click to select stego image
                     </div>
-                </div>
-                
-                <div class="control-group">
-                    <label>Decoding Method:</label>
-                    <select id="decodingMethod">
-                        <option value="lsb">LSB (Least Significant Bit)</option>
-                        <option value="lsb-random">LSB with Random Distribution</option>
-                        <option value="dct">DCT Domain (Advanced)</option>
-                    </select>
-                </div>
-                
-                <div class="control-group">
-                    <label>Password (if used):</label>
-                    <input type="password" id="decodePassword" placeholder="Enter password if message was encrypted">
-                </div>
-                
-                <button class="btn btn-decode" onclick="decodeMessage()">🔓 Extract Hidden Message</button>
-                
-                <div id="extractedMessage" class="result-panel" style="display: none;">
-                    <h4>📜 Extracted Message:</h4>
-                    <div id="messageContent"></div>
-                </div>
-            </div>
+</div>
+<div class="control-group">
+<label>Decoding Method:</label>
+<select id="decodingMethod">
+<option value="lsb">LSB (Least Significant Bit)</option>
+<option value="lsb-random">LSB with Random Distribution</option>
+<option value="dct">DCT Domain (Advanced)</option>
+</select>
+</div>
+<div class="control-group">
+<label>Password (if used):</label>
+<input id="decodePassword" placeholder="Enter password if message was encrypted" type="password"/>
+</div>
+<button class="btn btn-decode" onclick="decodeMessage()">🔓 Extract Hidden Message</button>
+<div class="result-panel" id="extractedMessage" style="display: none;">
+<h4>📜 Extracted Message:</h4>
+<div id="messageContent"></div>
+</div>
+</div>
+</div>
         </div>
-        
-        <div class="three-column">
-            <div class="canvas-container">
-                <h4>📸 Original Image</h4>
-                <canvas id="originalCanvas"></canvas>
-                <div id="originalInfo"></div>
-            </div>
-            
-            <div class="canvas-container">
-                <h4>🖼️ Stego Image</h4>
-                <canvas id="stegoCanvas"></canvas>
-                <div id="stegoInfo"></div>
-            </div>
-            
-            <div class="canvas-container">
-                <h4>🔍 Difference Analysis</h4>
-                <canvas id="diffCanvas"></canvas>
+        <div class="lab-step-panel" data-lab-step="2" data-step-summary="Quan sát trực tiếp ảnh gốc, ảnh đã nhúng tin (Stego) và bản đồ khuếch đại sai khác từng pixel.">
+<div class="lab-card"><div class="three-column">
+<div class="canvas-container">
+<h4>📸 Original Image</h4>
+<canvas id="originalCanvas"></canvas>
+<div id="originalInfo"></div>
+</div>
+<div class="canvas-container">
+<h4>🖼️ Stego Image</h4>
+<canvas id="stegoCanvas"></canvas>
+<div id="stegoInfo"></div>
+</div>
+<div class="canvas-container">
+<h4>🔍 Difference Analysis</h4>
+<canvas id="diffCanvas"></canvas>
 <div class="wk-drag-hint">✋ Tua qua 8 mặt phẳng bit (Bit 7 MSB → Bit 0 LSB) để thấy vì sao giấu tin ở Bit 0 không làm biến dạng ảnh</div>
-        <canvas id="wk-lsb-canvas" width="480" height="190" style="width:100%;max-width:480px;background:#141824;border-radius:10px;display:block;margin:10px 0;"></canvas>
-        <div id="wk-lsb-scrubber"></div>
-        <div id="wk-lsb-challenge"></div>
-                <div id="diffInfo"></div>
-            </div>
+<canvas height="190" id="wk-lsb-canvas" width="480"></canvas>
+<div id="wk-lsb-scrubber"></div>
+<div id="wk-lsb-challenge"></div>
+<div id="diffInfo"></div>
+</div>
+</div></div>
         </div>
-        
-        <div class="steganography-steps">
-            <div class="step">
-                <h4>Step 1: Image Preprocessing</h4>
-                <p>Convert the cover image to a suitable format and analyze its capacity for hiding data.</p>
-                <div class="binary-display" id="step1Display">Waiting for image...</div>
-            </div>
-            
-            <div class="step">
-                <h4>Step 2: Message Preparation</h4>
-                <p>Convert the secret message to binary and add necessary headers for reconstruction.</p>
-                <div class="binary-display" id="step2Display">Waiting for message...</div>
-            </div>
-            
-            <div class="step">
-                <h4>Step 3: Bit Embedding</h4>
-                <p>Replace the least significant bits of pixel values with message bits.</p>
-                <div class="progress-bar">
-                    <div class="progress-fill" id="embedProgress" style="width: 0%"></div>
-                </div>
-                <div id="step3Display">Ready to embed...</div>
-            </div>
+        <div class="lab-step-panel" data-lab-step="3" data-step-summary="Xem chi tiết các bước nhúng bit và phân tích cách phát hiện ẩn tin (Steganalysis).">
+<div class="lab-card"><div class="steganography-steps">
+<div class="step">
+<h4>Step 1: Image Preprocessing</h4>
+<p>Convert the cover image to a suitable format and analyze its capacity for hiding data.</p>
+<div class="binary-display" id="step1Display">Waiting for image...</div>
+</div>
+<div class="step">
+<h4>Step 2: Message Preparation</h4>
+<p>Convert the secret message to binary and add necessary headers for reconstruction.</p>
+<div class="binary-display" id="step2Display">Waiting for message...</div>
+</div>
+<div class="step">
+<h4>Step 3: Bit Embedding</h4>
+<p>Replace the least significant bits of pixel values with message bits.</p>
+<div class="progress-bar">
+<div class="progress-fill" id="embedProgress" style="width: 0%"></div>
+</div>
+<div id="step3Display">Ready to embed...</div>
+</div>
+</div></div>
         </div>
-        
-        <div class="method-section">
-            <h3>🛡️ Security Considerations</h3>
-            
-            <div class="demo-grid">
-                <div class="result-panel">
-                    <h4>🔍 Steganalysis Resistance</h4>
-                    <ul>
-                        <li><strong>Visual Analysis:</strong> Minimal visible distortion</li>
-                        <li><strong>Statistical Analysis:</strong> Chi-square and histogram analysis</li>
-                        <li><strong>Spatial Analysis:</strong> LSB plane analysis</li>
-                        <li><strong>Transform Domain:</strong> Frequency domain analysis</li>
-                    </ul>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>📈 Capacity vs. Security Trade-off</h4>
-                    <div id="securityAnalysis">
-                        <p><strong>Current Configuration:</strong></p>
-                        <p>Capacity: <span id="currentCapacity">0</span> bytes</p>
-                        <p>Security Level: <span id="securityLevel">High</span></p>
-                        <p>Detectability Risk: <span id="detectabilityRisk">Low</span></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="method-section">
-            <h3>🧮 Mathematical Analysis</h3>
-            
-            <div class="math-formula">
-                <h4>Capacity Calculation:</h4>
-                <p>For an image of size W × H with C channels:</p>
-                <p><strong>Maximum Capacity = (W × H × C × bits_per_pixel) / 8 bytes</strong></p>
-                <p>For LSB method: bits_per_pixel = 1</p>
-                <p>Practical capacity ≈ 12.5% of image size (including headers and error correction)</p>
-            </div>
-            
-            <div class="math-formula">
-                <h4>PSNR (Peak Signal-to-Noise Ratio):</h4>
-                <p><strong>PSNR = 10 × log₁₀(MAX²/MSE)</strong></p>
-                <p>Where MSE = Mean Square Error between original and stego image</p>
-                <p>Higher PSNR indicates better image quality preservation</p>
-                <div id="psnrDisplay">PSNR: Waiting for images...</div>
-            </div>
-        </div>
-    </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 3 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
 
-    <script>
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 3 · Trực quan ẩn tin</span>
+        <h1 class="info-title">Kỹ thuật ẩn tin Steganography (LSB)</h1>
+        <p class="info-lead">Nếu Mật mã học che giấu <em>nội dung</em> thông điệp, thì Steganography che giấu ngay cả <em>sự tồn tại</em> của thông điệp trong một vật mang vô hại.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Mật mã giấu nội dung thông điệp — Steganography giấu luôn sự tồn tại của thông điệp!</h2>
+<p>Trong kỹ thuật LSB (Least Significant Bit), ta thay thế bit ít trọng số nhất của từng kênh màu RGB (ví dụ `11001010` → `11001011`). Giá trị màu chỉ lệch $\pm 1/255$ — mắt người hoàn toàn không phân biệt nổi nhưng bức ảnh đang mang cả một văn bản bí mật bên trong!</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: Dung lượng ẩn tin của ảnh màu $512\times 512$</h2>
+<p>1. Mỗi pixel có 3 kênh RGB, ẩn 1 bit/kênh ⇒ chứa được $3$ bit/pixel.<br/>2. Tổng dung lượng: $512 \times 512 \times 3 / 8 = 98{,}304$ byte ($\approx 96\,\text{KB}$ văn bản thuần!).</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="quantum_cryptography.html">Mật mã Lượng tử</a> → <strong>Trọng tâm: Ẩn tin trong ảnh số (LSB Steganography)</strong> → Mở rộng: <a href="../blockchain/blockchain_fundamentals.html">Nền tảng Blockchain</a>
+</div><div class="info-sec"><div class="method-section">
+<h3>🔍 LSB (Least Significant Bit) Method</h3>
+<p>The LSB method embeds data in the least significant bits of pixel values. Since human eyes are less sensitive to small changes in pixel values, this method is nearly invisible.</p>
+<div class="math-formula">
+<p><strong>Mathematical Foundation:</strong></p>
+<p>For an 8-bit pixel value P = b₇b₆b₅b₄b₃b₂b₁b₀</p>
+<p>We replace b₀ (LSB) with our hidden bit</p>
+<p>Modified pixel: P' = b₇b₆b₅b₄b₃b₂b₁<strong>h</strong></p>
+<p>Where <strong>h</strong> is the hidden bit</p>
+</div>
+</div></div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=TWEXCYQKyDc" target="_blank" rel="noopener noreferrer">↗ Secrets Hidden in Images (Steganography) - Computerphile</a></li></ul></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="2">
+        <span class="level-tag">Bước 2 / 3 · Phân tích toán học</span>
+        <h1 class="info-title">Dung lượng bit & Độ méo ảnh (PSNR)</h1>
+        <p class="info-lead">Thay đổi bit cuối cùng (LSB) làm giá trị màu mỗi kênh R/G/B lệch tối đa $\pm 1 / 255$, hoàn toàn vô hình với mắt thường.</p>
+<div class="info-sec"><div class="method-section">
+<h3>🧮 Mathematical Analysis</h3>
+<div class="math-formula">
+<h4>Capacity Calculation:</h4>
+<p>For an image of size W × H with C channels:</p>
+<p><strong>Maximum Capacity = (W × H × C × bits_per_pixel) / 8 bytes</strong></p>
+<p>For LSB method: bits_per_pixel = 1</p>
+<p>Practical capacity ≈ 12.5% of image size (including headers and error correction)</p>
+</div>
+<div class="math-formula">
+<h4>PSNR (Peak Signal-to-Noise Ratio):</h4>
+<p><strong>PSNR = 10 × log₁₀(MAX²/MSE)</strong></p>
+<p>Where MSE = Mean Square Error between original and stego image</p>
+<p>Higher PSNR indicates better image quality preservation</p>
+<div id="psnrDisplay">PSNR: Waiting for images...</div>
+</div>
+</div></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="3">
+        <span class="level-tag">Bước 3 / 3 · Phòng thủ & Phân tích</span>
+        <h1 class="info-title">Phát hiện ẩn tin & Kết hợp mã hóa</h1>
+        <p class="info-lead">Phân tích thống kê (như kiểm định Chi-Square hay phân bố cặp giá trị PoV) có thể phát hiện LSB thô nếu không mã hóa trước.</p>
+<div class="info-sec"><div class="method-section">
+<h3>🛡️ Security Considerations</h3>
+<div class="demo-grid">
+<div class="result-panel">
+<h4>🔍 Steganalysis Resistance</h4>
+<ul>
+<li><strong>Visual Analysis:</strong> Minimal visible distortion</li>
+<li><strong>Statistical Analysis:</strong> Chi-square and histogram analysis</li>
+<li><strong>Spatial Analysis:</strong> LSB plane analysis</li>
+<li><strong>Transform Domain:</strong> Frequency domain analysis</li>
+</ul>
+</div>
+<div class="result-panel">
+<h4>📈 Capacity vs. Security Trade-off</h4>
+<div id="securityAnalysis">
+<p><strong>Current Configuration:</strong></p>
+<p>Capacity: <span id="currentCapacity">0</span> bytes</p>
+<p>Security Level: <span id="securityLevel">High</span></p>
+<p>Detectability Risk: <span id="detectabilityRisk">Low</span></p>
+</div>
+</div>
+</div>
+</div></div><div class="info-sec"><div class="intro">
+<h2>What is Steganography?</h2>
+<p><strong>Steganography</strong> is the practice of concealing a file, message, image, or video within another file, message, image, or video. The word derives from the Greek words "steganos" (covered or concealed) and "graphein" (writing).</p>
+<p>Unlike cryptography, which hides the content of a message, steganography hides the very existence of the message itself.</p>
+</div></div>
+      </div>
+    </aside>
+  </main>
+
+<script>
+
         let originalImageData = null;
         let stegoImageData = null;
         let originalCanvas = document.getElementById('originalCanvas');
@@ -881,91 +658,8 @@ window.MathJax = {
                 MathJax.typesetPromise();
             }
         };
-    </script>
-
-<section class="video-tham-khao" aria-label="Video tham khảo">
-  <style>
-    .video-tham-khao {
-      margin: 40px auto 24px;
-      max-width: 1100px;
-      padding: 22px 26px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.38);
-      color: #fff;
-      line-height: 1.6;
-      font-size: 16px;
-    }
-    .video-tham-khao h2 { margin: 0 0 12px; font-size: 1.5rem; }
-    .video-tham-khao ul { margin: 0; padding-left: 1.2rem; }
-    .video-tham-khao li { margin: 0.55rem 0; }
-    .video-tham-khao a { color: #9cdcfe; }
-  </style>
-  <h2>Video tham khảo</h2>
-  <ul>
-    <li><a href="https://www.youtube.com/watch?v=TWEXCYQKyDc" target="_blank" rel="noopener noreferrer">Secrets Hidden in Images (Steganography) - Computerphile</a> — Computerphile, English. <strong>xem trước</strong>. Watch this before hiding a message in the image demo: it is the least-significant-bit idea the page implements.</li>
-  </ul>
-</section>
-<script data-wk-upgrade="wave1c">
-(function () {
-  if (!window.WiredKit) return;
-  var canvas = document.getElementById("wk-lsb-canvas");
-  if (!canvas) return;
-  var curBit = 7;
-  var labels = [];
-  for (var b = 7; b >= 0; b--) {
-    var weight = Math.pow(2, b);
-    var psnr = (20 * Math.log10(255 / weight)).toFixed(1);
-    labels.push("Mặt phẳng Bit " + b + " (trọng số 2^" + b + " = " + weight + ") · Thay đổi bit này cho PSNR ≈ " + psnr + " dB");
-  }
-
-  var challenge = WiredKit.createChallenge(document.getElementById("wk-lsb-challenge"), {
-    id: "steganography_demo",
-    challenges: [{
-      title: "Tìm mặt phẳng bit ẩn tin an toàn (PSNR > 45 dB)",
-      prompt: "Tua từ Bit 7 (MSB) xuống Bit 0 (LSB) để thấy cấu trúc ảnh biến mất thành nhiễu trắng và PSNR vượt 45 dB.",
-      hint: "Kéo thanh tua về bước cuối (Bit 0 — trọng số chỉ 1/255).",
-      insight: "Thay đổi bit ít quan trọng nhất (LSB) chỉ làm lệch cường độ sáng ±1 mức, hoàn toàn vô hình với mắt thường (PSNR ≈ 48–51 dB).",
-      check: function () {
-        var bit = 7 - curBit;
-        return { passed: bit === 0, progress: "Bit " + bit + " · trọng số ±" + Math.pow(2, bit) };
-      }
-    }]
-  });
-
-  function render(idx) {
-    curBit = idx;
-    var bit = 7 - idx;
-    var ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#141824"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    var cols = 28, rows = 10;
-    for (var r = 0; r < rows; r++) {
-      for (var c = 0; c < cols; c++) {
-        // Synthetic smooth gradient + circle image
-        var dist = Math.hypot(c - 14, r - 5);
-        var val = Math.max(0, Math.min(255, Math.round(230 - dist * 16 + ((c * 37 + r * 17) % 13))));
-        var on = ((val >> bit) & 1) === 1;
-        ctx.fillStyle = on ? (bit === 0 ? "#1aa3a1" : "#f8fafc") : "#0f172a";
-        ctx.fillRect(20 + c * 15, 36 + r * 14, 13, 12);
-      }
-    }
-    ctx.fillStyle = "#f59e0b"; ctx.font = "600 12.5px 'JetBrains Mono', monospace";
-    ctx.fillText("Bit Plane " + bit + (bit === 7 ? " (MSB · Cấu trúc chính)" : (bit === 0 ? " (LSB · Vùng giấu tin bí mật)" : "")), 20, 22);
-    if (challenge) challenge.evaluate();
-  }
-
-  WiredKit.createScrubber(document.getElementById("wk-lsb-scrubber"), {
-    totalSteps: 8,
-    labels: labels,
-    speedMs: 650,
-    onStep: render
-  });
-  render(0);
-})();
+    
 </script>
-<script src="./js/sound-kit.js" data-site-nav="sound"></script>
-<script src="./js/surface3d-kit.js" data-site-nav="3d"></script>
-<script src="./js/interactive-kit.js" data-site-nav="kit"></script>
-<script src="lab-shell.js"></script>
+  <script src="lab-shell.js"></script>
 </body>
 </html>

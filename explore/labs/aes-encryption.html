@@ -1,544 +1,363 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mã hóa khối AES</title>
-    <script data-mj-inline="1">
-window.MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']],
-    displayMath: [['$$', '$$'], ['\\[', '\\]']]
-  }
-};
-</script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: linear-gradient(135deg, #2c1810 0%, #4a2c20 50%, #5d3a2a 100%);
-            color: #ffffff;
-            min-height: 100vh;
-            font-size: 16px;
-            line-height: 1.6;
-        }
-        
-        .container {
-            max-width: 1600px;
-            margin: 0 auto;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 30px;
-            backdrop-filter: blur(10px);
-        }
-        
-        h1 {
-            text-align: center;
-            color: #f7fafc;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        }
-        
-        .demo-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 25px;
-            margin: 30px 0;
-        }
-        
-        .control-panel {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 20px;
-            border-radius: 10px;
-            border: 1px solid rgba(247, 250, 252, 0.3);
-        }
-        
-        .control-group {
-            margin: 15px 0;
-        }
-        
-        .control-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #e2e8f0;
-        }
-        
-        .control-group input, .control-group textarea, .control-group select {
-            width: 100%;
-            padding: 10px;
-            font-size: 14px;
-            border: 1px solid #4a5568;
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            box-sizing: border-box;
-        }
-        
-        .control-group textarea {
-            min-height: 80px;
-            font-family: 'Courier New', monospace;
-            resize: vertical;
-        }
-        
-        .btn {
-            background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-            margin: 5px;
-        }
-        
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-        
-        .btn-primary {
-            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
-        }
-        
-        .btn-success {
-            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
-        }
-        
-        .btn-warning {
-            background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
-        }
-        
-        .result-panel {
-            background: rgba(229, 62, 62, 0.1);
-            border: 1px solid #e53e3e;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 15px 0;
-        }
-        
-        .result-panel.success {
-            background: rgba(72, 187, 120, 0.1);
-            border-color: #48bb78;
-        }
-        
-        .result-panel.info {
-            background: rgba(66, 153, 225, 0.1);
-            border-color: #4299e1;
-        }
-        
-        .data-display {
-            background: rgba(0, 0, 0, 0.3);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 10px 0;
-            font-family: 'Courier New', monospace;
-            border-left: 3px solid #e53e3e;
-            word-break: break-all;
-            font-size: 12px;
-        }
-        
-        .sbox-grid {
-            display: grid;
-            grid-template-columns: repeat(16, 1fr);
-            gap: 1px;
-            background: rgba(0, 0, 0, 0.3);
-            padding: 10px;
-            border-radius: 8px;
-            margin: 10px 0;
-        }
-        
-        .sbox-cell {
-            background: rgba(229, 62, 62, 0.2);
-            padding: 4px;
-            text-align: center;
-            font-family: 'Courier New', monospace;
-            font-size: 10px;
-            border: 1px solid rgba(229, 62, 62, 0.3);
-        }
-        
-        .sbox-cell.highlight {
-            background: rgba(229, 62, 62, 0.8);
-            color: #000;
-        }
-        
-        .matrix-display {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 5px;
-            max-width: 200px;
-            margin: 10px auto;
-        }
-        
-        .matrix-cell {
-            background: rgba(229, 62, 62, 0.2);
-            padding: 8px;
-            text-align: center;
-            font-family: 'Courier New', monospace;
-            font-size: 12px;
-            border: 1px solid rgba(229, 62, 62, 0.3);
-            border-radius: 3px;
-        }
-        
-        .matrix-cell.active {
-            background: rgba(229, 62, 62, 0.6);
-            animation: pulse 1s ease-in-out;
-        }
-        
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.7; }
-        }
-        
-        .step-display {
-            background: rgba(255, 255, 255, 0.05);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 10px 0;
-            border-left: 4px solid #ed8936;
-        }
-        
-        .performance-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 15px 0;
-        }
-        
-        .performance-table th,
-        .performance-table td {
-            padding: 8px 12px;
-            text-align: left;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-        
-        .performance-table th {
-            background: rgba(229, 62, 62, 0.2);
-            font-weight: bold;
-        }
-        
-        .performance-table td {
-            background: rgba(255, 255, 255, 0.05);
-        }
-        
-        @media (max-width: 768px) {
-            .demo-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            .sbox-grid {
-                grid-template-columns: repeat(8, 1fr);
-            }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mã hóa khối AES · Khám phá Mật mã học</title>
   <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
-<body>
-    <div class="container">
-        <h1>🔐 AES Encryption</h1>
+<body class="explore-lab-2pane" data-theme-key="crypto-explore-theme">
 
-<section class="pedagogical-pack" lang="vi" style="max-width:1360px;margin:18px auto 24px;">
-  <div class="theory-box">
-    <h3>Câu chuyện mở đầu: Sau khi bắt tay bằng khóa công khai, toàn bộ lưu lượng HTTPS được mã hóa tốc độ cao bằng AES</h3>
-    <p>AES (Rijndael) biến khối dữ liệu 128-bit thành ma trận $4\times 4$ byte và lặp qua 10–14 vòng gồm 4 phép biến đổi: <strong>SubBytes</strong> (hỗn loạn phi tuyến), <strong>ShiftRows</strong> &amp; <strong>MixColumns</strong> (khuếch tán) và <strong>AddRoundKey</strong> (trộn khóa).</p>
-  </div>
-  <div class="concept-box">
-    <strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="elliptic_curve_crypto.html">Mật mã ECC</a> → <strong>Trọng tâm: Mã hóa khối đối xứng AES-128/256 & 4 bước vòng lặp</strong> → Mở rộng: <a href="hash_functions_demo.html">Hàm băm mật mã</a>
-  </div>
-  <div class="example-box">
-    <h3>✏️ Ví dụ tính tay: Phép dịch vòng ShiftRows trên hàng $r$</h3>
-    <p>1. Hàng 0 giữ nguyên; hàng 1 dịch trái 1 ô; hàng 2 dịch trái 2 ô; hàng 3 dịch trái 3 ô.<br>2. Chỉ sau 2 vòng kết hợp MixColumns, thay đổi 1 byte đầu vào đã lan tỏa ra toàn bộ cả 16 byte của khối!</p>
-  </div>
-</section>
-
-        <div style="text-align: center; color: #cbd5e0; font-size: 1.2em; margin-bottom: 30px;">
-            Advanced Encryption Standard - Symmetric key cryptography
-        </div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>🔑 AES Configuration</h3>
-                
-                <div class="control-group">
-                    <label>Key Size:</label>
-                    <select id="keySize" onchange="updateKeyInfo()">
-                        <option value="128">AES-128 (16 bytes)</option>
-                        <option value="192">AES-192 (24 bytes)</option>
-                        <option value="256" selected>AES-256 (32 bytes)</option>
-                    </select>
-                </div>
-                
-                <div class="control-group">
-                    <label>Mode of Operation:</label>
-                    <select id="aesMode" onchange="updateModeInfo()">
-                        <option value="ECB">ECB (Electronic Codebook)</option>
-                        <option value="CBC" selected>CBC (Cipher Block Chaining)</option>
-                        <option value="CTR">CTR (Counter Mode)</option>
-                        <option value="GCM">GCM (Galois/Counter Mode)</option>
-                    </select>
-                </div>
-                
-                <div class="control-group">
-                    <label>Encryption Key (hex):</label>
-                    <input type="text" id="encryptionKey" placeholder="Enter hex key or generate">
-                </div>
-                
-                <button class="btn btn-primary" onclick="generateKey()">🔑 Generate Random Key</button>
-                <button class="btn btn-warning" onclick="generateWeakKey()">⚠️ Generate Weak Key</button>
-                
-                <div class="result-panel info">
-                    <h4>🔐 Key Information:</h4>
-                    <div id="keyInfo">Select key size to see details</div>
-                </div>
-                
-                <div class="result-panel info">
-                    <h4>🔄 Mode Information:</h4>
-                    <div id="modeInfo">Select mode to see details</div>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>📝 Message Encryption</h3>
-                
-                <div class="control-group">
-                    <label>Plaintext Message:</label>
-                    <textarea id="plaintextMessage" placeholder="Enter your message to encrypt...">The quick brown fox jumps over the lazy dog. This is a test message for AES encryption.</textarea>
-                </div>
-                
-                <div class="control-group">
-                    <label>Initialization Vector (IV) - hex:</label>
-                    <input type="text" id="initVector" placeholder="Enter IV or auto-generate">
-                </div>
-                
-                <button class="btn" onclick="encryptMessage()">🔒 Encrypt Message</button>
-                <button class="btn btn-success" onclick="decryptMessage()">🔓 Decrypt Message</button>
-                <button class="btn btn-warning" onclick="loadSampleMessage()">📝 Load Sample</button>
-                
-                <div class="data-display" id="encryptedDisplay">
-                    <p>Encrypted data will appear here</p>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>📊 Encryption Details:</h4>
-                    <div id="encryptionDetails">Encrypt a message to see details</div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>🔍 S-Box Visualization</h3>
-                
-                <div class="control-group">
-                    <label>Input Byte (hex):</label>
-                    <input type="text" id="sboxInput" placeholder="00-FF" maxlength="2" oninput="demonstrateSBox()">
-                </div>
-                
-                <button class="btn btn-primary" onclick="randomSBoxDemo()">🎲 Random Demo</button>
-                <button class="btn btn-warning" onclick="showSBoxProperties()">📊 Show Properties</button>
-                
-                <div class="sbox-grid" id="sboxGrid">
-                    <!-- S-Box will be populated by JavaScript -->
-                </div>
-                
-                <div class="result-panel">
-                    <h4>📈 S-Box Information:</h4>
-                    <div id="sboxInfo">Enter a hex byte to see S-Box substitution</div>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>🔄 Round Key Generation</h3>
-                
-                <div class="control-group">
-                    <label>Master Key (hex):</label>
-                    <input type="text" id="masterKey" placeholder="Enter 32-byte hex key">
-                </div>
-                
-                <div class="control-group">
-                    <label>Round Number:</label>
-                    <select id="roundNumber" onchange="generateRoundKey()">
-                        <option value="0">Round 0 (Original Key)</option>
-                        <option value="1">Round 1</option>
-                        <option value="2">Round 2</option>
-                        <option value="3">Round 3</option>
-                        <option value="4">Round 4</option>
-                        <option value="5">Round 5</option>
-                        <option value="6">Round 6</option>
-                        <option value="7">Round 7</option>
-                        <option value="8">Round 8</option>
-                        <option value="9">Round 9</option>
-                        <option value="10">Round 10</option>
-                        <option value="11">Round 11 (AES-192/256)</option>
-                        <option value="12">Round 12 (AES-192/256)</option>
-                        <option value="13">Round 13 (AES-256)</option>
-                        <option value="14">Round 14 (AES-256)</option>
-                    </select>
-                </div>
-                
-                <button class="btn btn-primary" onclick="generateMasterKey()">🔑 Generate Master Key</button>
-                <button class="btn" onclick="generateRoundKey()">🔄 Generate Round Key</button>
-                
-                <div class="step-display">
-                    <h4>Round Key:</h4>
-                    <div class="matrix-display" id="roundKeyMatrix">
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                        <div class="matrix-cell">00</div>
-                    </div>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>🔧 Key Schedule Process:</h4>
-                    <div id="keyScheduleInfo">Generate a round key to see the process</div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="demo-grid">
-            <div class="control-panel">
-                <h3>⚡ Performance Analysis</h3>
-                
-                <div class="control-group">
-                    <label>Message Size:</label>
-                    <select id="messageSize">
-                        <option value="16">16 bytes (1 block)</option>
-                        <option value="64">64 bytes (4 blocks)</option>
-                        <option value="256">256 bytes (16 blocks)</option>
-                        <option value="1024" selected>1 KB (64 blocks)</option>
-                        <option value="4096">4 KB (256 blocks)</option>
-                        <option value="16384">16 KB (1024 blocks)</option>
-                    </select>
-                </div>
-                
-                <button class="btn btn-primary" onclick="runPerformanceTest()">⚡ Run Performance Test</button>
-                <button class="btn" onclick="compareAlgorithms()">📊 Compare with Others</button>
-                
-                <table class="performance-table" id="performanceTable">
-                    <thead>
-                        <tr>
-                            <th>Metric</th>
-                            <th>Value</th>
-                            <th>Unit</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr><td>Test Size</td><td id="testSize">-</td><td>bytes</td></tr>
-                        <tr><td>Encryption Time</td><td id="encTime">-</td><td>ms</td></tr>
-                        <tr><td>Decryption Time</td><td id="decTime">-</td><td>ms</td></tr>
-                        <tr><td>Throughput</td><td id="throughput">-</td><td>MB/s</td></tr>
-                        <tr><td>Rounds</td><td id="roundCount">-</td><td>rounds</td></tr>
-                    </tbody>
-                </table>
-                
-                <div class="result-panel">
-                    <h4>📈 Performance Notes:</h4>
-                    <div id="performanceNotes">Run test to see analysis</div>
-                </div>
-            </div>
-            
-            <div class="control-panel">
-                <h3>🛡️ Security Analysis</h3>
-                
-                <div class="control-group">
-                    <label>Analysis Type:</label>
-                    <select id="analysisType">
-                        <option value="keyspace">Key Space Analysis</option>
-                        <option value="differential">Differential Cryptanalysis</option>
-                        <option value="linear">Linear Cryptanalysis</option>
-                        <option value="sidechannel">Side-Channel Attacks</option>
-                    </select>
-                </div>
-                
-                <button class="btn btn-primary" onclick="runSecurityAnalysis()">🔍 Analyze Security</button>
-                <button class="btn btn-warning" onclick="demonstrateWeakness()">⚠️ Show Weaknesses</button>
-                
-                <div class="result-panel">
-                    <h4>🔒 Security Strength:</h4>
-                    <div id="securityStrength">
-                        <p><strong>AES-256 Security Level:</strong></p>
-                        <p>• Brute force: 2<sup>256</sup> operations</p>
-                        <p>• Best known attack: 2<sup>254.4</sup> operations</p>
-                        <p>• Quantum resistance: ~128 bits (Grover's algorithm)</p>
-                    </div>
-                </div>
-                
-                <div class="result-panel">
-                    <h4>🛡️ Security Properties:</h4>
-                    <div id="securityProperties">
-                        <p>• <strong>Confusion:</strong> S-Box provides non-linearity</p>
-                        <p>• <strong>Diffusion:</strong> MixColumns spreads changes</p>
-                        <p>• <strong>Key Schedule:</strong> Round keys derived securely</p>
-                        <p>• <strong>Rounds:</strong> 14 rounds for AES-256</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div class="control-panel" style="margin-top: 20px;">
-            <h3>📚 AES Algorithm Details</h3>
-            
-            <div class="demo-grid">
-                <div>
-                    <div class="step-display">
-                        <h4>🔄 Encryption Process:</h4>
-                        <p>1. <strong>AddRoundKey:</strong> XOR with round key</p>
-                        <p>2. <strong>SubBytes:</strong> S-Box substitution</p>
-                        <p>3. <strong>ShiftRows:</strong> Circular left shift</p>
-                        <p>4. <strong>MixColumns:</strong> Matrix multiplication</p>
-                        <p>5. <strong>AddRoundKey:</strong> XOR with next round key</p>
-                        <p>Repeat steps 2-5 for required rounds</p>
-                    </div>
-                    
-                    <div class="step-display">
-                        <h4>🎯 Key Features:</h4>
-                        <p>• <strong>Block Size:</strong> 128 bits (16 bytes)</p>
-                        <p>• <strong>Key Sizes:</strong> 128, 192, 256 bits</p>
-                        <p>• <strong>Rounds:</strong> 10, 12, 14 respectively</p>
-                        <p>• <strong>Structure:</strong> Substitution-Permutation Network</p>
-                    </div>
-                </div>
-                
-                <div>
-                    <div class="result-panel info">
-                        <h4>🌍 Real-World Applications:</h4>
-                        <p>• <strong>WiFi Security:</strong> WPA2/WPA3 encryption</p>
-                        <p>• <strong>VPNs:</strong> Secure tunnel encryption</p>
-                        <p>• <strong>File Encryption:</strong> BitLocker, FileVault</p>
-                        <p>• <strong>TLS/SSL:</strong> Web traffic protection</p>
-                        <p>• <strong>Messaging:</strong> Signal, WhatsApp encryption</p>
-                        <p>• <strong>Storage:</strong> Database encryption</p>
-                    </div>
-                    
-                    <div class="result-panel info">
-                        <h4>⚖️ AES vs Other Algorithms:</h4>
-                        <p>• <strong>vs DES:</strong> Much stronger, larger keys</p>
-                        <p>• <strong>vs 3DES:</strong> Faster, more secure</p>
-                        <p>• <strong>vs ChaCha20:</strong> Different design, similar security</p>
-                        <p>• <strong>vs Blowfish:</strong> Standard, better analysis</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand">
+        <span class="brand-dot"></span>
+        <span>Mã hóa khối AES</span>
+      </span>
+      <nav class="breadcrumb" aria-label="Vị trí">
+        <span>/</span>
+        <span class="crumb-current">Interactive Lab</span>
+      </nav>
     </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
 
-    <script>
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. Trực quan AES</button>
+    <button type="button" class="chip" role="tab" data-step-target="2"><span class="chip-dot"></span> 2. Cấu hình & Mã hóa</button>
+    <button type="button" class="chip" role="tab" data-step-target="3"><span class="chip-dot blue"></span> 3. S-Box & Khóa vòng</button>
+    <button type="button" class="chip" role="tab" data-step-target="4"><span class="chip-dot warn"></span> 4. Hiệu năng & Bảo mật</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/4</span>
+        <span id="lab-step-summary">Kéo thanh trượt vòng lặp và độ dài khóa để quan sát cấu trúc ma trận trạng thái 4×4 của AES.</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Kéo thanh trượt vòng lặp và độ dài khóa để quan sát cấu trúc ma trận trạng thái 4×4 của AES.">
+<div class="lab-card"><section class="active-explorable" style="max-width:1360px;margin:24px auto;">
+<h3>🎯 Phòng thí nghiệm Ma trận Trạng thái AES 4×4 (SubBytes → ShiftRows → AddRoundKey)</h3>
+<p><strong>Dự đoán → Thử nghiệm:</strong> Bấm từng bước trong một vòng AES để quan sát ma trận 16 byte biến đổi và khuếch tán (diffusion) sang hàng/cột khác như thế nào.</p>
+<div class="content-layout">
+<div class="visualization-area">
+<svg id="aes-lab-svg" viewbox="0 0 420 260" width="100%"></svg>
+<div class="wk-drag-hint">✋ Tua từng vòng AES (SubBytes → ShiftRows → MixColumns) để quan sát 1 bit lật lan thành hiệu ứng tuyết lở</div>
+<div id="wk-aes-presets"></div>
+<div id="wk-aes-scrubber"></div>
+<div id="wk-aes-challenge"></div>
+</div>
+<div class="controls-panel">
+<div class="control-group" style="display:flex;gap:8px;flex-wrap:wrap;">
+<button id="aes-sub" type="button">1. SubBytes</button>
+<button id="aes-shift" type="button">2. ShiftRows</button>
+<button id="aes-xor" type="button">3. AddRoundKey</button>
+<button id="aes-rst" type="button">🔄 Đặt lại</button>
+</div>
+<div class="vector-info" id="aes-log">Trạng thái ban đầu: 16 byte đầu vào xếp theo cột 4×4.</div>
+</div>
+</div>
+
+</section></div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="2" data-step-summary="Chọn độ dài khóa (128/192/256-bit), chế độ hoạt động và thử mã hóa / giải mã thông điệp trực tiếp.">
+<div class="lab-grid-2"><div class="control-panel">
+<h3>🔑 AES Configuration</h3>
+<div class="control-group">
+<label>Key Size:</label>
+<select id="keySize" onchange="updateKeyInfo()">
+<option value="128">AES-128 (16 bytes)</option>
+<option value="192">AES-192 (24 bytes)</option>
+<option selected="" value="256">AES-256 (32 bytes)</option>
+</select>
+</div>
+<div class="control-group">
+<label>Mode of Operation:</label>
+<select id="aesMode" onchange="updateModeInfo()">
+<option value="ECB">ECB (Electronic Codebook)</option>
+<option selected="" value="CBC">CBC (Cipher Block Chaining)</option>
+<option value="CTR">CTR (Counter Mode)</option>
+<option value="GCM">GCM (Galois/Counter Mode)</option>
+</select>
+</div>
+<div class="control-group">
+<label>Encryption Key (hex):</label>
+<input id="encryptionKey" placeholder="Enter hex key or generate" type="text"/>
+</div>
+<button class="btn btn-primary" onclick="generateKey()">🔑 Generate Random Key</button>
+<button class="btn btn-warning" onclick="generateWeakKey()">⚠️ Generate Weak Key</button>
+<div class="result-panel info">
+<h4>🔐 Key Information:</h4>
+<div id="keyInfo">Select key size to see details</div>
+</div>
+<div class="result-panel info">
+<h4>🔄 Mode Information:</h4>
+<div id="modeInfo">Select mode to see details</div>
+</div>
+</div><div class="control-panel">
+<h3>📝 Message Encryption</h3>
+<div class="control-group">
+<label>Plaintext Message:</label>
+<textarea id="plaintextMessage" placeholder="Enter your message to encrypt...">The quick brown fox jumps over the lazy dog. This is a test message for AES encryption.</textarea>
+</div>
+<div class="control-group">
+<label>Initialization Vector (IV) - hex:</label>
+<input id="initVector" placeholder="Enter IV or auto-generate" type="text"/>
+</div>
+<button class="btn" onclick="encryptMessage()">🔒 Encrypt Message</button>
+<button class="btn btn-success" onclick="decryptMessage()">🔓 Decrypt Message</button>
+<button class="btn btn-warning" onclick="loadSampleMessage()">📝 Load Sample</button>
+<div class="data-display" id="encryptedDisplay">
+<p>Encrypted data will appear here</p>
+</div>
+<div class="result-panel">
+<h4>📊 Encryption Details:</h4>
+<div id="encryptionDetails">Encrypt a message to see details</div>
+</div>
+</div></div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="3" data-step-summary="Khám phá hộp thế S-Box trong trường hữu hạn GF(2⁸) và quá trình mở rộng khóa vòng (Key Schedule).">
+<div class="lab-grid-2"><div class="control-panel">
+<h3>🔍 S-Box Visualization</h3>
+<div class="control-group">
+<label>Input Byte (hex):</label>
+<input id="sboxInput" maxlength="2" oninput="demonstrateSBox()" placeholder="00-FF" type="text"/>
+</div>
+<button class="btn btn-primary" onclick="randomSBoxDemo()">🎲 Random Demo</button>
+<button class="btn btn-warning" onclick="showSBoxProperties()">📊 Show Properties</button>
+<div class="sbox-grid" id="sboxGrid">
+<!-- S-Box will be populated by JavaScript -->
+</div>
+<div class="result-panel">
+<h4>📈 S-Box Information:</h4>
+<div id="sboxInfo">Enter a hex byte to see S-Box substitution</div>
+</div>
+</div><div class="control-panel">
+<h3>🔄 Round Key Generation</h3>
+<div class="control-group">
+<label>Master Key (hex):</label>
+<input id="masterKey" placeholder="Enter 32-byte hex key" type="text"/>
+</div>
+<div class="control-group">
+<label>Round Number:</label>
+<select id="roundNumber" onchange="generateRoundKey()">
+<option value="0">Round 0 (Original Key)</option>
+<option value="1">Round 1</option>
+<option value="2">Round 2</option>
+<option value="3">Round 3</option>
+<option value="4">Round 4</option>
+<option value="5">Round 5</option>
+<option value="6">Round 6</option>
+<option value="7">Round 7</option>
+<option value="8">Round 8</option>
+<option value="9">Round 9</option>
+<option value="10">Round 10</option>
+<option value="11">Round 11 (AES-192/256)</option>
+<option value="12">Round 12 (AES-192/256)</option>
+<option value="13">Round 13 (AES-256)</option>
+<option value="14">Round 14 (AES-256)</option>
+</select>
+</div>
+<button class="btn btn-primary" onclick="generateMasterKey()">🔑 Generate Master Key</button>
+<button class="btn" onclick="generateRoundKey()">🔄 Generate Round Key</button>
+<div class="step-display">
+<h4>Round Key:</h4>
+<div class="matrix-display" id="roundKeyMatrix">
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+<div class="matrix-cell">00</div>
+</div>
+</div>
+<div class="result-panel">
+<h4>🔧 Key Schedule Process:</h4>
+<div id="keyScheduleInfo">Generate a round key to see the process</div>
+</div>
+</div></div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="4" data-step-summary="Đo tốc độ xử lý và đánh giá độ an toàn của AES trước tấn công cổ điển lẫn lượng tử.">
+<div class="lab-grid-2"><div class="control-panel">
+<h3>⚡ Performance Analysis</h3>
+<div class="control-group">
+<label>Message Size:</label>
+<select id="messageSize">
+<option value="16">16 bytes (1 block)</option>
+<option value="64">64 bytes (4 blocks)</option>
+<option value="256">256 bytes (16 blocks)</option>
+<option selected="" value="1024">1 KB (64 blocks)</option>
+<option value="4096">4 KB (256 blocks)</option>
+<option value="16384">16 KB (1024 blocks)</option>
+</select>
+</div>
+<button class="btn btn-primary" onclick="runPerformanceTest()">⚡ Run Performance Test</button>
+<button class="btn" onclick="compareAlgorithms()">📊 Compare with Others</button>
+<table class="performance-table" id="performanceTable">
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr><td>Test Size</td><td id="testSize">-</td><td>bytes</td></tr>
+<tr><td>Encryption Time</td><td id="encTime">-</td><td>ms</td></tr>
+<tr><td>Decryption Time</td><td id="decTime">-</td><td>ms</td></tr>
+<tr><td>Throughput</td><td id="throughput">-</td><td>MB/s</td></tr>
+<tr><td>Rounds</td><td id="roundCount">-</td><td>rounds</td></tr>
+</tbody>
+</table>
+<div class="result-panel">
+<h4>📈 Performance Notes:</h4>
+<div id="performanceNotes">Run test to see analysis</div>
+</div>
+</div><div class="control-panel">
+<h3>🛡️ Security Analysis</h3>
+<div class="control-group">
+<label>Analysis Type:</label>
+<select id="analysisType">
+<option value="keyspace">Key Space Analysis</option>
+<option value="differential">Differential Cryptanalysis</option>
+<option value="linear">Linear Cryptanalysis</option>
+<option value="sidechannel">Side-Channel Attacks</option>
+</select>
+</div>
+<button class="btn btn-primary" onclick="runSecurityAnalysis()">🔍 Analyze Security</button>
+<button class="btn btn-warning" onclick="demonstrateWeakness()">⚠️ Show Weaknesses</button>
+<div class="result-panel">
+<h4>🔒 Security Strength:</h4>
+<div id="securityStrength">
+<p><strong>AES-256 Security Level:</strong></p>
+<p>• Brute force: 2<sup>256</sup> operations</p>
+<p>• Best known attack: 2<sup>254.4</sup> operations</p>
+<p>• Quantum resistance: ~128 bits (Grover's algorithm)</p>
+</div>
+</div>
+<div class="result-panel">
+<h4>🛡️ Security Properties:</h4>
+<div id="securityProperties">
+<p>• <strong>Confusion:</strong> S-Box provides non-linearity</p>
+<p>• <strong>Diffusion:</strong> MixColumns spreads changes</p>
+<p>• <strong>Key Schedule:</strong> Round keys derived securely</p>
+<p>• <strong>Rounds:</strong> 14 rounds for AES-256</p>
+</div>
+</div>
+</div></div>
+        </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 4 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
+
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 4 · Trực quan</span>
+        <h1 class="info-title">Mã hóa khối AES (Rijndael)</h1>
+        <p class="info-lead">AES là tiêu chuẩn mã hóa đối xứng phổ biến nhất thế giới, biến đổi khối 128-bit qua 10, 12 hoặc 14 vòng xáo trộn phi tuyến.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Sau khi bắt tay bằng khóa công khai, toàn bộ lưu lượng HTTPS được mã hóa tốc độ cao bằng AES</h2>
+<p>AES (Rijndael) biến khối dữ liệu 128-bit thành ma trận $4\times 4$ byte và lặp qua 10–14 vòng gồm 4 phép biến đổi: <strong>SubBytes</strong> (hỗn loạn phi tuyến), <strong>ShiftRows</strong> &amp; <strong>MixColumns</strong> (khuếch tán) và <strong>AddRoundKey</strong> (trộn khóa).</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: Phép dịch vòng ShiftRows trên hàng $r$</h2>
+<p>1. Hàng 0 giữ nguyên; hàng 1 dịch trái 1 ô; hàng 2 dịch trái 2 ô; hàng 3 dịch trái 3 ô.<br/>2. Chỉ sau 2 vòng kết hợp MixColumns, thay đổi 1 byte đầu vào đã lan tỏa ra toàn bộ cả 16 byte của khối!</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> Nền tảng: <a href="elliptic_curve_crypto.html">Mật mã ECC</a> → <strong>Trọng tâm: Mã hóa khối đối xứng AES-128/256 &amp; 4 bước vòng lặp</strong> → Mở rộng: <a href="hash_functions_demo.html">Hàm băm mật mã</a>
+</div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=O4xNJsjtN6E" target="_blank" rel="noopener noreferrer">↗ AES Explained (Advanced Encryption Standard) - Computerphile</a></li><li><a href="https://www.youtube.com/watch?v=Rk0NIQfEXBA" target="_blank" rel="noopener noreferrer">↗ Modes of Operation - Computerphile</a></li></ul></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="2">
+        <span class="level-tag">Bước 2 / 4 · Thực hành mã hóa</span>
+        <h1 class="info-title">4 phép biến đổi trong mỗi vòng AES</h1>
+        <p class="info-lead">Mỗi vòng AES kết hợp tính xáo trộn (confusion) và khuếch tán (diffusion) để một bit thay đổi làm đảo lộn toàn bộ bản mã.</p>
+<div class="info-sec"><h2>Chi tiết kiến trúc AES</h2><div class="control-panel" style="margin-top: 20px;">
+<h3>📚 AES Algorithm Details</h3>
+<div class="demo-grid">
+<div>
+<div class="step-display">
+<h4>🔄 Encryption Process:</h4>
+<p>1. <strong>AddRoundKey:</strong> XOR with round key</p>
+<p>2. <strong>SubBytes:</strong> S-Box substitution</p>
+<p>3. <strong>ShiftRows:</strong> Circular left shift</p>
+<p>4. <strong>MixColumns:</strong> Matrix multiplication</p>
+<p>5. <strong>AddRoundKey:</strong> XOR with next round key</p>
+<p>Repeat steps 2-5 for required rounds</p>
+</div>
+<div class="step-display">
+<h4>🎯 Key Features:</h4>
+<p>• <strong>Block Size:</strong> 128 bits (16 bytes)</p>
+<p>• <strong>Key Sizes:</strong> 128, 192, 256 bits</p>
+<p>• <strong>Rounds:</strong> 10, 12, 14 respectively</p>
+<p>• <strong>Structure:</strong> Substitution-Permutation Network</p>
+</div>
+</div>
+<div>
+<div class="result-panel info">
+<h4>🌍 Real-World Applications:</h4>
+<p>• <strong>WiFi Security:</strong> WPA2/WPA3 encryption</p>
+<p>• <strong>VPNs:</strong> Secure tunnel encryption</p>
+<p>• <strong>File Encryption:</strong> BitLocker, FileVault</p>
+<p>• <strong>TLS/SSL:</strong> Web traffic protection</p>
+<p>• <strong>Messaging:</strong> Signal, WhatsApp encryption</p>
+<p>• <strong>Storage:</strong> Database encryption</p>
+</div>
+<div class="result-panel info">
+<h4>⚖️ AES vs Other Algorithms:</h4>
+<p>• <strong>vs DES:</strong> Much stronger, larger keys</p>
+<p>• <strong>vs 3DES:</strong> Faster, more secure</p>
+<p>• <strong>vs ChaCha20:</strong> Different design, similar security</p>
+<p>• <strong>vs Blowfish:</strong> Standard, better analysis</p>
+</div>
+</div>
+</div>
+</div></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="3">
+        <span class="level-tag">Bước 3 / 4 · Cấu trúc bên trong</span>
+        <h1 class="info-title">Hộp thế S-Box & Lịch sinh khóa</h1>
+        <p class="info-lead">SubBytes là bước phi tuyến duy nhất trong AES, lấy nghịch đảo nhân trong trường $GF(2^8)$ kết hợp phép biến đổi affine.</p>
+<ul class="ex-list"><li><strong>S-Box (SubBytes):</strong> Chống tấn công mật mã tuyến tính và vi sai bằng độ phi tuyến tối đa.</li><li><strong>Key Expansion:</strong> Từ khóa gốc 128-bit sinh ra 11 khóa vòng (44 từ 32-bit) dùng hằng số vòng Rcon.</li></ul>
+      </div>
+      <div class="lab-info-panel" data-lab-info="4">
+        <span class="level-tag">Bước 4 / 4 · Đánh giá thực tiễn</span>
+        <h1 class="info-title">Tốc độ phần cứng & Chống lượng tử</h1>
+        <p class="info-lead">Nhờ tập lệnh AES-NI trên CPU hiện đại, AES đạt tốc độ hàng GB/giây mà vẫn duy trì độ bảo mật cực cao.</p>
+<div class="fact-box"><strong>Khuyến nghị thực tế:</strong> Dùng <strong>AES-256-GCM</strong> cho mã hóa xác thực (AEAD) — vừa bảo mật, vừa chống sửa đổi bản mã và vẫn giữ ~128 bit an toàn trước thuật toán Grover lượng tử.</div>
+      </div>
+    </aside>
+  </main>
+
+<script>
+
         // AES S-Box
         const SBOX = [
             0x63, 0x7c, 0x77, 0x7b, 0xf2, 0x6b, 0x6f, 0xc5, 0x30, 0x01, 0x67, 0x2b, 0xfe, 0xd7, 0xab, 0x76,
@@ -1124,31 +943,10 @@ window.MathJax = {
                 MathJax.typesetPromise();
             }
         };
-    </script>
+    
+</script>
+<script>
 
-
-<section class="active-explorable" style="max-width:1360px;margin:24px auto;">
-  <h3>🎯 Phòng thí nghiệm Ma trận Trạng thái AES 4×4 (SubBytes → ShiftRows → AddRoundKey)</h3>
-  <p><strong>Dự đoán → Thử nghiệm:</strong> Bấm từng bước trong một vòng AES để quan sát ma trận 16 byte biến đổi và khuếch tán (diffusion) sang hàng/cột khác như thế nào.</p>
-  <div class="content-layout">
-    <div class="visualization-area">
-      <svg id="aes-lab-svg" viewBox="0 0 420 260" width="100%" style="max-width:420px;background:#141824;border-radius:10px;"></svg>
-<div class="wk-drag-hint">✋ Tua từng vòng AES (SubBytes → ShiftRows → MixColumns) để quan sát 1 bit lật lan thành hiệu ứng tuyết lở</div>
-                <div id="wk-aes-presets"></div>
-                <div id="wk-aes-scrubber"></div>
-                <div id="wk-aes-challenge"></div>
-    </div>
-    <div class="controls-panel">
-      <div class="control-group" style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" id="aes-sub">1. SubBytes</button>
-        <button type="button" id="aes-shift">2. ShiftRows</button>
-        <button type="button" id="aes-xor">3. AddRoundKey</button>
-        <button type="button" id="aes-rst">🔄 Đặt lại</button>
-      </div>
-      <div class="vector-info" id="aes-log">Trạng thái ban đầu: 16 byte đầu vào xếp theo cột 4×4.</div>
-    </div>
-  </div>
-  <script>
   (function(){
     var init = [0x32,0x88,0x31,0xe0, 0x43,0x5a,0x31,0x37, 0xf6,0x30,0x98,0x07, 0xa8,0x8d,0xa2,0x34];
     var state = init.slice();
@@ -1186,107 +984,8 @@ window.MathJax = {
     };
     render("#1e293b");
   })();
-  </script>
-</section>
-
-<section class="video-tham-khao" aria-label="Video tham khảo">
-  <style>
-    .video-tham-khao {
-      margin: 40px auto 24px;
-      max-width: 1100px;
-      padding: 22px 26px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.38);
-      color: #fff;
-      line-height: 1.6;
-      font-size: 16px;
-    }
-    .video-tham-khao h2 { margin: 0 0 12px; font-size: 1.5rem; }
-    .video-tham-khao ul { margin: 0; padding-left: 1.2rem; }
-    .video-tham-khao li { margin: 0.55rem 0; }
-    .video-tham-khao a { color: #9cdcfe; }
-  </style>
-  <h2>Video tham khảo</h2>
-  <ul>
-    <li><a href="https://www.youtube.com/watch?v=O4xNJsjtN6E" target="_blank" rel="noopener noreferrer">AES Explained (Advanced Encryption Standard) - Computerphile</a> — Computerphile, English. <strong>xem trước</strong>. Watch the AES walk-through before the round structure on the page.</li>
-    <li><a href="https://www.youtube.com/watch?v=Rk0NIQfEXBA" target="_blank" rel="noopener noreferrer">Modes of Operation - Computerphile</a> — Computerphile, English. Modes of operation are how that block cipher is applied to a longer message.</li>
-  </ul>
-</section>
-<script data-wk-upgrade="wave1b">
-(function () {
-  if (!window.WiredKit) return;
-  var svg = document.getElementById("aes-lab-svg");
-  var host = document.getElementById("wk-aes-scrubber");
-  if (!svg || !host) return;
-
-  var flippedIndex = 0;
-  var curRound = 0;
-  var rounds = [
-    { name: "Vòng 0 · Đầu vào (lật 1 bit)", diffBytes: [0], bitDiff: 1, pct: 0.8 },
-    { name: "Vòng 1 · SubBytes + ShiftRows", diffBytes: [0, 5, 10, 15], bitDiff: 19, pct: 14.8 },
-    { name: "Vòng 2 · MixColumns lan toàn ma trận", diffBytes: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], bitDiff: 56, pct: 43.8 },
-    { name: "Vòng 3 · AddRoundKey + Khuếch tán sâu", diffBytes: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15], bitDiff: 65, pct: 50.8 }
-  ];
-
-  var challenge = WiredKit.createChallenge(document.getElementById("wk-aes-challenge"), {
-    id: "aes_encryption",
-    challenges: [
-      {
-        title: "Chứng kiến Hiệu ứng Tuyết lở (Avalanche ≥ 50%)",
-        prompt: "Tua từ Vòng 0 (chỉ khác đúng 1/128 bit) sang Vòng 3 để xem tỷ lệ bit thay đổi tiến sát 50%.",
-        hint: "Nhấn ▶ Chạy hoặc kéo thanh tua về Bước 4 (Vòng 3).",
-        insight: "Sự kết hợp giữa phi tuyến (S-Box) và khuếch tán tuyến tính (ShiftRows + MixColumns) khiến chỉ 1 bit nhiễu làm đổi ngẫu nhiên ~50% bản mã.",
-        check: function () {
-          var r = rounds[curRound];
-          return { passed: r.pct >= 50, progress: r.bitDiff + "/128 bit khác (" + r.pct.toFixed(1) + "%)" };
-        }
-      }
-    ]
-  });
-
-  function renderAES(idx) {
-    curRound = idx;
-    var r = rounds[idx];
-    var html = '<rect x="0" y="0" width="420" height="260" fill="#141824" rx="10"/>';
-    html += '<text x="18" y="24" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="600">' + r.name + '</text>';
-    html += '<text x="18" y="44" fill="#1aa3a1" font-family="JetBrains Mono, monospace" font-size="11.5">Khác biệt: ' + r.bitDiff + ' / 128 bit (' + r.pct.toFixed(1) + '%)</text>';
-
-    for (var i = 0; i < 16; i++) {
-      var col = Math.floor(i / 4);
-      var row = i % 4;
-      var x = 24 + col * 94;
-      var y = 60 + row * 44;
-      var shiftedIdx = (i + flippedIndex) % 16;
-      var isDiff = r.diffBytes.indexOf(shiftedIdx) >= 0;
-      var fill = isDiff ? (idx === 0 ? "#c0652d" : "#1aa3a1") : "#1e293b";
-      var valHex = ((0x3a + i * 19 + idx * 73 + (isDiff ? 0x55 : 0)) & 0xff).toString(16).toUpperCase().padStart(2, "0");
-      html += '<rect x="' + x + '" y="' + y + '" width="82" height="34" rx="6" fill="' + fill + '" stroke="#475569" stroke-width="1"/>';
-      html += '<text x="' + (x + 41) + '" y="' + (y + 21) + '" text-anchor="middle" fill="#f8fafc" font-family="JetBrains Mono, monospace" font-size="13" font-weight="600">0x' + valHex + '</text>';
-    }
-    svg.innerHTML = html;
-    if (window.WiredSound && idx > 0) WiredSound.impulse(Math.min(1, r.pct / 55));
-    if (challenge) challenge.evaluate();
-  }
-
-  var scrubber = WiredKit.createScrubber(host, {
-    totalSteps: rounds.length,
-    labels: rounds.map(function (r) { return r.name + " — " + r.bitDiff + "/128 bit bị ảnh hưởng (" + r.pct + "%)."; }),
-    speedMs: 900,
-    onStep: renderAES
-  });
-
-  WiredKit.createPresets(document.getElementById("wk-aes-presets"), [
-    { label: "Lật 1 bit ở ô (0,0)", apply: function () { flippedIndex = 0; scrubber.setStep(0); renderAES(0); } },
-    { label: "Lật 1 bit ở ô (2,1)", apply: function () { flippedIndex = 6; scrubber.setStep(0); renderAES(0); } },
-    { label: "Xem ngay Vòng 3", apply: function () { scrubber.setStep(3); renderAES(3); } }
-  ]);
-
-  setTimeout(function () { renderAES(0); }, 180);
-})();
+  
 </script>
-<script src="./js/sound-kit.js" data-site-nav="sound"></script>
-<script src="./js/surface3d-kit.js" data-site-nav="3d"></script>
-<script src="./js/interactive-kit.js" data-site-nav="kit"></script>
-<script src="lab-shell.js"></script>
+  <script src="lab-shell.js"></script>
 </body>
 </html>

@@ -1,427 +1,267 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nền tảng Lý thuyết số cho Mật mã</title>
-    <script data-mj-inline="1">
-window.MathJax = {
-  tex: {
-    inlineMath: [['$', '$'], ['\\(', '\\)']],
-    displayMath: [['$$', '$$'], ['\\[', '\\]']]
-  }
-};
-</script>
-<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 20px;
-            background: linear-gradient(135deg, #2C1810 0%, #8B4513 50%, #D2691E 100%);
-            color: #ffffff;
-            min-height: 100vh;
-            font-size: 16px;
-            line-height: 1.6;
-        }
-        
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            background: rgba(0, 0, 0, 0.3);
-            border-radius: 15px;
-            padding: 30px;
-            backdrop-filter: blur(10px);
-        }
-        
-        h1 {
-            text-align: center;
-            color: #FFD700;
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
-        }
-        
-        .subtitle {
-            text-align: center;
-            color: #DEB887;
-            font-size: 1.2em;
-            margin-bottom: 30px;
-            opacity: 0.9;
-        }
-        
-        .topic-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 25px;
-            margin: 30px 0;
-        }
-        
-        .topic-card {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 25px;
-            border: 1px solid rgba(255, 215, 0, 0.3);
-            transition: transform 0.3s ease;
-        }
-        
-        .topic-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
-        }
-        
-        .topic-card h3 {
-            color: #FFD700;
-            margin: 0 0 15px 0;
-            font-size: 1.4em;
-        }
-        
-        .interactive-panel {
-            background: rgba(255, 255, 255, 0.08);
-            padding: 20px;
-            border-radius: 10px;
-            margin: 15px 0;
-        }
-        
-        .control-group {
-            margin: 15px 0;
-        }
-        
-        .control-group label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 8px;
-            color: #FFD700;
-        }
-        
-        .control-group input, .control-group select {
-            width: 100%;
-            padding: 10px;
-            font-size: 14px;
-            border: 1px solid #8B4513;
-            border-radius: 5px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            box-sizing: border-box;
-        }
-        
-        .btn {
-            background: linear-gradient(135deg, #DAA520 0%, #B8860B 100%);
-            color: white;
-            border: none;
-            padding: 10px 18px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: transform 0.2s ease;
-            margin: 5px;
-        }
-        
-        .btn:hover {
-            transform: translateY(-2px);
-        }
-        
-        .result-panel {
-            background: rgba(255, 215, 0, 0.1);
-            border: 1px solid #FFD700;
-            border-radius: 8px;
-            padding: 15px;
-            margin: 15px 0;
-        }
-        
-        .result-panel h4 {
-            margin: 0 0 10px 0;
-            color: #FFD700;
-        }
-        
-        .math-display {
-            background: rgba(139, 69, 19, 0.2);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 10px 0;
-            font-family: 'Courier New', monospace;
-            border-left: 3px solid #DAA520;
-        }
-        
-        .prime-visual {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            margin: 15px 0;
-        }
-        
-        .number-box {
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 5px;
-            font-weight: bold;
-            font-size: 12px;
-        }
-        
-        .prime {
-            background: #228B22;
-            color: white;
-        }
-        
-        .composite {
-            background: #DC143C;
-            color: white;
-        }
-        
-        .highlight {
-            background: #FFD700;
-            color: #000;
-        }
-        
-        .algorithm-steps {
-            background: rgba(0, 0, 0, 0.2);
-            padding: 15px;
-            border-radius: 8px;
-            margin: 15px 0;
-        }
-        
-        .step {
-            margin: 10px 0;
-            padding: 8px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 5px;
-            border-left: 3px solid #DAA520;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nền tảng Số học cho Mật mã · Khám phá Mật mã học</title>
   <link rel="stylesheet" href="lab-shell.css">
+  <script data-mj-inline="1">
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 </head>
-<body>
-    <div class="container">
-        <h1>🔢 Number Theory Foundations</h1>
+<body class="explore-lab-2pane" data-theme-key="crypto-explore-theme">
 
-<section class="pedagogical-pack" lang="vi" style="max-width:1360px;margin:18px auto 24px;">
-  <div class="theory-box">
-    <h3>Câu chuyện mở đầu: Số học đồng hồ 12 giờ trở thành lá chắn bảo mật cho cả Internet</h3>
-    <p>Số học mô-đun (Modular Arithmetic), ước chung lớn nhất (Euclid) và Định lý nhỏ Fermat từng bị coi là toán học thuần túy 'vô dụng'. Ngày nay chúng bảo vệ mọi giao dịch ngân hàng, HTTPS và chữ ký số trên toàn cầu.</p>
-  </div>
-  <div class="concept-box">
-    <strong>🗺️ Bản đồ kiến thức:</strong> <strong>Trọng tâm: Số học mô-đun, thuật toán Euclid mở rộng & Hàm phi Euler φ(n)</strong> → Mở rộng: <a href="diffie_hellman.html">Trao đổi khóa Diffie–Hellman</a>
-  </div>
-  <div class="example-box">
-    <h3>✏️ Ví dụ tính tay: Tìm nghịch đảo mô-đun $7^{-1} \bmod 26$</h3>
-    <p>1. Euclid: $26 = 3\cdot 7 + 5$; $7 = 1\cdot 5 + 2$; $5 = 2\cdot 2 + 1$.<br>2. Truy ngược: $1 = 5 - 2(7-5) = 3(26 - 3\cdot 7) - 2\cdot 7 = 3\cdot 26 - 11\cdot 7 \implies 7^{-1} \equiv -11 \equiv 15 \pmod{26}$ (kiểm tra: $7\times 15 = 105 = 4\cdot 26 + 1$!).</p>
-  </div>
-</section>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="btn" href="../../">← Trang chủ</a>
+      <a class="btn" href="../">☰ Khám phá</a>
+      <span class="brand">
+        <span class="brand-dot"></span>
+        <span>Nền tảng Số học cho Mật mã</span>
+      </span>
+      <nav class="breadcrumb" aria-label="Vị trí">
+        <span>/</span>
+        <span class="crumb-current">Interactive Lab</span>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <button type="button" class="btn" id="lab-theme-toggle">☾ Tối</button>
+    </div>
+  </header>
 
-        <div class="subtitle">
-            Essential mathematical concepts for cryptography: primes, modular arithmetic, and algorithmic number theory
-        </div>
-        
-        <div class="topic-grid">
-            <!-- Prime Numbers Section -->
-            <div class="topic-card">
-                <h3>🎯 Prime Numbers</h3>
-                <p>Prime numbers are the building blocks of RSA and many cryptographic systems.</p>
-                
-                <div class="interactive-panel">
-                    <div class="control-group">
-                        <label>Check if number is prime:</label>
-                        <input type="number" id="primeCheck" value="97" min="2" max="10000">
-                        <button class="btn" onclick="checkPrime()">Check Prime</button>
-                        <button class="btn" onclick="generateRandomPrime()">Random Prime</button>
-                    </div>
-                    
-                    <div class="result-panel">
-                        <h4>🔍 Prime Test Result:</h4>
-                        <div id="primeResult">Enter a number to check if it's prime</div>
-                    </div>
-                    
-                    <div class="control-group">
-                        <label>Visualize primes up to:</label>
-                        <input type="number" id="primeRange" value="100" min="10" max="200">
-                        <button class="btn" onclick="visualizePrimes()">Sieve of Eratosthenes</button>
-                    </div>
-                    
-                    <div class="prime-visual" id="primeVisualization">
-                        <p>Click "Sieve of Eratosthenes" to see prime visualization</p>
-                    </div>
+  <div class="chipbar" role="tablist" aria-label="Các bước thực hành">
+    <span class="chip-label">Các bước</span>
+    <button type="button" class="chip active" role="tab" data-step-target="1"><span class="chip-dot"></span> 1. Số nguyên tố & GCD</button>
+    <button type="button" class="chip" role="tab" data-step-target="2"><span class="chip-dot blue"></span> 2. Số học mô-đun & Nghịch đảo</button>
+    <button type="button" class="chip" role="tab" data-step-target="3"><span class="chip-dot warn"></span> 3. Fermat & Thặng dư Trung Hoa</button>
+    <button type="button" class="chip" role="tab" data-step-target="4"><span class="chip-dot"></span> 4. Ứng dụng mật mã</button>
+  </div>
+
+  <main class="workspace">
+    <section class="stage-pane" aria-label="Khu vực tương tác">
+      <div class="step-banner">
+        <span class="step-badge" id="lab-step-badge">BƯỚC 1/4</span>
+        <span id="lab-step-summary">Kiểm tra tính nguyên tố, phân tích thừa số và chạy thuật toán Euclid tìm ước chung lớn nhất.</span>
+      </div>
+      <div class="stage-body">
+        <div class="lab-step-panel is-active" data-lab-step="1" data-step-summary="Kiểm tra tính nguyên tố, phân tích thừa số và chạy thuật toán Euclid tìm ước chung lớn nhất.">
+<div class="lab-grid-2"><div class="topic-card">
+<h3>🎯 Prime Numbers</h3>
+<p>Prime numbers are the building blocks of RSA and many cryptographic systems.</p>
+<div class="interactive-panel">
+<div class="control-group">
+<label>Check if number is prime:</label>
+<input id="primeCheck" max="10000" min="2" type="number" value="97"/>
+<button class="btn" onclick="checkPrime()">Check Prime</button>
+<button class="btn" onclick="generateRandomPrime()">Random Prime</button>
+</div>
+<div class="result-panel">
+<h4>🔍 Prime Test Result:</h4>
+<div id="primeResult">Enter a number to check if it's prime</div>
+</div>
+<div class="control-group">
+<label>Visualize primes up to:</label>
+<input id="primeRange" max="200" min="10" type="number" value="100"/>
+<button class="btn" onclick="visualizePrimes()">Sieve of Eratosthenes</button>
+</div>
+<div class="prime-visual" id="primeVisualization">
+<p>Click "Sieve of Eratosthenes" to see prime visualization</p>
+</div>
 <div class="wk-drag-hint">✋ Tua từng phép chia có dư trong thuật toán Euclid tìm gcd(a, b)</div>
-        <canvas id="wk-gcd-canvas" width="580" height="190" style="width:100%;max-width:580px;background:#141824;border-radius:10px;display:block;margin:10px 0;"></canvas>
-        <div id="wk-gcd-presets"></div>
-        <div id="wk-gcd-scrubber"></div>
-        <div id="wk-gcd-challenge"></div>
-                </div>
-            </div>
-            
-            <!-- Modular Arithmetic Section -->
-            <div class="topic-card">
-                <h3>⚙️ Modular Arithmetic</h3>
-                <p>The foundation of all cryptographic calculations.</p>
-                
-                <div class="interactive-panel">
-                    <div class="control-group">
-                        <label>Base (a):</label>
-                        <input type="number" id="modBase" value="7" min="1" max="1000">
-                    </div>
-                    
-                    <div class="control-group">
-                        <label>Exponent (b):</label>
-                        <input type="number" id="modExp" value="3" min="1" max="100">
-                    </div>
-                    
-                    <div class="control-group">
-                        <label>Modulus (m):</label>
-                        <input type="number" id="modMod" value="13" min="2" max="1000">
-                    </div>
-                    
-                    <button class="btn" onclick="calculateModular()">Calculate a^b mod m</button>
-                    
-                    <div class="result-panel">
-                        <h4>📊 Modular Exponentiation:</h4>
-                        <div id="modularResult">Enter values to calculate modular exponentiation</div>
-                    </div>
-                    
-                    <div class="algorithm-steps" id="modularSteps">
-                        <p>Click calculate to see step-by-step algorithm</p>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- GCD Section -->
-            <div class="topic-card">
-                <h3>🔗 Greatest Common Divisor (GCD)</h3>
-                <p>Essential for RSA key generation and modular inverses.</p>
-                
-                <div class="interactive-panel">
-                    <div class="control-group">
-                        <label>Number A:</label>
-                        <input type="number" id="gcdA" value="48" min="1" max="10000">
-                    </div>
-                    
-                    <div class="control-group">
-                        <label>Number B:</label>
-                        <input type="number" id="gcdB" value="18" min="1" max="10000">
-                    </div>
-                    
-                    <button class="btn" onclick="calculateGCD()">Euclidean Algorithm</button>
-                    <button class="btn" onclick="calculateExtendedGCD()">Extended GCD</button>
-                    
-                    <div class="result-panel">
-                        <h4>🧮 GCD Results:</h4>
-                        <div id="gcdResult">Calculate GCD to see results</div>
-                    </div>
-                    
-                    <div class="algorithm-steps" id="gcdSteps">
-                        <p>Run algorithm to see steps</p>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Fermat's Little Theorem Section -->
-            <div class="topic-card">
-                <h3>⭐ Fermat's Little Theorem</h3>
-                <p>Key theorem used in RSA and primality testing.</p>
-                
-                <div class="interactive-panel">
-                    <div class="control-group">
-                        <label>Base (a):</label>
-                        <input type="number" id="fermatA" value="2" min="1" max="100">
-                    </div>
-                    
-                    <div class="control-group">
-                        <label>Prime (p):</label>
-                        <input type="number" id="fermatP" value="7" min="3" max="100">
-                    </div>
-                    
-                    <button class="btn" onclick="testFermat()">Test: a^(p-1) ≡ 1 (mod p)</button>
-                    <button class="btn" onclick="fermatPrimalityTest()">Fermat Primality Test</button>
-                    
-                    <div class="result-panel">
-                        <h4>🎭 Fermat's Theorem Test:</h4>
-                        <div id="fermatResult">Test Fermat's Little Theorem</div>
-                    </div>
-                    
-                    <div class="math-display">
-                        <strong>Fermat's Little Theorem:</strong><br>
-                        If p is prime and gcd(a,p) = 1, then:<br>
+<canvas height="190" id="wk-gcd-canvas" width="580"></canvas>
+<div id="wk-gcd-presets"></div>
+<div id="wk-gcd-scrubber"></div>
+<div id="wk-gcd-challenge"></div>
+</div>
+</div><div class="topic-card">
+<h3>🔗 Greatest Common Divisor (GCD)</h3>
+<p>Essential for RSA key generation and modular inverses.</p>
+<div class="interactive-panel">
+<div class="control-group">
+<label>Number A:</label>
+<input id="gcdA" max="10000" min="1" type="number" value="48"/>
+</div>
+<div class="control-group">
+<label>Number B:</label>
+<input id="gcdB" max="10000" min="1" type="number" value="18"/>
+</div>
+<button class="btn" onclick="calculateGCD()">Euclidean Algorithm</button>
+<button class="btn" onclick="calculateExtendedGCD()">Extended GCD</button>
+<div class="result-panel">
+<h4>🧮 GCD Results:</h4>
+<div id="gcdResult">Calculate GCD to see results</div>
+</div>
+<div class="algorithm-steps" id="gcdSteps">
+<p>Run algorithm to see steps</p>
+</div>
+</div>
+</div></div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="2" data-step-summary="Thực hành phép cộng, nhân, lũy thừa nhanh và tìm nghịch đảo mô-đun trong vành Zₙ.">
+<div class="lab-grid-2"><div class="topic-card">
+<h3>⚙️ Modular Arithmetic</h3>
+<p>The foundation of all cryptographic calculations.</p>
+<div class="interactive-panel">
+<div class="control-group">
+<label>Base (a):</label>
+<input id="modBase" max="1000" min="1" type="number" value="7"/>
+</div>
+<div class="control-group">
+<label>Exponent (b):</label>
+<input id="modExp" max="100" min="1" type="number" value="3"/>
+</div>
+<div class="control-group">
+<label>Modulus (m):</label>
+<input id="modMod" max="1000" min="2" type="number" value="13"/>
+</div>
+<button class="btn" onclick="calculateModular()">Calculate a^b mod m</button>
+<div class="result-panel">
+<h4>📊 Modular Exponentiation:</h4>
+<div id="modularResult">Enter values to calculate modular exponentiation</div>
+</div>
+<div class="algorithm-steps" id="modularSteps">
+<p>Click calculate to see step-by-step algorithm</p>
+</div>
+</div>
+</div><div class="topic-card">
+<h3>🔄 Modular Inverse</h3>
+<p>Critical for computing RSA private keys.</p>
+<div class="interactive-panel">
+<div class="control-group">
+<label>Number (a):</label>
+<input id="invA" max="1000" min="1" type="number" value="7"/>
+</div>
+<div class="control-group">
+<label>Modulus (m):</label>
+<input id="invM" max="1000" min="2" type="number" value="26"/>
+</div>
+<button class="btn" onclick="calculateModularInverse()">Find a^(-1) mod m</button>
+<div class="result-panel">
+<h4>🔄 Modular Inverse:</h4>
+<div id="inverseResult">Calculate modular inverse</div>
+</div>
+<div class="algorithm-steps" id="inverseSteps">
+<p>Calculate to see Extended Euclidean Algorithm steps</p>
+</div>
+</div>
+</div></div>
+        </div>
+        <div class="lab-step-panel" data-lab-step="3" data-step-summary="Kiểm chứng định lý nhỏ Fermat và giải hệ đồng dư bằng Định lý thặng dư Trung Hoa (CRT).">
+<div class="lab-grid-2"><div class="topic-card">
+<h3>⭐ Fermat's Little Theorem</h3>
+<p>Key theorem used in RSA and primality testing.</p>
+<div class="interactive-panel">
+<div class="control-group">
+<label>Base (a):</label>
+<input id="fermatA" max="100" min="1" type="number" value="2"/>
+</div>
+<div class="control-group">
+<label>Prime (p):</label>
+<input id="fermatP" max="100" min="3" type="number" value="7"/>
+</div>
+<button class="btn" onclick="testFermat()">Test: a^(p-1) ≡ 1 (mod p)</button>
+<button class="btn" onclick="fermatPrimalityTest()">Fermat Primality Test</button>
+<div class="result-panel">
+<h4>🎭 Fermat's Theorem Test:</h4>
+<div id="fermatResult">Test Fermat's Little Theorem</div>
+</div>
+<div class="math-display">
+<strong>Fermat's Little Theorem:</strong><br/>
+                        If p is prime and gcd(a,p) = 1, then:<br/>
                         a^(p-1) ≡ 1 (mod p)
                     </div>
-                </div>
-            </div>
-            
-            <!-- Modular Inverse Section -->
-            <div class="topic-card">
-                <h3>🔄 Modular Inverse</h3>
-                <p>Critical for computing RSA private keys.</p>
-                
-                <div class="interactive-panel">
-                    <div class="control-group">
-                        <label>Number (a):</label>
-                        <input type="number" id="invA" value="7" min="1" max="1000">
-                    </div>
-                    
-                    <div class="control-group">
-                        <label>Modulus (m):</label>
-                        <input type="number" id="invM" value="26" min="2" max="1000">
-                    </div>
-                    
-                    <button class="btn" onclick="calculateModularInverse()">Find a^(-1) mod m</button>
-                    
-                    <div class="result-panel">
-                        <h4>🔄 Modular Inverse:</h4>
-                        <div id="inverseResult">Calculate modular inverse</div>
-                    </div>
-                    
-                    <div class="algorithm-steps" id="inverseSteps">
-                        <p>Calculate to see Extended Euclidean Algorithm steps</p>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Chinese Remainder Theorem Section -->
-            <div class="topic-card">
-                <h3>🏮 Chinese Remainder Theorem</h3>
-                <p>Used for efficient RSA computation and breaking small RSA keys.</p>
-                
-                <div class="interactive-panel">
-                    <div class="control-group">
-                        <label>x ≡ a₁ (mod m₁): a₁ =</label>
-                        <input type="number" id="crt_a1" value="2" min="0" max="100">
-                        <label>m₁ =</label>
-                        <input type="number" id="crt_m1" value="3" min="2" max="100">
-                    </div>
-                    
-                    <div class="control-group">
-                        <label>x ≡ a₂ (mod m₂): a₂ =</label>
-                        <input type="number" id="crt_a2" value="3" min="0" max="100">
-                        <label>m₂ =</label>
-                        <input type="number" id="crt_m2" value="5" min="2" max="100">
-                    </div>
-                    
-                    <button class="btn" onclick="solveCRT()">Solve System</button>
-                    
-                    <div class="result-panel">
-                        <h4>🧩 CRT Solution:</h4>
-                        <div id="crtResult">Solve the system of congruences</div>
-                    </div>
-                </div>
-            </div>
+</div>
+</div><div class="topic-card">
+<h3>🏮 Chinese Remainder Theorem</h3>
+<p>Used for efficient RSA computation and breaking small RSA keys.</p>
+<div class="interactive-panel">
+<div class="control-group">
+<label>x ≡ a₁ (mod m₁): a₁ =</label>
+<input id="crt_a1" max="100" min="0" type="number" value="2"/>
+<label>m₁ =</label>
+<input id="crt_m1" max="100" min="2" type="number" value="3"/>
+</div>
+<div class="control-group">
+<label>x ≡ a₂ (mod m₂): a₂ =</label>
+<input id="crt_a2" max="100" min="0" type="number" value="3"/>
+<label>m₂ =</label>
+<input id="crt_m2" max="100" min="2" type="number" value="5"/>
+</div>
+<button class="btn" onclick="solveCRT()">Solve System</button>
+<div class="result-panel">
+<h4>🧩 CRT Solution:</h4>
+<div id="crtResult">Solve the system of congruences</div>
+</div>
+</div>
+</div></div>
         </div>
-        
-        <div class="topic-card" style="margin-top: 30px;">
-            <h3>🎓 Cryptographic Applications</h3>
-            <div class="math-display">
-                <h4>🔐 How These Concepts Enable RSA:</h4>
-                <p><strong>1. Prime Numbers:</strong> p, q → Security through factorization difficulty</p>
-                <p><strong>2. Modular Arithmetic:</strong> All RSA operations use mod n</p>
-                <p><strong>3. GCD & Coprimality:</strong> Ensures e and φ(n) are coprime</p>
-                <p><strong>4. Modular Inverse:</strong> Computing d from e and φ(n)</p>
-                <p><strong>5. Fermat/Euler:</strong> Proves why RSA decryption works</p>
-                <p><strong>6. CRT:</strong> Fast RSA decryption using p and q</p>
-            </div>
+        <div class="lab-step-panel" data-lab-step="4" data-step-summary="Tổng hợp các ứng dụng trực tiếp của Lý thuyết số trong RSA, Diffie–Hellman và ECC.">
+<div class="topic-card" style="margin-top: 30px;">
+<h3>🎓 Cryptographic Applications</h3>
+<div class="math-display">
+<h4>🔐 How These Concepts Enable RSA:</h4>
+<p><strong>1. Prime Numbers:</strong> p, q → Security through factorization difficulty</p>
+<p><strong>2. Modular Arithmetic:</strong> All RSA operations use mod n</p>
+<p><strong>3. GCD &amp; Coprimality:</strong> Ensures e and φ(n) are coprime</p>
+<p><strong>4. Modular Inverse:</strong> Computing d from e and φ(n)</p>
+<p><strong>5. Fermat/Euler:</strong> Proves why RSA decryption works</p>
+<p><strong>6. CRT:</strong> Fast RSA decryption using p and q</p>
+</div>
+</div>
         </div>
-    </div>
+      </div>
+      <div class="stage-controls">
+        <button type="button" class="btn" id="lab-prev-btn">← Bước trước</button>
+        <span class="ctrl-hint" id="lab-step-hint">Bước 1 / 4 · Dùng phím ← / → để chuyển bước</span>
+        <button type="button" class="btn btn-primary" id="lab-next-btn">Bước tiếp →</button>
+      </div>
+    </section>
 
-    <script>
+    <aside class="info-pane" aria-label="Giải thích lý thuyết">
+      <div class="lab-info-panel is-active" data-lab-info="1">
+        <span class="level-tag">Bước 1 / 4 · Nền tảng số học</span>
+        <h1 class="info-title">Số nguyên tố & Thuật toán Euclid</h1>
+        <p class="info-lead">Mọi số nguyên lớn hơn 1 đều phân tích duy nhất thành tích các số nguyên tố — nền tảng cho tính khó của RSA.</p>
+<div class="info-sec"><h2>Câu chuyện mở đầu: Số học đồng hồ 12 giờ trở thành lá chắn bảo mật cho cả Internet</h2>
+<p>Số học mô-đun (Modular Arithmetic), ước chung lớn nhất (Euclid) và Định lý nhỏ Fermat từng bị coi là toán học thuần túy 'vô dụng'. Ngày nay chúng bảo vệ mọi giao dịch ngân hàng, HTTPS và chữ ký số trên toàn cầu.</p>
+</div>
+<div class="info-sec">
+<h2>✏️ Ví dụ tính tay: Tìm nghịch đảo mô-đun $7^{-1} \bmod 26$</h2>
+<p>1. Euclid: $26 = 3\cdot 7 + 5$; $7 = 1\cdot 5 + 2$; $5 = 2\cdot 2 + 1$.<br/>2. Truy ngược: $1 = 5 - 2(7-5) = 3(26 - 3\cdot 7) - 2\cdot 7 = 3\cdot 26 - 11\cdot 7 \implies 7^{-1} \equiv -11 \equiv 15 \pmod{26}$ (kiểm tra: $7\times 15 = 105 = 4\cdot 26 + 1$!).</p>
+</div>
+<div class="fact-box accent">
+<strong>🗺️ Bản đồ kiến thức:</strong> <strong>Trọng tâm: Số học mô-đun, thuật toán Euclid mở rộng &amp; Hàm phi Euler φ(n)</strong> → Mở rộng: <a href="diffie_hellman.html">Trao đổi khóa Diffie–Hellman</a>
+</div><div class="info-sec"><h2>🎬 Video tham khảo</h2><ul class="lesson-links"><li><a href="https://www.youtube.com/watch?v=lJ3CD9M3nEQ" target="_blank" rel="noopener noreferrer">↗ This completely changed the way I see numbers | Modular Arithmetic Visually Explained</a></li><li><a href="https://www.youtube.com/watch?v=M42uDLGRSpI" target="_blank" rel="noopener noreferrer">↗ Modular Arithmetic (Part 1)</a></li><li><a href="https://www.youtube.com/watch?v=JD72Ry60eP4" target="_blank" rel="noopener noreferrer">↗ Prime Numbers & RSA Encryption Algorithm - Computerphile</a></li></ul></div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="2">
+        <span class="level-tag">Bước 2 / 4 · Số học đồng hồ</span>
+        <h1 class="info-title">Đồng dư thức & Nghịch đảo mô-đun</h1>
+        <p class="info-lead">Nghịch đảo mô-đun $a^{-1} \bmod m$ tồn tại khi và chỉ khi $\gcd(a, m) = 1$, và tính được nhanh nhờ thuật toán Euclid mở rộng.</p>
+<div class="fact-box accent"><strong>Ứng dụng trong RSA:</strong> Khóa giải mã $d$ chính là nghịch đảo mô-đun của khóa công khai $e$ theo mô-đun $\phi(n)$: $ed \equiv 1 \pmod{\phi(n)}$.</div>
+      </div>
+      <div class="lab-info-panel" data-lab-info="3">
+        <span class="level-tag">Bước 3 / 4 · Định lý trụ cột</span>
+        <h1 class="info-title">Định lý Fermat & Tổng quát hóa Euler</h1>
+        <p class="info-lead">Nếu $p$ là số nguyên tố và $p \nmid a$, thì $a^{p-1} \equiv 1 \pmod p$. Tổng quát hóa Euler: $a^{\phi(n)} \equiv 1 \pmod n$ khi $\gcd(a, n) = 1$.</p>
+<ul class="ex-list"><li><strong>Kiểm tra nguyên tố:</strong> Phép thử Miller–Rabin mở rộng định lý Fermat để sinh số nguyên tố 1024-bit chỉ trong vài mili-giây.</li><li><strong>Giải mã RSA:</strong> Chính định lý Euler đảm bảo $(m^e)^d \equiv m \pmod n$.</li></ul>
+      </div>
+      <div class="lab-info-panel" data-lab-info="4">
+        <span class="level-tag">Bước 4 / 4 · Kết nối hệ thống</span>
+        <h1 class="info-title">Từ Lý thuyết số đến Bảo mật Internet</h1>
+        <p class="info-lead">Bốn công cụ số học bạn vừa thực hành cấu thành toàn bộ hạ tầng mật mã khóa công khai hiện đại.</p>
+<ul class="ex-list"><li><strong>RSA:</strong> Phân tích thừa số + Euler $\phi(n)$ + Euclid mở rộng.</li><li><strong>Diffie–Hellman:</strong> Nhóm nhân $\mathbb{Z}_p^*$ + căn nguyên thủy + lũy thừa mô-đun.</li><li><strong>ECC:</strong> Trường hữu hạn $\mathbb{F}_p$ + luật nhóm cộng điểm.</li></ul>
+      </div>
+    </aside>
+  </main>
+
+<script>
+
         // Prime number functions
         function isPrime(n) {
             if (n < 2) return false;
@@ -777,116 +617,8 @@ window.MathJax = {
                 MathJax.typesetPromise();
             }
         };
-    </script>
-
-<section class="video-tham-khao" aria-label="Video tham khảo">
-  <style>
-    .video-tham-khao {
-      margin: 40px auto 24px;
-      max-width: 1100px;
-      padding: 22px 26px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.38);
-      color: #fff;
-      line-height: 1.6;
-      font-size: 16px;
-    }
-    .video-tham-khao h2 { margin: 0 0 12px; font-size: 1.5rem; }
-    .video-tham-khao ul { margin: 0; padding-left: 1.2rem; }
-    .video-tham-khao li { margin: 0.55rem 0; }
-    .video-tham-khao a { color: #9cdcfe; }
-  </style>
-  <h2>Video tham khảo</h2>
-  <ul>
-    <li><a href="https://www.youtube.com/watch?v=lJ3CD9M3nEQ" target="_blank" rel="noopener noreferrer">This completely changed the way I see numbers | Modular Arithmetic Visually Explained</a> — Zach Star, English. <strong>xem trước</strong>. Watch the visual modular-arithmetic introduction before the residue widgets.</li>
-    <li><a href="https://www.youtube.com/watch?v=M42uDLGRSpI" target="_blank" rel="noopener noreferrer">Modular Arithmetic (Part 1)</a> — Neso Academy, English. A direct definition of congruence to pair with the lesson's number-theory drills.</li>
-    <li><a href="https://www.youtube.com/watch?v=JD72Ry60eP4" target="_blank" rel="noopener noreferrer">Prime Numbers &amp; RSA Encryption Algorithm - Computerphile</a> — Computerphile, English. The prime-and-RSA episode shows why those residues become a cryptosystem.</li>
-  </ul>
-</section>
-<script data-wk-upgrade="wave1c">
-(function () {
-  if (!window.WiredKit) return;
-  var canvas = document.getElementById("wk-gcd-canvas");
-  if (!canvas) return;
-  var steps = [], cur = 0;
-
-  function buildGCD(a, b) {
-    var out = [];
-    while (b > 0) {
-      var q = Math.floor(a / b), r = a % b;
-      out.push({ a: a, b: b, q: q, r: r, label: a + " = " + q + " × " + b + " + " + r + (r === 0 ? (" → Dừng! gcd = " + b) : (" → Tiếp tục với (" + b + ", " + r + ")")) });
-      a = b; b = r;
-    }
-    return out;
-  }
-
-  var challenge = WiredKit.createChallenge(document.getElementById("wk-gcd-challenge"), {
-    id: "number_theory_foundations",
-    challenges: [{
-      title: "Quan sát trường hợp chậm nhất của Euclid (cặp Fibonacci)",
-      prompt: "Chọn kịch bản 'Cặp Fibonacci (89, 55)' và tua đến bước cuối để xác nhận gcd(89, 55) = 1 sau 9 phép chia.",
-      hint: "Hai số Fibonacci liên tiếp luôn cho thương q = 1 ở mọi bước, tạo ra số bước cực đại theo định lý Lamé.",
-      insight: "Dù ở trường hợp xấu nhất (cặp Fibonacci), thuật toán Euclid vẫn chỉ tốn O(log min(a, b)) bước — nền tảng để tính khóa nghịch đảo trong RSA.",
-      check: function () {
-        var s = steps[cur];
-        return { passed: steps.length >= 8 && cur === steps.length - 1 && s.r === 0 && s.b === 1, progress: "Bước " + (cur + 1) + "/" + steps.length + " · dư r=" + s.r };
-      }
-    }]
-  });
-
-  function render(idx) {
-    cur = idx;
-    var s = steps[idx];
-    var ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#141824"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-    var maxVal = Math.max(1, steps[0].a);
-    var scale = 520 / maxVal;
-    ctx.font = "600 13px 'JetBrains Mono', monospace";
-    ctx.fillStyle = "#f8fafc";
-    ctx.fillText("a = " + s.a + "  =  " + s.q + " × " + s.b + "  +  " + s.r, 24, 30);
-
-    // Bar for a
-    ctx.fillStyle = "#334155"; ctx.fillRect(24, 52, Math.max(8, s.a * scale), 30);
-    ctx.fillStyle = "#f8fafc"; ctx.fillText("a=" + s.a, 30, 72);
-    // q blocks of b + remainder r
-    var x = 24;
-    for (var k = 0; k < Math.min(s.q, 12); k++) {
-      var w = Math.max(6, s.b * scale - 2);
-      ctx.fillStyle = "#1aa3a1"; ctx.fillRect(x, 96, w, 30);
-      x += s.b * scale;
-    }
-    if (s.r > 0) {
-      ctx.fillStyle = "#c0652d"; ctx.fillRect(x, 96, Math.max(6, s.r * scale), 30);
-    }
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "12px 'JetBrains Mono', monospace";
-    ctx.fillText("Xanh: " + s.q + " khối b=" + s.b + "   |   Cam: số dư r=" + s.r, 24, 156);
-    if (challenge) challenge.evaluate();
-  }
-
-  var scrubber = null;
-  function loadPair(a, b) {
-    steps = buildGCD(a, b);
-    var labels = steps.map(function (s) { return s.label; });
-    if (!scrubber) {
-      scrubber = WiredKit.createScrubber(document.getElementById("wk-gcd-scrubber"), { totalSteps: steps.length, labels: labels, speedMs: 750, onStep: render });
-    } else {
-      scrubber.pause(); scrubber.setTotal(steps.length, labels); scrubber.setStep(0);
-    }
-    render(0);
-  }
-
-  WiredKit.createPresets(document.getElementById("wk-gcd-presets"), [
-    { label: "Chuẩn (252, 105)", apply: function () { loadPair(252, 105); } },
-    { label: "Cặp Fibonacci (89, 55)", apply: function () { loadPair(89, 55); } },
-    { label: "Nguyên tố cùng nhau (35, 18)", apply: function () { loadPair(35, 18); } }
-  ]);
-  loadPair(252, 105);
-})();
+    
 </script>
-<script src="./js/sound-kit.js" data-site-nav="sound"></script>
-<script src="./js/surface3d-kit.js" data-site-nav="3d"></script>
-<script src="./js/interactive-kit.js" data-site-nav="kit"></script>
-<script src="lab-shell.js"></script>
+  <script src="lab-shell.js"></script>
 </body>
 </html>
