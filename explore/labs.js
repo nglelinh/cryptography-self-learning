@@ -4,6 +4,64 @@
   const GROUPS = [
   {
     "title": {
+      "vi": "Phòng thí nghiệm tích hợp (10)",
+      "en": "Built-in Interactive Labs (10)"
+    },
+    "items": [
+      {
+        "vi": "Mã hóa khối AES",
+        "en": "AES Encryption",
+        "url": "./labs/aes-encryption.html"
+      },
+      {
+        "vi": "Hàm băm mật mã & SHA",
+        "en": "Hash Functions & SHA",
+        "url": "./labs/hash-functions.html"
+      },
+      {
+        "vi": "Nền tảng Lý thuyết số cho Mật mã",
+        "en": "Number Theory Foundations",
+        "url": "./labs/number-theory-foundations.html"
+      },
+      {
+        "vi": "Mã hóa khóa công khai RSA",
+        "en": "RSA Encryption",
+        "url": "./labs/rsa-encryption.html"
+      },
+      {
+        "vi": "Trao đổi khóa Diffie–Hellman",
+        "en": "Diffie–Hellman Key Exchange",
+        "url": "./labs/diffie-hellman.html"
+      },
+      {
+        "vi": "Mật mã Đường cong Elliptic (ECC)",
+        "en": "Elliptic Curve Cryptography",
+        "url": "./labs/elliptic-curve-crypto.html"
+      },
+      {
+        "vi": "Chữ ký số & Xác thực",
+        "en": "Digital Signatures",
+        "url": "./labs/digital-signatures.html"
+      },
+      {
+        "vi": "Mật mã Lượng tử & Hậu lượng tử",
+        "en": "Quantum & Post-Quantum Crypto",
+        "url": "./labs/quantum-cryptography.html"
+      },
+      {
+        "vi": "Giấu tin trong ảnh (Steganography)",
+        "en": "Steganography in Images",
+        "url": "./labs/steganography.html"
+      },
+      {
+        "vi": "Thuật toán Drunken Bishop (SSH Fingerprint)",
+        "en": "Drunken Bishop (SSH Fingerprint)",
+        "url": "./labs/drunken-bishop.html"
+      }
+    ]
+  },
+  {
+    "title": {
       "vi": "CS Visual Lab — Mật mã & Nền tảng",
       "en": "CS Visual Lab — Crypto & Foundations"
     },
@@ -27,24 +85,6 @@
         "vi": "Bộ lọc Bloom",
         "en": "Bloom Filter",
         "url": "https://cs-visual-lab.vercel.app/modules/13-1-bloom"
-      }
-    ]
-  },
-  {
-    "title": {
-      "vi": "Interactive Math & Khác",
-      "en": "Interactive Math & More"
-    },
-    "items": [
-      {
-        "vi": "Interactive Math — Cryptography",
-        "en": "Interactive Math — Cryptography",
-        "url": "https://github.com/nglelinh/interactive_math/tree/main/cryptography"
-      },
-      {
-        "vi": "Drunken Bishop SSH Visualizer",
-        "en": "Drunken Bishop SSH Visualizer",
-        "url": "https://github.com/nglelinh/drunken-bishop"
       }
     ]
   }
